@@ -43,9 +43,15 @@ Die Adresse der Steuerung (IP und Port) in den Einstellungen der App unter „st
 eintragen. Erlaubt sind TCP und UDP genau an diese Adresse und die Suche per UDP-Broadcast
 im Subnetz dieser Adresse – sonst hat die App kein Netz.
 
+Kamera
+------
+PlanetCNC nutzt die Kamera (Machine → Camera) über Wine. Das Recht „Kamera“ ist nach der
+Installation aus: in den Einstellungen unter Apps & Rechte „Kamera“ einschalten und die App
+neu starten. Solange PlanetCNC die Kamera offen hat, zeigt die Leiste „Kamera an“. Eine später
+eingesteckte Kamera sieht die App erst nach einem Neustart.
+
 Grenzen
 -------
-- Kamera: erst, wenn Saalburg Kameras für Apps freigibt.
 - Jog-Pad (USB-Zehnertastatur): Wine meldet Ziffernblock-Tasten immer als Ziffernblock, auch
   bei NumLock aus. Mit NumLock aus belegte Tasten in PlanetCNC einmal neu zuweisen.
 - Tasten (auch Esc als Software-Not-Halt) wirken nur, wenn das PlanetCNC-Fenster den Fokus
