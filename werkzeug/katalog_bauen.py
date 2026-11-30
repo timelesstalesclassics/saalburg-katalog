@@ -34,6 +34,10 @@ Große Pakete und Werkzeug-Apps (ab Saalburg mit Paketformat OSAPP2):
       Größe und SHA-256 wie sonst. Liste aller Anhänge: anhaenge.txt im Zweig veroeffentlicht.
   werkzeuge = zig, wine =11.0-1   Version, die eine App bindet (=), bleibt im Katalog als
       weitere app-Zeile erreichbar (ältere Saalburg-Versionen sehen nur die neueste).
+  Werkzeug-Apps: Namen im Paket auch mit „@“ (npm), ab saalburg = 202611271230.
+  apps/<kennung>/quelltext.conf   quelltext = https://…/<datei> sha256=<hex> – Quell-Archiv
+      (fremde Software mit Copyleft-Lizenz), geprüft und als weiterer Anhang ins Release
+      <kennung>-<version> gelegt (<kennung>-<version>-<datei>); nur Werkzeug-Apps.
 
   python3 werkzeug/katalog_bauen.py <ausgabe-ordner> [--bisher <anhaenge.txt>]
   python3 werkzeug/katalog_bauen.py --paket <app-ordner> <ziel.osapp>   ein Paket (Tests)
@@ -64,6 +68,11 @@ BEKANNT = {"kennung", "version", "beschreibung", "name", "symbol", "farbe", "art
 NAME_RE = re.compile(r"^[a-z0-9-]{1,31}$")
 VERSION_RE = re.compile(r"^[0-9][0-9a-z.-]{0,30}$")
 PFAD_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
+# Werkzeug-Apps dürfen auch „@“ in Namen haben (npm: node_modules/@npmcli/…), wie Saalburg selbst
+# ab 202611271230 (PLATTFORM.md, Versionstabelle)
+PFAD_WERKZEUG_RE = re.compile(r"^[A-Za-z0-9._+@-]+$")
+AT_AB = 202611271230
+NAMEN_TEXT = "nur Buchstaben, Ziffern, . _ - +; in Werkzeug-Apps mit saalburg ≥ 202611271230 auch @"
 WERKZEUG_RE = re.compile(r"^([a-z0-9-]{1,31})\s*(?:(>=|=)\s*([0-9][0-9a-z.-]{0,30}))?$")
 # Werkzeug-Apps und Werkzeuge anderer Apps (ab Saalburg 202611261611, PLATTFORM.md Abschnitt 19)
 BEKANNT |= {"werkzeug", "werkzeuge"}
@@ -240,6 +249,11 @@ def conf_lesen(text, ordnername):
     return werte
 
 
+def pfad_muster(werte):
+    """Erlaubte Namen im Paket: mit @ nur für Werkzeug-Apps ab Saalburg AT_AB"""
+    return PFAD_WERKZEUG_RE if werte.get("werkzeug") == "ja" and saalburg_von(werte) >= AT_AB else PFAD_RE
+
+
 def saalburg_von(werte):
     w = werte.get("saalburg", "")
     return int(w) if re.match(r"^[0-9]{12}$", w) else 0
@@ -314,7 +328,7 @@ def kopf(pfad, ordner, ausfuehrbar, groesse):
     return bytes(b)
 
 
-def tar_schreiben(ordner, ziel):
+def tar_schreiben(ordner, ziel, muster=PFAD_RE):
     """tar wie tar_bauen, aber in die offene Datei `ziel` (große Pakete);
     gibt (sha256-Bytes, Größe, Einträge) zurück"""
     h = hashlib.sha256()
@@ -330,8 +344,8 @@ def tar_schreiben(ordner, ziel):
         for name in sorted(os.listdir(voll)):
             pfad = f"{rel}/{name}" if rel else name
             ganz = os.path.join(ordner, pfad)
-            if not PFAD_RE.match(name):
-                fehler(f"Name nicht erlaubt: {pfad} (nur Buchstaben, Ziffern, . _ - +)")
+            if not muster.match(name):
+                fehler(f"Name nicht erlaubt: {pfad} ({NAMEN_TEXT})")
             if os.path.islink(ganz):
                 fehler(f"Links nicht erlaubt: {pfad}")
             stand["eintraege"] += 1
@@ -358,7 +372,7 @@ def tar_schreiben(ordner, ziel):
     return h.digest(), stand["groesse"], stand["eintraege"]
 
 
-def tar_bauen(ordner):
+def tar_bauen(ordner, muster=PFAD_RE):
     teile = []
 
     def gehen(rel):
@@ -366,8 +380,8 @@ def tar_bauen(ordner):
         for name in sorted(os.listdir(voll)):
             pfad = f"{rel}/{name}" if rel else name
             ganz = os.path.join(ordner, pfad)
-            if not PFAD_RE.match(name):
-                fehler(f"Name nicht erlaubt: {pfad} (nur Buchstaben, Ziffern, . _ - +)")
+            if not muster.match(name):
+                fehler(f"Name nicht erlaubt: {pfad} ({NAMEN_TEXT})")
             if os.path.islink(ganz):
                 fehler(f"Links nicht erlaubt: {pfad}")
             if os.path.isdir(ganz):
@@ -421,6 +435,22 @@ def entpacken_lesen(quelle, kennung):
     return liste
 
 
+def quelltext_lesen(quelle, kennung, werte):
+    """apps/<kennung>/quelltext.conf → (adresse, sha256) oder None.
+    Werkzeug-Apps mit fremder Software unter Copyleft-Lizenz: Quell-Archiv, das „Katalog bauen“
+    prüft und neben das Paket in das Release <kennung>-<version> legt (Quellenliste: QUELLEN.txt im Paket)"""
+    pfad = os.path.join(quelle, "quelltext.conf")
+    if not os.path.exists(pfad):
+        return None
+    if werte.get("werkzeug") != "ja":
+        fehler(f"{kennung}/quelltext.conf: nur für Werkzeug-Apps (werkzeug = ja), deren Paket ein Release-Anhang ist")
+    zeilen = [z.strip() for z in open(pfad, encoding="utf-8").read().splitlines() if z.strip() and not z.strip().startswith("#")]
+    m = re.match(r"^quelltext\s*=\s*(https://\S+)\s+sha256=([0-9a-f]{64})$", zeilen[0]) if len(zeilen) == 1 else None
+    if not m or not PFAD_RE.match(m.group(1).rsplit("/", 1)[-1]):
+        fehler(f"{kennung}/quelltext.conf: genau eine Zeile „quelltext = https://…/<datei> sha256=<hex>“")
+    return m.group(1), m.group(2)
+
+
 def datei_sha256(pfad):
     h = hashlib.sha256()
     with open(pfad, "rb") as f:
@@ -447,7 +477,7 @@ def archiv_holen(quelle, archiv, sha, cache):
     return pfad
 
 
-def archiv_entpacken(pfad, aus, ziel):
+def archiv_entpacken(pfad, aus, ziel, muster=PFAD_RE):
     """Nur Dateien und Ordner unter `aus/` nach `ziel` (Rechte: nur das Ausführen-Bit zählt)"""
     praefix = aus.rstrip("/") + "/" if aus else ""
     n = 0
@@ -463,8 +493,8 @@ def archiv_entpacken(pfad, aus, ziel):
             name = name.rstrip("/")
             if not name:
                 continue
-            if not all(PFAD_RE.match(t) and t not in (".", "..") for t in name.split("/")):
-                fehler(f"{os.path.basename(pfad)}: Name nicht erlaubt: {m.name}")
+            if not all(muster.match(t) and t not in (".", "..") for t in name.split("/")):
+                fehler(f"{os.path.basename(pfad)}: Name nicht erlaubt: {m.name} ({NAMEN_TEXT})")
             if not (m.isfile() or m.isdir()):
                 fehler(f"{os.path.basename(pfad)}: nur Dateien und Ordner erlaubt (Link o. Ä.): {m.name}")
             voll = os.path.join(ziel, name)
@@ -481,7 +511,7 @@ def archiv_entpacken(pfad, aus, ziel):
     return n
 
 
-def bauordner(quelle, kennung, arbeit, cache):
+def bauordner(quelle, kennung, arbeit, cache, muster=PFAD_RE):
     """Ordner, aus dem das Paket entsteht: der App-Ordner selbst oder (mit
     entpacken.conf) eine Kopie ohne die Archive, mit deren Inhalt"""
     liste = entpacken_lesen(quelle, kennung)
@@ -497,7 +527,7 @@ def bauordner(quelle, kennung, arbeit, cache):
         pfad = archiv_holen(quelle, archiv, sha, cache)
         unter = os.path.join(ziel, nach) if nach else ziel
         os.makedirs(unter, exist_ok=True)
-        print(f"  {kennung}: {archiv} → {nach or '.'} ({archiv_entpacken(pfad, aus, unter)} Einträge)", flush=True)
+        print(f"  {kennung}: {archiv} → {nach or '.'} ({archiv_entpacken(pfad, aus, unter, muster)} Einträge)", flush=True)
     return ziel
 
 
@@ -519,7 +549,7 @@ def paket_bauen(ordner, kennung, werte, name, geheim, arbeit, bekannt=None):
     gleich, wird nicht neu komprimiert (pfad None)"""
     tar_pfad = os.path.join(arbeit, f"{kennung}.tar")
     with open(tar_pfad, "wb") as f:
-        inhalt, groesse, eintraege = tar_schreiben(ordner, f)
+        inhalt, groesse, eintraege = tar_schreiben(ordner, f, pfad_muster(werte))
     if bekannt is not None and bekannt == inhalt.hex():
         os.remove(tar_pfad)
         return None, None, inhalt.hex(), eintraege
@@ -650,6 +680,7 @@ def main():
             if os.path.isfile(conf):
                 alle[kennung] = conf_lesen(open(conf, encoding="utf-8").read(), kennung)
                 entpacken_lesen(os.path.join(apps, kennung), kennung)
+                quelltext_lesen(os.path.join(apps, kennung), kennung, alle[kennung])
         werkzeuge_pruefen(alle)
         sys.exit(0 if aussehen_aller(apps) else 1)
     if len(sys.argv) == 4 and sys.argv[1] == "--paket":
@@ -659,7 +690,7 @@ def main():
         werte = conf_lesen(open(os.path.join(quelle, "app.conf"), encoding="utf-8").read(), kennung)
         geheim, name = schluessel_laden()
         with tempfile.TemporaryDirectory() as arbeit:
-            ordner = bauordner(quelle, kennung, arbeit, os.path.join(tempfile.gettempdir(), "katalog-cache"))
+            ordner = bauordner(quelle, kennung, arbeit, os.path.join(tempfile.gettempdir(), "katalog-cache"), pfad_muster(werte))
             pfad, zwei, inhalt, eintraege = paket_bauen(ordner, kennung, werte, name, geheim, arbeit)
             shutil.move(pfad, sys.argv[3])
         print(f"{sys.argv[3]}: {'OSAPP2' if zwei else 'OSAPP1'}, {eintraege} Einträge, {os.path.getsize(sys.argv[3])} Bytes")
@@ -697,7 +728,7 @@ def main():
     werkzeuge_pruefen(alle)
     for kennung, werte in alle.items():
         quelle = os.path.join(apps, kennung)
-        ordner = bauordner(quelle, kennung, arbeit, cache)
+        ordner = bauordner(quelle, kennung, arbeit, cache, pfad_muster(werte))
         alt = anhaenge.get((kennung, werte["version"]))
         pfad, zwei, inhalt, eintraege = paket_bauen(ordner, kennung, werte, name, geheim, arbeit, alt[3] if alt else None)
         if ordner != quelle:
@@ -722,6 +753,15 @@ def main():
                 adresse = f"https://github.com/{repo}/releases/download/{tag}/{datei}"
                 anhaenge[(kennung, werte["version"])] = (bytes_, sha, adresse, inhalt)
                 hochladen.append(f"{tag}|{ziel}")
+                qt = quelltext_lesen(quelle, kennung, werte)
+                if qt:
+                    # Quell-Archiv (Copyleft) in dasselbe Release, unveränderlich wie das Paket
+                    q_ziel = os.path.join(os.path.dirname(ziel), f"{kennung}-{werte['version']}-{qt[0].rsplit('/', 1)[-1]}")
+                    shutil.copyfile(archiv_holen(quelle, qt[0], qt[1], cache), q_ziel)
+                    if os.path.getsize(q_ziel) > ANHANG_MAX:
+                        fehler(f"{kennung}: Quell-Archiv größer als 2 GB")
+                    hochladen.append(f"{tag}|{q_ziel}")
+                    print(f"  {os.path.basename(q_ziel)}  {os.path.getsize(q_ziel)} Bytes → Release-Anhang {tag} (Quelltext)")
                 print(f"  {datei}  {bytes_} Bytes → Release-Anhang {tag} ({'OSAPP2' if zwei else 'OSAPP1'}, {eintraege} Einträge)")
         else:
             ziel = os.path.join(aus, "pakete", datei)
