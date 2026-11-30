@@ -9,7 +9,7 @@
    "lizenz": "GPL-2.0-only WITH Linux-syscall-note",
    "copyleft": true,
    "quelle": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.63.tar.xz",
-   "hinweis": "unverändert; Konfiguration und Bauweg auf Anfrage (Angebot unten)"
+   "hinweis": "unverändert; Konfiguration: kernel.config neben dieser Liste, gebaut mit make bzImage (x86_64), Firmware fest eingebaut (EXTRA_FIRMWARE)"
   },
   {
    "paket": "Firmware rtl_nic/rtl8168h-2.fw",

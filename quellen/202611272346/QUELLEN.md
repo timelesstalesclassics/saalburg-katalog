@@ -1,6 +1,6 @@
 # Quellenliste Saalburg 202611272346
 
-Fremde Software im Systemabbild von Saalburg 202611272346 (System-Update, Alpine Linux v3.24, x86_64). Automatisch erzeugt mit werkzeug/quellenliste.py aus der Paketdatenbank des Abbilds. Lizenzangaben: SPDX-Ausdrücke aus dem Alpine-Index (Feld L).
+Fremde Software im Systemabbild von Saalburg 202611272346 (System-Update, Alpine Linux v3.24, x86_64). Automatisch erzeugt mit werkzeug/quellenliste.py aus der Paketdatenbank des Abbilds. Lizenzangaben: SPDX-Ausdrücke aus dem Alpine-Index (Feld L). Kernel-Konfiguration: kernel.config. Lizenztexte: LIZENZEN/ (Alpine-Pakete, Python-Pakete, SPDX-Volltexte, Firmware).
 
 398 Alpine-Pakete, davon 180 mit Copyleft-Lizenz; 24 weitere Bestandteile.
 
@@ -8,7 +8,7 @@ Fremde Software im Systemabbild von Saalburg 202611272346 (System-Update, Alpine
 
 | Bestandteil | Version | Lizenz | Quelltext / Herkunft | Hinweis |
 |---|---|---|---|---|
-| Linux (Kernel) | 6.18.63 | GPL-2.0-only WITH Linux-syscall-note | https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.63.tar.xz | unverändert; Konfiguration und Bauweg auf Anfrage (Angebot unten) |
+| Linux (Kernel) | 6.18.63 | GPL-2.0-only WITH Linux-syscall-note | https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.63.tar.xz | unverändert; Konfiguration: kernel.config neben dieser Liste, gebaut mit make bzImage (x86_64), Firmware fest eingebaut (EXTRA_FIRMWARE) |
 | Firmware rtl_nic/rtl8168h-2.fw | sha256 0b4beab008e308f2 | Weitergabe in Binärform erlaubt (linux-firmware, WHENCE/LICENSE.*) | https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/rtl_nic/rtl8168h-2.fw | nur Binärform (kein Quelltext vom Hersteller), fest im Kernel |
 | Firmware i915/adlp_dmc.bin | sha256 3516de2e134ddcf3 | Weitergabe in Binärform erlaubt (linux-firmware, WHENCE/LICENSE.*) | https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/i915/adlp_dmc.bin | nur Binärform (kein Quelltext vom Hersteller), fest im Kernel |
 | Firmware i915/tgl_guc_70.bin | sha256 f5ccc49bb2e67c2d | Weitergabe in Binärform erlaubt (linux-firmware, WHENCE/LICENSE.*) | https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/i915/tgl_guc_70.bin | nur Binärform (kein Quelltext vom Hersteller), fest im Kernel |
