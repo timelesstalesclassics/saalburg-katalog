@@ -51,8 +51,9 @@ man absolut: `exec /daten/apps/<kennung>/aktuell/<datei>`.
 - **Eigene Linux-Kennung je App**: Die UID wird beim ersten Start vergeben (ab 20000) und
   bleibt dann fest. GID wie UID.
 - **Zusatzgruppen**: `wayland` (9000), mit Recht `ton` zusätzlich `audio` (18), mit
-  eingeschaltetem Recht `kvm` zusätzlich `kvm` (34, ab Saalburg 202611260908). Mehr gibt es
-  nicht: kein `video`, kein `input`.
+  eingeschaltetem Recht `kvm` zusätzlich `kvm` (34, ab Saalburg 202611260908), mit
+  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg 202611302023). Mehr gibt
+  es nicht: kein `video`, kein `input`.
 - **Arbeitsordner beim Start**: `$HOME`.
 - **Umgebung** (vollständig, sonst nichts):
 
@@ -113,6 +114,7 @@ Landlock sperrt alles, was nicht ausdrücklich freigegeben ist:
 | `/dev/dri/renderD*` (Render-Knoten; nie `card*`/KMS) | nur mit Recht `gpu` (vor 202611241046: ganz `/dev/dri`, `card*` gehört aber der Gruppe video) |
 | `/dev/snd`, `/daten/system/ton` | nur mit Recht `ton` (siehe 6) |
 | `/dev/kvm` | nur mit eingeschaltetem Recht `kvm` (Abschnitt 17, ab Saalburg 202611260908); `/dev/kvm` gehört `root:kvm` mit `0660` |
+| `/dev/video*` (Kameras: `/dev/video0` … `/dev/video63`) | lesen, schreiben, ioctl nur mit eingeschaltetem Recht `kamera` (ab Saalburg 202611302023); die Knoten gehören `root:kamera` mit `0660`. Freigegeben sind die Knoten, die beim Start der App da sind: eine später eingesteckte Kamera sieht die App erst nach einem Neustart. `/sys/class/video4linux` ist wie ganz `/sys` lesbar. Nie: `/dev/media*` (nur root), `/dev/v4l-subdev*`, Mikrofon |
 | `ordner = /daten/x, /daten/y (lesen)` | schreiben bzw. lesen; nur unter `/daten`, nie unter `/daten/claude`, `/daten/system`, `/daten/appdaten`, `/daten/apps`; höchstens 4 |
 
 **Nicht** erreichbar sind unter anderem das `/tmp` des Systems, `/daten/claude`, die Daten
@@ -236,7 +238,19 @@ Jede installierte App läuft eingesperrt. Das lässt sich nicht abschalten.
   - `pids.max` 512, Web-Apps 4096;
   - `memory.oom.group = 1`: Bei Speichermangel endet die ganze App, nicht einzelne Prozesse.
 - **Geräte**: nur die aus Abschnitt 3. Kein Zugriff auf Tastatur oder Maus (`/dev/input`),
-  keine Kamera, **kein Mikrofon**.
+  **kein Mikrofon**; eine Kamera nur mit eingeschaltetem Recht `kamera` (unten).
+- **Kamera** (ab Saalburg 202611302023): Der Kernel kennt USB-Kameras (UVC, `uvcvideo`) und
+  eingebaute Laptop-Kameras über Video4Linux (V4L2). Eine App mit `kamera = ja` in der
+  `app.conf` sieht das im Installationsdialog und im Store („Kamera: möglich, aus, bis du es in
+  den Einstellungen einschaltest“); Zugriff hat sie erst, wenn der Nutzer in den Einstellungen →
+  Apps & Rechte „Kamera“ einschaltet (oder `app einstellung <k> kamera ja` am Bildschirm
+  bestätigt), und erst beim nächsten Start. Dann: Zusatzgruppe `kamera` und die Aufnahme-Knoten
+  `/dev/video*` aus Abschnitt 3 – keine Media-Controller-Knoten, kein Mikrofon, keine anderen
+  Geräte. Solange ein Prozess der App eine Kamera offen hat, zeigt die Leiste „Kamera an:
+  <Name der App>“. Nur für installierte Apps; Test-Apps des Testplatzes bekommen die Kamera nie.
+  Eine App prüft selbst, ob `/dev/video*` da und offen ist, und meldet sonst „keine Kamera“
+  (Recht aus: `EACCES`; keine Kamera: kein Knoten). Ältere Systeme kennen `kamera` nicht und
+  lehnen die app.conf ab: `saalburg = 202611302023` setzen.
 - **Fremde Prozesse**: Andere Apps und claude laufen unter anderen UIDs und sind tabu.
 
 ### Speichergrenze (ab Saalburg 202611270915)
@@ -272,8 +286,8 @@ Eine App liest ihre aktuelle Grenze aus `/sys/fs/cgroup/apps/<kennung>/memory.ma
 Caches danach richten (z. B. 70 % davon).
 
 Der Nutzer kann jedes Recht in den Einstellungen abschalten (Netzwerk, GPU, Ton, Drucken,
-Hintergrund, Aussehen) und die Steuerung durch Claude sowie virtuelle Maschinen (`kvm`)
-einschalten. Eine App muss damit leben, dass ein
+Hintergrund, Aussehen) und die Steuerung durch Claude sowie virtuelle Maschinen (`kvm`) und die
+Kamera (`kamera`) einschalten. Eine App muss damit leben, dass ein
 Recht fehlt.
 
 ---
@@ -895,7 +909,7 @@ Diese Befehle laufen als claude (oder ein anderer Benutzer), ohne root:
 | `app store liste` bzw. `app store daten` | Kataloge lesen (lesbar bzw. maschinenlesbar) |
 | `app installieren <paket.osapp> [<werkzeug.osapp> …]`, `app store installieren <k>` | installieren; **der Nutzer bestätigt am Bildschirm**. Fehlende Werkzeuge der App kommen im selben Dialog mit (der Store holt sie aus dem Katalog) |
 | `app liste`, `app zurueck <k>`, `app entfernen <k> [--daten]` | installierte Apps; Änderungen nur mit Bestätigung (`--daten` löscht auch `$HOME` der App) |
-| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `steuerung`) |
+| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `steuerung`) |
 | `app einstellung <k> claude ja\|=<version> <N>h` bzw. `… claude nein`, `app werkzeuge [beenden <k>\|alle]` | Werkzeug-App für Claude freigeben (auf Zeit) – nur mit Bestätigung; Werkzeug-Apps, Freigaben, laufende Werkzeug-Bereiche (Abschnitt 19, ab Saalburg 202611271230) |
 | `app verbindungen`, `app verbinden <k>` | MCP-Verbindungen zu Apps |
 | `app steuerung anfordern <k> "<Begründung>"`, `app steuerung zurueckgeben <k>`, `app steuerung stand [k]` | Steuerung bei Bedarf (der Nutzer bestätigt am Bildschirm) |
@@ -953,7 +967,7 @@ nach dem Update.
 | 202611301537 | „Nicht unterbrechen“ (Abschnitt 8): app.conf `unterbrechung_sperren`, `unterbrechung_datei` (Zustandsdatei 0/1/2), Dienst `BESCHAEFTIGT an\|aus` (`saalburg beschaeftigt`); solange gemeldet kein Einfrieren, kein Ende durch den Speicherwächter, keine System-Updates/Neustarts, Ausschalten mit Rückfrage, höchstens 12 h ab der letzten Meldung. Netzziele mit Art (Abschnitt 16): `netz_ziele = name:tcp+udp+broadcast` – UDP an das Ziel, UDP-Broadcast auf dessen Port ins Subnetz der Ziel-Adresse mit Antworten zurück |
 | 202611301727 | „Nicht unterbrechen“ (Abschnitt 8): Zustandsdatei ohne Zeitgrenze (gilt, solange die App läuft und die Datei `2` sagt; 12 h nur noch für `BESCHAEFTIGT an`), in den Einstellungen abschaltbar (Apps & Rechte), Frühwarnung vor der Speichergrenze mit „Grenze erhöhen?“ |
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
-| 202611302023 | Wayland: Schattenfenster (weitere Fenster derselben Verbindung ohne Titel, die keine Eingaben nehmen oder nur Rand sind, z. B. JUCE-Schatten unter Wine) bekommen keinen Platz, keinen Fokus und werden nicht gezeichnet; Fenster mit Titel werden zuerst platziert (Abschnitt 5) |
+| 202611302023 | Wayland: Schattenfenster (weitere Fenster derselben Verbindung ohne Titel, die keine Eingaben nehmen oder nur Rand sind, z. B. JUCE-Schatten unter Wine) bekommen keinen Platz, keinen Fokus und werden nicht gezeichnet; Fenster mit Titel werden zuerst platziert (Abschnitt 5); Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
 
 ---
 

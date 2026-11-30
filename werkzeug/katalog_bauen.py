@@ -65,7 +65,7 @@ BEKANNT = {"kennung", "version", "beschreibung", "name", "symbol", "farbe", "art
            "netzwerk", "gpu", "ton", "ram_max", "ordner", "steuerung", "verbindung",
            "hintergrund", "kategorie", "saalburg",
            # wie BEKANNT in Saalburgs app.conf-Leser (Werte prüft Saalburg beim Installieren)
-           "angleichen", "drucken", "fernzugriff", "fernzugriff_sicher", "netz_ziele", "netzlaufwerk", "kvm", "laeufer",
+           "angleichen", "drucken", "fernzugriff", "fernzugriff_sicher", "netz_ziele", "netzlaufwerk", "kvm", "kamera", "laeufer",
            "schliessen_frist"}
 NAME_RE = re.compile(r"^[a-z0-9-]{1,31}$")
 VERSION_RE = re.compile(r"^[0-9][0-9a-z.-]{0,30}$")
@@ -225,6 +225,8 @@ def conf_lesen(text, ordnername):
     # Virtuelle Maschinen (KVM): ja/nein, nie mit LAN-Zielen (Saalburg prüft beim Installieren ebenso)
     if werte.get("kvm", "nein") not in ("ja", "nein"):
         fehler(f"{ordnername}: kvm = ja oder nein")
+    if werte.get("kamera", "nein") not in ("ja", "nein"):
+        fehler(f"{ordnername}: kamera = ja oder nein")
     if werte.get("kvm") == "ja" and (werte.get("netzwerk", "").startswith("lan:") or "netz_ziele" in werte):
         fehler(f"{ordnername}: kvm = ja geht nicht mit LAN-Zielen (netzwerk = lan:…, netz_ziele)")
     # Schließ-Frist: Sekunden 1–120 (wie Saalburg beim Installieren prüft)
