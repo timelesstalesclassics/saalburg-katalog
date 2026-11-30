@@ -1,0 +1,46 @@
+# Quellen der Werkzeug-App java
+
+Fremde Software in der Werkzeug-App java, gebaut mit werkzeug/werkzeug_aus_alpine.py aus Alpine Linux v3.24 (x86_64, musl), eigenständig: alle Bibliotheken außer musl sind enthalten. Die Pakete sind unverändert, bis auf: RUNPATH ($ORIGIN) in 17 ELF-Datei(en), damit sie ihre mitgebrachten Bibliotheken finden, und Links als Kopien (Pakete enthalten keine Links). Vom System genutzt: werkzeug/SYSTEM.txt. Lizenztexte: LIZENZEN/.
+
+9 Alpine-Pakete, davon 3 mit Copyleft-Lizenz.
+
+## Alpine-Pakete
+
+Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports zum angegebenen Commit, dort auch die Original-Archive (source=, mit SHA-512 in quellen.json). Kopien aller Original-Archive hält Alpine unter https://distfiles.alpinelinux.org/distfiles/v3.24/<Dateiname>. Copyleft-Lizenzen sind mit * markiert.
+
+| Paket | Version | Lizenz | aports (Commit) | Quell-Archive |
+|---|---|---|---|---|
+| java-cacerts | 1.1-r0 | MIT | [community/java-cacerts@456b1cc4c9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/456b1cc4c980559dc3348bcb25b05e7ded8a863f/community/java-cacerts) |  |
+| java-common | 1.0-r2 | GPL-2.0-or-later * | [community/java-common@9e8244520e](https://gitlab.alpinelinux.org/alpine/aports/-/tree/9e8244520e4732d6d8e63abca291c1d02802eed5/community/java-common) |  |
+| libcrypto3 | 3.5.9-r1 | Apache-2.0 | [main/openssl@0f4c7e8d0f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0f4c7e8d0f5f7cebbdc2156eca4391080b732bf2/main/openssl) | https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz |
+| libffi | 3.8.2-r0 | MIT | [main/libffi@984e08e9a2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/984e08e9a209a4782964e2d926a3b76cf3b11908/main/libffi) | https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz |
+| libtasn1 | 4.21.0-r0 | LGPL-2.1-or-later * | [main/libtasn1@771f180774](https://gitlab.alpinelinux.org/alpine/aports/-/tree/771f180774aa0d9d3783d7f4eb9e3788c615658b/main/libtasn1) | https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz |
+| openjdk17-jre-headless | 17.0.21.1_p2-r0 | GPL-2.0-with-classpath-exception * | [community/openjdk17@ab4b833ad7](https://gitlab.alpinelinux.org/alpine/aports/-/tree/ab4b833ad7541e689da2963af93683a1565cdaea/community/openjdk17) | https://github.com/openjdk/jdk17u/archive/jdk-17.0.21.1-ga.tar.gz<br>https://github.com/google/googletest/archive/v1.13.0.tar.gz |
+| p11-kit | 0.26.2-r0 | BSD-3-Clause | [main/p11-kit@922ca1ffc9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/922ca1ffc9cc326f7d95b093b365e31da5cba1a9/main/p11-kit) | https://github.com/p11-glue/p11-kit/releases/download/0.26.2/p11-kit-0.26.2.tar.xz |
+| p11-kit-trust | 0.26.2-r0 | BSD-3-Clause | [main/p11-kit@922ca1ffc9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/922ca1ffc9cc326f7d95b093b365e31da5cba1a9/main/p11-kit) | https://github.com/p11-glue/p11-kit/releases/download/0.26.2/p11-kit-0.26.2.tar.xz |
+| zlib | 1.4-r0 | Zlib | [main/zlib@bdf501c870](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bdf501c870a92a05c097857401f69c48c4810384/main/zlib) | https://zlib.net/fossils/zlib-1.4.tar.gz |
+
+## Schriftliches Angebot zum Quelltext
+
+Einige der hier aufgeführten Programme stehen unter Lizenzen, die verlangen, dass der
+vollständige, zugehörige Quelltext erhältlich ist (z. B. GNU GPL, GNU LGPL, MPL). Der Quelltext
+ist über die oben genannten Bezugsquellen öffentlich abrufbar (Alpine Linux aports mit
+Bauanleitung und Änderungen zum angegebenen Commit sowie die Original-Archive der Projekte).
+
+Darüber hinaus bieten wir an, jedem Dritten für mindestens drei Jahre nach der letzten
+Verteilung dieser Version den vollständigen, zugehörigen Quelltext (in maschinenlesbarer Form,
+einschließlich der Bauanleitungen und Änderungen) zu den in dieser Liste genannten Programmen
+zum Selbstkostenpreis der Bereitstellung auf einem üblichen Datenträger oder kostenlos zum
+Herunterladen bereitzustellen. Anfragen bitte als Issue im öffentlichen Katalog-Repository:
+https://github.com/timelesstalesclassics/saalburg-katalog/issues (Titel „Quelltext: <Paket> <Version>“, Angabe dieser Liste).
+
+## Written offer for source code
+
+Some programs listed here are licensed under terms that require the complete corresponding
+source code to be available (e.g. GNU GPL, GNU LGPL, MPL). It is publicly available from the
+sources named above (Alpine Linux aports at the stated commit and the original project
+archives). In addition, for at least three years after the last distribution of this version,
+we offer to provide any third party with the complete corresponding source code for the
+programs listed here, for the cost of physically performing the distribution or free of charge
+as a download. Please request it by opening an issue at https://github.com/timelesstalesclassics/saalburg-katalog/issues.
+

@@ -1,0 +1,12 @@
+FFmpeg – Werkzeug-App (Version 8.1.3.0)
+
+Für Claude: FFmpeg 8.1.3 (ffmpeg, ffprobe) aus Alpine 3.24, eigenständig gebaut – Ton und Video umwandeln. Nutzbar nach Freigabe in Einstellungen → Claude → Werkzeuge.
+
+Befehle (bin/): ffmpeg, ffprobe
+
+Ein Werkzeug für Claude: Claude nutzt es, wenn du es freigibst (Einstellungen → Claude → Werkzeuge)
+bzw. app einstellung ffmpeg claude ja (Bestätigung am Bildschirm). Dann stehen die Befehle im
+PATH von claude (/run/werkzeuge/claude/bin) und laufen als claude.
+Andere Apps: werkzeuge = ffmpeg in ihrer app.conf, dann $SAALBURG_WERKZEUG_FFMPEG/bin/<befehl>.
+
+Herkunft, Versionen und Lizenzen: QUELLEN.txt, LIZENZEN/, werkzeug/PAKETE.txt, werkzeug/SYSTEM.txt.

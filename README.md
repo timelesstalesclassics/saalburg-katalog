@@ -99,9 +99,12 @@ Für Werkzeuge wie Zig oder Wine (Hunderte MB, über 20 000 Dateien):
   listet alle. Eine veröffentlichte Version ist unveränderlich: Ändert sich der Inhalt, muss
   `version` steigen.
 - **Quell-Archiv** (`apps/<kennung>/quelltext.conf`, nur Werkzeug-Apps): enthält eine App fremde
-  Software unter einer Copyleft-Lizenz (z. B. GPL), nennt `quelltext = https://…/<datei>
-  sha256=<hex>` das Archiv mit deren Quelltext. „Katalog bauen“ prüft die SHA-256 und legt es als
-  `<kennung>-<version>-<datei>` neben das Paket ins Release. Die Quellenliste (Paket, Version,
+  Software unter einer Copyleft-Lizenz (z. B. GPL), nennt sie je Zeile eine Datei ihres Quelltexts:
+  `datei = <pfad im archiv> <https-adresse> sha256=<hex> [spiegel=<https-adresse>]` (Bauanleitungen,
+  Patches, Original-Archive, Go-Module). „Katalog bauen“ lädt jede Datei, prüft die SHA-256 (bei
+  Fehlern der Spiegel) und legt alles mit der Quellenliste (`QUELLEN.md`) als
+  `<kennung>-<version>-quelltext.tar.xz` neben das Paket ins Release; lokal prüfen:
+  `python3 werkzeug/katalog_bauen.py --quelltext apps/<kennung> /tmp/q.tar.xz`. Die Quellenliste (Paket, Version,
   Lizenz, Bezugsquelle, Angebot) liegt als `QUELLEN.txt` im Paket, Lizenztexte unter `LIZENZEN/`.
 - **Versionsbindung**: Bindet eine App ein Werkzeug mit `=<version>`, bleibt diese Version als
   weitere `app`-Zeile im Katalog, auch wenn das Werkzeug neuer ist (sie muss als Release-Anhang
@@ -147,6 +150,17 @@ Patches, Original-Archive mit SHA-512) und ein schriftliches Angebot, den Quellt
 bereitzustellen. Werkzeug-Apps mit fremder Software bringen ihre Liste als `QUELLEN.txt` im Paket
 mit (Quell-Archiv siehe `quelltext.conf`). **Anfragen zum Quelltext bitte als Issue in diesem
 Repository.**
+
+### Claude-Werkzeuge (`node`, `ffmpeg`, `java`, `gh`)
+
+Werkzeug-Apps für Claude (Kategorie „Claude-Werkzeuge“): Programme aus Paketen von Alpine Linux,
+die Claude nach Freigabe durch den Nutzer im Terminal nutzt. Gebaut werden sie im privaten
+Saalburg-Repo (eigenständig: alle Bibliotheken außer musl im Paket, nur Mindestversion
+`saalburg = 202611271230`, kein Neubau je System-Update) und per Pull Request hierher übernommen:
+`app.conf`, `LIESMICH.txt`, `QUELLEN.txt` und `LIZENZEN/` lesbar in Git, der Rest als
+`<kennung>-<version>.tar.xz` mit `entpacken.conf` (Kommentar `# inhalt = …` für den Vergleich beim
+nächsten Bau), Quell-Archiv über `quelltext.conf`, Store-Seite unter `store/<kennung>/`. Neubau
+derselben Upstream-Version erhöht die Revision (`8.1.3.0` → `8.1.3.0.1`). Nicht von Hand ändern.
 
 ## Signierschlüssel
 
