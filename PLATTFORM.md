@@ -320,11 +320,14 @@ Recht fehlt.
 | `zxdg_exporter_v2`, `zxdg_importer_v2` | 1 | xdg-foreign: Elternfenster über Verbindungen hinweg (z. B. GTK-Dialog von Chromium) ³ |
 | `zxdg_exporter_v1`, `zxdg_importer_v1` | 1 | dasselbe in Version 1 (GTK 3 importiert nur darüber); Griffe gelten für beide ³ |
 
-² ab Saalburg 202611230126 (Abschnitt 13). ³ ab Saalburg 202611241934. ⁴ ab Saalburg 202611261611.
+² ab Saalburg 202611230126 (Abschnitt 13). ³ ab Saalburg 202611241934. ⁴ ab Saalburg 202611261611. ⁵ ab Saalburg 202611302023.
 
 Verhalten:
 - **Fenster** bekommen per `configure` die Größe ihres Platzes und die Zustände „maximiert“
-  und „an allen Rändern angelegt“, „aktiv“ nur mit Fokus.
+  und „an allen Rändern angelegt“, „aktiv“ nur mit Fokus. Ein Fenster, das die Größe nicht
+  annimmt (z. B. JUCE-Programme unter Wine, die ihre Fenstergröße selbst führen), steht in
+  seiner eigenen Größe oben links im Platz.
+  Wer den Platz füllen will, übernimmt die Größe aus `configure`.
 - **`wm_capabilities`**: Vollbild und Minimieren ². `set_fullscreen` gibt dem Fenster den ganzen
   Bildschirm (auch über der Leiste, Zustand `fullscreen`), solange es den Fokus hat; wechselt der
   Fokus, steht es wieder in seinem Platz, mit Fokus wieder im Vollbild, bis `unset_fullscreen`.
@@ -351,6 +354,15 @@ Verhalten:
   Platz ist, er `set_maximized` schickt, sein Fenster zugeht oder er nachträglich ein
   Elternfenster meldet. Wer ein zweites Hauptfenster will, setzt eine xdg-decoration oder
   maximiert es; wer einen Dialog auf dem Platz des Elternfensters will, setzt `set_parent`.
+- **Schattenfenster** ⁵: Ein weiteres Fenster derselben Verbindung ohne Titel (nie gesetzt
+  oder leer), ohne Elternfenster und ohne xdg-decoration, das keine Eingaben nimmt (leere
+  Eingaberegion) oder nach dem ersten Bild nur Rand ist (eine Seite höchstens 32 Pixel), gilt
+  als Beiwerk des Fensters mit Titel – z. B. die vier Schattenfenster, die JUCE um sein
+  Hauptfenster legt (unter Wine je ein eigenes `xdg_toplevel`). Es bekommt ein `configure`
+  ohne Größe, aber keinen Platz, wird nicht gezeichnet, bekommt weder Tastatur noch Zeiger und
+  steht nicht in der Übersicht. Fenster mit Titel bekommen ihren Platz vor Fenstern ohne; den
+  Fokus hat beim Start das Hauptfenster, Windows-Taste+Q schließt es. Fenster ohne Titel, die
+  Eingaben nehmen und größer sind, schweben wie oben.
 - **Eingaberegion** ⁴: `wl_surface.set_input_region` gilt (auch für Unterflächen). Außerhalb
   der Region ist eine Fläche für den Zeiger durchlässig, die Fläche darunter bekommt ihn – z. B.
   Unterflächen mit leerer Region für OpenGL in Wine. Die undurchsichtige Region
@@ -955,7 +967,7 @@ nach dem Update.
 | 202611301537 | „Nicht unterbrechen“ (Abschnitt 8): app.conf `unterbrechung_sperren`, `unterbrechung_datei` (Zustandsdatei 0/1/2), Dienst `BESCHAEFTIGT an\|aus` (`saalburg beschaeftigt`); solange gemeldet kein Einfrieren, kein Ende durch den Speicherwächter, keine System-Updates/Neustarts, Ausschalten mit Rückfrage, höchstens 12 h ab der letzten Meldung. Netzziele mit Art (Abschnitt 16): `netz_ziele = name:tcp+udp+broadcast` – UDP an das Ziel, UDP-Broadcast auf dessen Port ins Subnetz der Ziel-Adresse mit Antworten zurück |
 | 202611301727 | „Nicht unterbrechen“ (Abschnitt 8): Zustandsdatei ohne Zeitgrenze (gilt, solange die App läuft und die Datei `2` sagt; 12 h nur noch für `BESCHAEFTIGT an`), in den Einstellungen abschaltbar (Apps & Rechte), Frühwarnung vor der Speichergrenze mit „Grenze erhöhen?“ |
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
-| 202611302023 | Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
+| 202611302023 | Wayland: Schattenfenster (weitere Fenster derselben Verbindung ohne Titel, die keine Eingaben nehmen oder nur Rand sind, z. B. JUCE-Schatten unter Wine) bekommen keinen Platz, keinen Fokus und werden nicht gezeichnet; Fenster mit Titel werden zuerst platziert (Abschnitt 5); Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
 
 ---
 
