@@ -12,3 +12,5 @@ Zu jeder Version liegt unter `quellen/<version>/` eine automatisch erzeugte Quel
 Version, Lizenz, Bezugsquelle des Quelltexts (Alpine-aports-Commit mit APKBUILD und Patches,
 Original-Archive mit SHA-512, Kernel von kernel.org) und ein schriftliches Angebot, den
 Quelltext auf Anfrage bereitzustellen. Anfragen als Issue in diesem Repository.
+Daneben: `kernel.config` (Konfiguration des mitgelieferten Kernels) und `LIZENZEN/` (Lizenztexte
+der Bestandteile: Alpine-Pakete, Python-Pakete, SPDX-Volltexte, Firmware).
