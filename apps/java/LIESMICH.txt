@@ -4,7 +4,7 @@ Für Claude: OpenJDK 17.0.21.1_p2 (Java 17 ohne Grafik: java, keytool) aus Alpin
 
 Befehle (bin/): java, keytool
 
-Ein Werkzeug für Claude: Claude nutzt es, wenn Mathias es freigibt (Einstellungen → Claude → Werkzeuge)
+Ein Werkzeug für Claude: Claude nutzt es, wenn du es freigibst (Einstellungen → Claude → Werkzeuge)
 bzw. app einstellung java claude ja (Bestätigung am Bildschirm). Dann stehen die Befehle im
 PATH von claude (/run/werkzeuge/claude/bin) und laufen als claude.
 Andere Apps: werkzeuge = java in ihrer app.conf, dann $SAALBURG_WERKZEUG_JAVA/bin/<befehl>.

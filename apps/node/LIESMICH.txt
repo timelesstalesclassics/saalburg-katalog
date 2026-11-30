@@ -4,7 +4,7 @@ Für Claude: Node.js 24.22.3 mit npm 11.12.1 (Befehle node, npm, npx) aus Alpine
 
 Befehle (bin/): node, npm, npx
 
-Ein Werkzeug für Claude: Claude nutzt es, wenn Mathias es freigibt (Einstellungen → Claude → Werkzeuge)
+Ein Werkzeug für Claude: Claude nutzt es, wenn du es freigibst (Einstellungen → Claude → Werkzeuge)
 bzw. app einstellung node claude ja (Bestätigung am Bildschirm). Dann stehen die Befehle im
 PATH von claude (/run/werkzeuge/claude/bin) und laufen als claude.
 Andere Apps: werkzeuge = node in ihrer app.conf, dann $SAALBURG_WERKZEUG_NODE/bin/<befehl>.
