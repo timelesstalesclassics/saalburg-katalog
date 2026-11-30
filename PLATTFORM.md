@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202611301727.**
+**Stand: Saalburg 202611302023.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -52,7 +52,7 @@ man absolut: `exec /daten/apps/<kennung>/aktuell/<datei>`.
   bleibt dann fest. GID wie UID.
 - **Zusatzgruppen**: `wayland` (9000), mit Recht `ton` zusätzlich `audio` (18), mit
   eingeschaltetem Recht `kvm` zusätzlich `kvm` (34, ab Saalburg 202611260908), mit
-  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg NEUE_VERSION). Mehr gibt
+  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg 202611302023). Mehr gibt
   es nicht: kein `video`, kein `input`.
 - **Arbeitsordner beim Start**: `$HOME`.
 - **Umgebung** (vollständig, sonst nichts):
@@ -114,7 +114,7 @@ Landlock sperrt alles, was nicht ausdrücklich freigegeben ist:
 | `/dev/dri/renderD*` (Render-Knoten; nie `card*`/KMS) | nur mit Recht `gpu` (vor 202611241046: ganz `/dev/dri`, `card*` gehört aber der Gruppe video) |
 | `/dev/snd`, `/daten/system/ton` | nur mit Recht `ton` (siehe 6) |
 | `/dev/kvm` | nur mit eingeschaltetem Recht `kvm` (Abschnitt 17, ab Saalburg 202611260908); `/dev/kvm` gehört `root:kvm` mit `0660` |
-| `/dev/video*` (Kameras: `/dev/video0` … `/dev/video63`) | lesen, schreiben, ioctl nur mit eingeschaltetem Recht `kamera` (ab Saalburg NEUE_VERSION); die Knoten gehören `root:kamera` mit `0660`. Freigegeben sind die Knoten, die beim Start der App da sind: eine später eingesteckte Kamera sieht die App erst nach einem Neustart. `/sys/class/video4linux` ist wie ganz `/sys` lesbar. Nie: `/dev/media*` (nur root), `/dev/v4l-subdev*`, Mikrofon |
+| `/dev/video*` (Kameras: `/dev/video0` … `/dev/video63`) | lesen, schreiben, ioctl nur mit eingeschaltetem Recht `kamera` (ab Saalburg 202611302023); die Knoten gehören `root:kamera` mit `0660`. Freigegeben sind die Knoten, die beim Start der App da sind: eine später eingesteckte Kamera sieht die App erst nach einem Neustart. `/sys/class/video4linux` ist wie ganz `/sys` lesbar. Nie: `/dev/media*` (nur root), `/dev/v4l-subdev*`, Mikrofon |
 | `ordner = /daten/x, /daten/y (lesen)` | schreiben bzw. lesen; nur unter `/daten`, nie unter `/daten/claude`, `/daten/system`, `/daten/appdaten`, `/daten/apps`; höchstens 4 |
 
 **Nicht** erreichbar sind unter anderem das `/tmp` des Systems, `/daten/claude`, die Daten
@@ -239,7 +239,7 @@ Jede installierte App läuft eingesperrt. Das lässt sich nicht abschalten.
   - `memory.oom.group = 1`: Bei Speichermangel endet die ganze App, nicht einzelne Prozesse.
 - **Geräte**: nur die aus Abschnitt 3. Kein Zugriff auf Tastatur oder Maus (`/dev/input`),
   **kein Mikrofon**; eine Kamera nur mit eingeschaltetem Recht `kamera` (unten).
-- **Kamera** (ab Saalburg NEUE_VERSION): Der Kernel kennt USB-Kameras (UVC, `uvcvideo`) und
+- **Kamera** (ab Saalburg 202611302023): Der Kernel kennt USB-Kameras (UVC, `uvcvideo`) und
   eingebaute Laptop-Kameras über Video4Linux (V4L2). Eine App mit `kamera = ja` in der
   `app.conf` sieht das im Installationsdialog und im Store („Kamera: möglich, aus, bis du es in
   den Einstellungen einschaltest“); Zugriff hat sie erst, wenn der Nutzer in den Einstellungen →
@@ -250,7 +250,7 @@ Jede installierte App läuft eingesperrt. Das lässt sich nicht abschalten.
   <Name der App>“. Nur für installierte Apps; Test-Apps des Testplatzes bekommen die Kamera nie.
   Eine App prüft selbst, ob `/dev/video*` da und offen ist, und meldet sonst „keine Kamera“
   (Recht aus: `EACCES`; keine Kamera: kein Knoten). Ältere Systeme kennen `kamera` nicht und
-  lehnen die app.conf ab: `saalburg = NEUE_VERSION` setzen.
+  lehnen die app.conf ab: `saalburg = 202611302023` setzen.
 - **Fremde Prozesse**: Andere Apps und claude laufen unter anderen UIDs und sind tabu.
 
 ### Speichergrenze (ab Saalburg 202611270915)
@@ -955,7 +955,7 @@ nach dem Update.
 | 202611301537 | „Nicht unterbrechen“ (Abschnitt 8): app.conf `unterbrechung_sperren`, `unterbrechung_datei` (Zustandsdatei 0/1/2), Dienst `BESCHAEFTIGT an\|aus` (`saalburg beschaeftigt`); solange gemeldet kein Einfrieren, kein Ende durch den Speicherwächter, keine System-Updates/Neustarts, Ausschalten mit Rückfrage, höchstens 12 h ab der letzten Meldung. Netzziele mit Art (Abschnitt 16): `netz_ziele = name:tcp+udp+broadcast` – UDP an das Ziel, UDP-Broadcast auf dessen Port ins Subnetz der Ziel-Adresse mit Antworten zurück |
 | 202611301727 | „Nicht unterbrechen“ (Abschnitt 8): Zustandsdatei ohne Zeitgrenze (gilt, solange die App läuft und die Datei `2` sagt; 12 h nur noch für `BESCHAEFTIGT an`), in den Einstellungen abschaltbar (Apps & Rechte), Frühwarnung vor der Speichergrenze mit „Grenze erhöhen?“ |
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
-| NEUE_VERSION | Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
+| 202611302023 | Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
 
 ---
 

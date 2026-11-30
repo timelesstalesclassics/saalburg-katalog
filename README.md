@@ -66,7 +66,7 @@ bekommt, bevor `SIGTERM` kommt – z. B. für Windows-Programme unter Wine; erst
 Einstellungen einschaltet; Netz dann nur Internet, nie das LAN, also nicht zusammen mit
 `netz_ziele` oder `netzwerk = lan:…`; siehe `PLATTFORM.md` Abschnitt 17),
 `kamera = ja` (darf die Kamera nutzen, `/dev/video*`; aus, bis der Nutzer es in den
-Einstellungen einschaltet; kein Mikrofon; erst ab Saalburg NEUE_VERSION, siehe `PLATTFORM.md`
+Einstellungen einschaltet; kein Mikrofon; erst ab Saalburg 202611302023, siehe `PLATTFORM.md`
 Abschnitt 4),
 `laeufer = ja` (Läufer-App: läuft ohne Fenster nur, solange der Nutzer sie in den Einstellungen
 freigibt; nur `art = terminal`, ohne Steuerung, Verbindung, Fernzugriff, Ordner, Netzlaufwerk;
