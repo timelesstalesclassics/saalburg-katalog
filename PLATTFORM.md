@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202611272346.**
+**Stand: Saalburg 202611301243.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -889,6 +889,7 @@ nach dem Update.
 | 202611271230 | Werkzeug-Apps für Claude (Abschnitt 19): Freigabe durch den Nutzer (auf Zeit, `app einstellung <k> claude …` als Anfrage mit Dialog), Befehle aus `bin/` im PATH von claude über einen Starter, jeder Start in eigenem cgroup-Bereich, Ablauf mit Ankündigung; `app werkzeuge`; Namen im Paket auch mit `@`; System: GNU coreutils, findutils, grep, sed statt der busybox-Befehle gleichen Namens, Schriften Liberation (auch unter `/usr/share/fonts/truetype/liberation`) |
 | 202611261611 | Große Pakete und Werkzeuge (Abschnitt 19): komprimierte Pakete OSAPP2 (zstd, bis 2 GB, entpackt bis 4 GB, bis 100 000 Einträge; Saalburg entpackt bei der Installation und prüft das Ergebnis gegen die Signatur); app.conf `werkzeug = ja` (Werkzeug-App) und `werkzeuge = <kennung>[ =<version> \| >=<version>]` (Werkzeug einer anderen App nur lesen und ausführen, `$SAALBURG_WERKZEUG_<KENNUNG>`, Versionsbindung); `app installieren <app> <werkzeug> …`, `app packen --zstd`; System: `zstd` |
 | 202611272346 | Hardware-Videodekodierung (VA-API) für Web-Apps und Browser mit Recht `gpu` (AMD radeonsi, Intel iHD), Rückfall auf Software ohne Treiber, Einstellung „Hardware-Videodekodierung“; YouTube ohne AV1, wenn die Grafikkarte nur VP9 kann; System: `libva`-Treiber `radeonsi`/`iHD`, `vainfo` (Abschnitte 5 und 10) |
+| 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
 
 ---
 
@@ -1377,9 +1378,17 @@ dieses Katalogs bleibt bei `. _ - +`.
 **Werkzeug-Apps für Claude** (ab Saalburg 202611271230): Große Programme, die Claude im
 Terminal braucht (Node.js mit npm, FFmpeg, Java …), kommen nicht ins Systemabbild, sondern als
 Werkzeug-Apps, die der Nutzer für Claude freigibt.
-- **Freigabe** nur durch den Nutzer: Einstellungen → Apps & Rechte, Karte der Werkzeug-App,
-  „Claude darf nutzen“ für 1, 4 oder 8 Stunden, „Bis …“ oder unbegrenzt; „Beenden“ nimmt sie
-  zurück. Claude kann sie nur anfragen (`app einstellung <kennung> claude ja <N>h`, Dialog mit
+- **Claude-Werkzeuge** im Katalog (`node`, `ffmpeg`, `java`, `gh`, Store-Kategorie
+  „Claude-Werkzeuge“): eigenständig gebaut – sie bringen alle Bibliotheken außer musl selbst mit
+  (`werkzeug/SYSTEM.txt` nennt nur musl und Grundpakete wie busybox, bei gh zusätzlich git) und
+  brauchen deshalb keinen Neubau je System-Update. Eigene Werkzeug-Apps sollten es ebenso halten.
+  Ab Saalburg 202611301243 zeigt der Store die Kategorie als eigenen Abschnitt mit dem Hinweis
+  „für Claude“ und auf der Store-Seite einen Kasten „Für Claude – ein Werkzeug, keine App mit Fenster“.
+- **Freigabe** nur durch den Nutzer: ab Saalburg 202611301243 unter **Einstellungen → Claude →
+  Werkzeuge** (alle installierten Werkzeug-Apps mit 1, 4 oder 8 Stunden, „Bis …“, „Unbegrenzt“,
+  „Beenden“, Restzeit, laufenden Bereichen und „Läufe beenden“; die Karte in Apps & Rechte zeigt
+  nur noch den Stand und führt dorthin), davor in Einstellungen → Apps & Rechte auf der Karte der
+  Werkzeug-App („Claude darf nutzen“); „Beenden“ nimmt sie zurück. Claude kann sie nur anfragen (`app einstellung <kennung> claude ja <N>h`, Dialog mit
   Herausgeber, Befehlen und Dauer; ab Saalburg 202611271810 ist die Dauer Pflicht, „unbegrenzt“
   wählt nur der Nutzer); `=<version>` statt `ja` bindet genau diese Version (sie bleibt
   bei Updates installiert, wie bei `werkzeuge = … =<version>`). Ohne Freigabe sieht Claude die
