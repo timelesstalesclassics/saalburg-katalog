@@ -114,7 +114,10 @@ if [ -d "$I" ]; then
   melden "Import: $neu von $alt Dateien übernommen, vorhandene blieben unverändert."
 fi
 
-# 5. Fräsen-Zustand in jedes vorhandene Profil (eigene Datei, sonst nichts am Profil ändern)
+# 5. Fräsen-Zustand in jedes vorhandene Profil (eigene Datei, sonst nichts am Profil ändern).
+#    Beim allerersten Start gibt es noch kein Profil; PlanetCNC legt dann „Default“ an. Den
+#    Ordner vorher anlegen, damit Zustand und Python schon beim ersten Start da sind.
+ls -d "$PC"/Profiles/*/ >/dev/null 2>&1 || mkdir -p "$PC/Profiles/Default"
 for prof in "$PC"/Profiles/*/; do
   [ -d "$prof" ] || continue
   mkdir -p "$prof/Expr"
