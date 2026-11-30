@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202611301537.**
+**Stand: Saalburg 202611301727.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -585,7 +585,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   aufhalten“). Optional `unterbrechung_datei = <Pfad relativ zu $HOME>`, z. B.
   `prefix/drive_c/ProgramData/Saalburg/fraese.txt` (nur `A–Z a–z 0–9 . _ -` und `/`, kein `..`,
   höchstens 127 Zeichen). Nicht zusammen mit `laeufer = ja`; auf dem Testplatz wirkungslos.
-  Ab Saalburg NEUE_VERSION kann der Nutzer es unter Einstellungen → Apps & Rechte („Nicht
+  Ab Saalburg 202611301727 kann der Nutzer es unter Einstellungen → Apps & Rechte („Nicht
   unterbrechen“) abschalten – dann endet eine laufende Sperre sofort und `BESCHAEFTIGT an`
   antwortet mit `FEHLER`.
 - **Weg 1 – Zustandsdatei** (für Programme, die nur Dateien schreiben können, z. B. Windows-
@@ -593,7 +593,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   angezeigt), `0` oder `1` = frei. Saalburg liest sie jede Sekunde (nur eine reguläre Datei bis
   256 Bytes, keine Links). Fehlt sie, ist die App frei – außer sie war in diesem Lauf der App
   schon da: dann gilt „unklar“ wie `2`; anderer Inhalt ebenso (beides erst nach 3 s, damit
-  Löschen und Neuschreiben nicht stört). Ab Saalburg NEUE_VERSION **ohne Zeitgrenze**: gilt,
+  Löschen und Neuschreiben nicht stört). Ab Saalburg 202611301727 **ohne Zeitgrenze**: gilt,
   solange die App läuft und die Datei `2` sagt (vorher 12 h ab dem letzten Schreiben).
 - **Weg 2 – Dienst der Oberfläche**: `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus`, bequem
   `saalburg beschaeftigt an "Programm läuft"` bzw. `sb.beschaeftigt(True, "…")` (Abschnitt 3);
@@ -605,7 +605,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   ausgelagert und ist vor dem Kernel geschützter als andere (`oom_score_adj` −900); der
   Speicherwächter beendet sie an ihrer Grenze nicht, sondern meldet es (die harte Grenze
   `memory.max` gilt weiter – eine passende Speichergrenze bleibt Sache der App; ab Saalburg
-  NEUE_VERSION warnt die Leiste früh: „<App> … nähert sich der Speichergrenze · Grenze
+  202611301727 warnt die Leiste früh: „<App> … nähert sich der Speichergrenze · Grenze
   erhöhen?“, erhöhen kann nur der Nutzer); System-Updates
   werden nicht eingespielt und nicht neu gestartet; der Einschaltknopf fragt „<App> läuft –
   wirklich ausschalten?“ (der zweite Druck schaltet nicht sofort aus); die Befehle
@@ -939,7 +939,7 @@ nach dem Update.
 | 202611261611 | Große Pakete und Werkzeuge (Abschnitt 19): komprimierte Pakete OSAPP2 (zstd, bis 2 GB, entpackt bis 4 GB, bis 100 000 Einträge; Saalburg entpackt bei der Installation und prüft das Ergebnis gegen die Signatur); app.conf `werkzeug = ja` (Werkzeug-App) und `werkzeuge = <kennung>[ =<version> \| >=<version>]` (Werkzeug einer anderen App nur lesen und ausführen, `$SAALBURG_WERKZEUG_<KENNUNG>`, Versionsbindung); `app installieren <app> <werkzeug> …`, `app packen --zstd`; System: `zstd` |
 | 202611272346 | Hardware-Videodekodierung (VA-API) für Web-Apps und Browser mit Recht `gpu` (AMD radeonsi, Intel iHD), Rückfall auf Software ohne Treiber, Einstellung „Hardware-Videodekodierung“; YouTube ohne AV1, wenn die Grafikkarte nur VP9 kann; System: `libva`-Treiber `radeonsi`/`iHD`, `vainfo` (Abschnitte 5 und 10) |
 | 202611301537 | „Nicht unterbrechen“ (Abschnitt 8): app.conf `unterbrechung_sperren`, `unterbrechung_datei` (Zustandsdatei 0/1/2), Dienst `BESCHAEFTIGT an\|aus` (`saalburg beschaeftigt`); solange gemeldet kein Einfrieren, kein Ende durch den Speicherwächter, keine System-Updates/Neustarts, Ausschalten mit Rückfrage, höchstens 12 h ab der letzten Meldung. Netzziele mit Art (Abschnitt 16): `netz_ziele = name:tcp+udp+broadcast` – UDP an das Ziel, UDP-Broadcast auf dessen Port ins Subnetz der Ziel-Adresse mit Antworten zurück |
-| NEUE_VERSION | „Nicht unterbrechen“ (Abschnitt 8): Zustandsdatei ohne Zeitgrenze (gilt, solange die App läuft und die Datei `2` sagt; 12 h nur noch für `BESCHAEFTIGT an`), in den Einstellungen abschaltbar (Apps & Rechte), Frühwarnung vor der Speichergrenze mit „Grenze erhöhen?“ |
+| 202611301727 | „Nicht unterbrechen“ (Abschnitt 8): Zustandsdatei ohne Zeitgrenze (gilt, solange die App läuft und die Datei `2` sagt; 12 h nur noch für `BESCHAEFTIGT an`), in den Einstellungen abschaltbar (Apps & Rechte), Frühwarnung vor der Speichergrenze mit „Grenze erhöhen?“ |
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
 
 ---
