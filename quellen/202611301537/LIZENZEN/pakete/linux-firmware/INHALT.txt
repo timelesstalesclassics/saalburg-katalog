@@ -1,0 +1,12 @@
+Firmware aus linux-firmware (git.kernel.org), fest im Saalburg-Kernel (EXTRA_FIRMWARE):
+
+  rtl_nic/rtl8168h-2.fw                 LICENSE.r8169
+  i915/adlp_dmc.bin, tgl_guc_70.bin,    LICENSE.i915
+  i915/tgl_huc.bin, kbl_dmc_ver1_04.bin
+  amdgpu/navi10_*.bin (13 Dateien)      LICENSE.amdgpu
+  amd-ucode/microcode_amd_fam17h.bin    LICENSE.amd-ucode
+  intel-ucode/06-be-00                  LICENSE.intel-ucode (aus Intels Repo
+                                        Intel-Linux-Processor-Microcode-Data-Files,
+                                        Stand microcode-20261110)
+
+Unverändert weitergegeben, Prüfsummen in bauen.sh.
