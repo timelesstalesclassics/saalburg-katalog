@@ -78,6 +78,12 @@ NAMEN_TEXT = "nur Buchstaben, Ziffern, . _ - +; in Werkzeug-Apps mit saalburg �
 WERKZEUG_RE = re.compile(r"^([a-z0-9-]{1,31})\s*(?:(>=|=)\s*([0-9][0-9a-z.-]{0,30}))?$")
 # Werkzeug-Apps und Werkzeuge anderer Apps (ab Saalburg 202611261611, PLATTFORM.md Abschnitt 19)
 BEKANNT |= {"werkzeug", "werkzeuge"}
+# Speicherbereich (ab Saalburg 202611270915) und „nicht unterbrechen“ (ab 202611301537), PLATTFORM.md
+# Abschnitte 4 und 8
+BEKANNT |= {"ram_mindestens", "ram_empfehlung", "ram_hoechstens", "unterbrechung_sperren", "unterbrechung_datei"}
+RAM_AB = 202611270915
+UNTERBRECHUNG_AB = 202611301537
+UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 
 # Saalburg-Version, ab der OSAPP2 (komprimierte Pakete) und werkzeug/werkzeuge gelten
 # (Versionstabelle in PLATTFORM.md)
@@ -218,6 +224,8 @@ def conf_lesen(text, ordnername):
         fehler("browser: Kennung ist für den mitgelieferten Browser von Saalburg reserviert")
     if not VERSION_RE.match(werte.get("version", "")):
         fehler(f"{ordnername}: version fehlt oder ungültig")
+    if len(werte.get("beschreibung", "")) > 200:
+        fehler(f"{ordnername}: beschreibung höchstens 200 Zeichen (wie Saalburg beim Packen prüft)")
     if len(text.encode()) > 4000:
         fehler(f"{ordnername}: app.conf größer als 4000 Bytes")
     if "saalburg" in werte and not re.match(r"^[0-9]{12}$", werte["saalburg"]):
@@ -243,6 +251,27 @@ def conf_lesen(text, ordnername):
         for k in ("steuerung", "verbindung", "fernzugriff", "fernzugriff_sicher", "ordner", "netzlaufwerk"):
             if k in werte and not (k == "steuerung" and werte[k] == "nein"):
                 fehler(f"{ordnername}: laeufer = ja geht nicht mit {k}")
+    # Speicherbereich: Angaben wie ram_max (Zahl mit M/G), nur mit passender Mindestversion
+    for k in ("ram_mindestens", "ram_empfehlung", "ram_hoechstens"):
+        if k in werte:
+            if not re.match(r"^[0-9]+[MG]$", werte[k]):
+                fehler(f"{ordnername}: {k} = <Zahl>M oder <Zahl>G")
+            if saalburg_von(werte) < RAM_AB:
+                fehler(f"{ordnername}: {k} braucht saalburg = {RAM_AB} (oder neuer)")
+    # „Nicht unterbrechen“ (wie Saalburg prüft): ja|nein, Datei relativ zu $HOME, nicht mit laeufer
+    if werte.get("unterbrechung_sperren", "nein") not in ("ja", "nein"):
+        fehler(f"{ordnername}: unterbrechung_sperren = ja oder nein")
+    if "unterbrechung_datei" in werte:
+        d = werte["unterbrechung_datei"]
+        if (werte.get("unterbrechung_sperren") != "ja" or not UNTERBRECHUNG_DATEI_RE.match(d)
+                or d.startswith("/") or ".." in d.split("/")):
+            fehler(f"{ordnername}: unterbrechung_datei = <Pfad relativ zu $HOME> (A–Z a–z 0–9 . _ - /, "
+                   f"ohne „..“, höchstens 127 Zeichen; nur mit unterbrechung_sperren = ja)")
+    if werte.get("unterbrechung_sperren") == "ja":
+        if werte.get("laeufer") == "ja":
+            fehler(f"{ordnername}: unterbrechung_sperren geht nicht mit laeufer = ja")
+        if saalburg_von(werte) < UNTERBRECHUNG_AB:
+            fehler(f"{ordnername}: unterbrechung_sperren braucht saalburg = {UNTERBRECHUNG_AB} (oder neuer)")
     # Werkzeuge (wie Saalburg prüft): werkzeug = ja|nein, werkzeuge = zig, wine =11.0-1, bau >=2
     if werte.get("werkzeug", "nein") not in ("ja", "nein"):
         fehler(f"{ordnername}: werkzeug = ja oder nein")
