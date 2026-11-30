@@ -22,7 +22,8 @@ Wayland, GPU, Ton, Lebenszyklus, Claude-Anbindung, Bibliotheken, Mindestversion)
   `werkzeuge = <kennung>` statt es doppelt mitzubringen.
 - Fremde Software (fertige Programme anderer Projekte) nur mit Quellenliste `QUELLEN.txt` im
   Paket und Lizenztexten (`LIZENZEN/`); bei Copyleft-Lizenzen zusätzlich `quelltext.conf`
-  (README, „Große Pakete und Werkzeug-Apps“).
+  (README, „Große Pakete und Werkzeug-Apps“). Die Claude-Werkzeuge (`apps/node`, `ffmpeg`, `java`,
+  `gh`) entstehen im privaten Saalburg-Repo und kommen nur per PR von dort (README, „Claude-Werkzeuge“).
 - Dateien tauschen Apps nur über ihren Ordner „Dokumente“ und den Dateidienst aus; keine
   gemeinsamen Ordner per `ordner =` für den Austausch mit anderen Apps oder mit Claude.
 - Steuerung durch Claude nur über die Saalburg-Verbindung (`steuerung = claude`,

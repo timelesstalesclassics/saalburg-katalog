@@ -1,0 +1,5 @@
+Für Claude: FFmpeg ist ein Werkzeug für Claude – keine App mit eigenem Fenster. Nach der Installation gibst du es unter Einstellungen → Claude → Werkzeuge frei (1, 4 oder 8 Stunden, bis zu einer Uhrzeit oder unbegrenzt). Dann stehen die Befehle ffmpeg, ffprobe im Terminal von Claude bereit und laufen mit Claudes Rechten, jeder Start in einem eigenen Bereich (Systemmonitor). Endet die Freigabe, startet nichts mehr; laufende Befehle werden angekündigt und beendet.
+
+FFmpeg 8.1.3 (ffmpeg, ffprobe) aus Alpine 3.24, eigenständig gebaut – Ton und Video umwandeln. Nutzbar nach Freigabe in Einstellungen → Claude → Werkzeuge.
+
+Eigenständig gebaut aus Paketen von Alpine Linux: bringt alle Bibliotheken selbst mit (außer musl) und braucht deshalb kein Update, wenn sich Saalburg ändert. Lizenzen und Quellenliste liegen im Paket (LIZENZEN/, QUELLEN.txt); den Quelltext der Teile unter Copyleft-Lizenz gibt es neben dem Paket im Release des Katalogs.

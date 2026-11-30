@@ -1,0 +1,12 @@
+Node.js – Werkzeug-App (Version 24.22.3.0)
+
+Für Claude: Node.js 24.22.3 mit npm 11.12.1 (Befehle node, npm, npx) aus Alpine 3.24, eigenständig gebaut. Nutzbar nach Freigabe in Einstellungen → Claude → Werkzeuge.
+
+Befehle (bin/): node, npm, npx
+
+Ein Werkzeug für Claude: Claude nutzt es, wenn Mathias es freigibt (Einstellungen → Claude → Werkzeuge)
+bzw. app einstellung node claude ja (Bestätigung am Bildschirm). Dann stehen die Befehle im
+PATH von claude (/run/werkzeuge/claude/bin) und laufen als claude.
+Andere Apps: werkzeuge = node in ihrer app.conf, dann $SAALBURG_WERKZEUG_NODE/bin/<befehl>.
+
+Herkunft, Versionen und Lizenzen: QUELLEN.txt, LIZENZEN/, werkzeug/PAKETE.txt, werkzeug/SYSTEM.txt.

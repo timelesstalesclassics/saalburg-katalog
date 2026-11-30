@@ -1,0 +1,209 @@
+# Quellen der Werkzeug-App gh
+
+Fremde Software in der Werkzeug-App gh, gebaut mit werkzeug/werkzeug_aus_alpine.py aus Alpine Linux v3.24 (x86_64, musl), eigenständig: alle Bibliotheken außer musl sind enthalten. Die Pakete sind unverändert, bis auf: RUNPATH ($ORIGIN) in 0 ELF-Datei(en), damit sie ihre mitgebrachten Bibliotheken finden, und Links als Kopien (Pakete enthalten keine Links). Vom System genutzt: werkzeug/SYSTEM.txt. Lizenztexte: LIZENZEN/.
+
+1 Alpine-Pakete, davon 0 mit Copyleft-Lizenz; 166 weitere Bestandteile.
+
+## Bestandteile außerhalb der Alpine-Pakete
+
+| Bestandteil | Version | Lizenz | Quelltext / Herkunft | Hinweis |
+|---|---|---|---|---|
+| Go: charm.land/bubbles/v2 | v2.1.1 | MIT | https://proxy.golang.org/charm.land/bubbles/v2/@v/v2.1.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:7r55WzBxpo/R3z98hGmY7KKPd3ET6vsf0Fb9sDHOV60=) |
+| Go: charm.land/bubbletea/v2 | v2.0.8 | MIT | https://proxy.golang.org/charm.land/bubbletea/v2/@v/v2.0.8.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:SxTJMhCAI3lbPmy4SgX5LWZ24AdINr4I6UEqzZvYJuY=) |
+| Go: charm.land/huh/v2 | v2.0.3 | MIT | https://proxy.golang.org/charm.land/huh/v2/@v/v2.0.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:2cJsMqEPwSywGHvdlKsJyQKPtSJLVnFKyFbsYZTlLkU=) |
+| Go: charm.land/lipgloss/v2 | v2.0.5 | MIT | https://proxy.golang.org/charm.land/lipgloss/v2/@v/v2.0.5.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:kbNxgeeUOYv5J0YdpxFjfvf3dFvqH8Aci4zB6xqFtrY=) |
+| Go: dario.cat/mergo | v1.0.2 | BSD-3-Clause | https://proxy.golang.org/dario.cat/mergo/@v/v1.0.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:85+piFYR1tMbRrLcDwR18y4UKJ3aH1Tbzi24VRW1TK8=) |
+| Go: github.com/AlecAivazis/survey/v2 | v2.3.7 | MIT | https://proxy.golang.org/github.com/!alec!aivazis/survey/v2/@v/v2.3.7.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:6I/u8FvytdGsgonrYsVn2t8t4QiRnh6QSTqkkhIiSjQ=) |
+| Go: github.com/MakeNowJust/heredoc | v1.0.0 | MIT | https://proxy.golang.org/github.com/!make!now!just/heredoc/@v/v1.0.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:cXCdzVdstXyiTqTvfqk9SDHpKNjxuom+DOlyEeQ4pzQ=) |
+| Go: github.com/Masterminds/goutils | v1.1.1 | Apache-2.0 | https://proxy.golang.org/github.com/!masterminds/goutils/@v/v1.1.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:5nUrii3FMTL5diU80unEVvNevw1nH4+ZV4DSLVJLSYI=) |
+| Go: github.com/Masterminds/semver/v3 | v3.4.0 | MIT | https://proxy.golang.org/github.com/!masterminds/semver/v3/@v/v3.4.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1Xbatp0=) |
+| Go: github.com/Masterminds/sprig/v3 | v3.3.0 | MIT | https://proxy.golang.org/github.com/!masterminds/sprig/v3/@v/v3.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:mQh0Yrg1XPo6vjYXgtf5OtijNAKJRNcTdOOGZe3tPhs=) |
+| Go: github.com/alecthomas/chroma/v2 | v2.19.0 | MIT | https://proxy.golang.org/github.com/alecthomas/chroma/v2/@v/v2.19.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Im+SLRgT8maArxv81mULDWN8oKxkzboH07CHesxElq4=) |
+| Go: github.com/asaskevich/govalidator | v0.0.0-20230301143203-a9d515a09cc2 | MIT | https://proxy.golang.org/github.com/asaskevich/govalidator/@v/v0.0.0-20230301143203-a9d515a09cc2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:DklsrG3dyBCFEj5IhUbnKptjxatkF07cF2ak3yi77so=) |
+| Go: github.com/atotto/clipboard | v0.1.4 | BSD-3-Clause | https://proxy.golang.org/github.com/atotto/clipboard/@v/v0.1.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:EH0zSVneZPSuFR11BlR9YppQTVDbh5+16AmcJi4g1z4=) |
+| Go: github.com/aymanbagabas/go-osc52/v2 | v2.0.1 | MIT | https://proxy.golang.org/github.com/aymanbagabas/go-osc52/v2/@v/v2.0.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:HwpRHbFMcZLEVr42D4p7XBqjyuxQH5SMiErDT4WkJ2k=) |
+| Go: github.com/aymerick/douceur | v0.2.0 | MIT | https://proxy.golang.org/github.com/aymerick/douceur/@v/v0.2.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Mv+mAeH1Q+n9Fr+oyamOlAkUNPWPlA8PPGR0QAaYuPk=) |
+| Go: github.com/blang/semver | v3.5.1+incompatible | MIT | https://proxy.golang.org/github.com/blang/semver/@v/v3.5.1+incompatible.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:cQNTCjp13qL8KC3Nbxr/y2Bqb63oX6wdnnjpJbkM4JQ=) |
+| Go: github.com/briandowns/spinner | v1.23.2 | Apache-2.0 | https://proxy.golang.org/github.com/briandowns/spinner/@v/v1.23.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Zc6ecUnI+YzLmJniCfDNaMbW0Wid1d5+qcTq4L2FW8w=) |
+| Go: github.com/catppuccin/go | v0.3.0 | MIT | https://proxy.golang.org/github.com/catppuccin/go/@v/v0.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:d+0/YicIq+hSTo5oPuRi5kOpqkVA5tAsU6dNhvRu+aY=) |
+| Go: github.com/cenkalti/backoff/v4 | v4.3.0 | MIT | https://proxy.golang.org/github.com/cenkalti/backoff/v4/@v/v4.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:MyRJ/UdXutAwSAT+s3wNd7MfTIcy71VQueUuFK343L8=) |
+| Go: github.com/cenkalti/backoff/v5 | v5.0.3 | MIT | https://proxy.golang.org/github.com/cenkalti/backoff/v5/@v/v5.0.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ZN+IMa753KfX5hd8vVaMixjnqRZ3y8CuJKRKj1xcsSM=) |
+| Go: github.com/cespare/xxhash/v2 | v2.3.0 | MIT | https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=) |
+| Go: github.com/charmbracelet/colorprofile | v0.4.3 | MIT | https://proxy.golang.org/github.com/charmbracelet/colorprofile/@v/v0.4.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=) |
+| Go: github.com/charmbracelet/glamour | v0.10.0 | MIT | https://proxy.golang.org/github.com/charmbracelet/glamour/@v/v0.10.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:MtZvfwsYCx8jEPFJm3rIBFIMZUfUJ765oX8V6kXldcY=) |
+| Go: github.com/charmbracelet/lipgloss | v1.1.1-0.20250404203927-76690c660834 | MIT | https://proxy.golang.org/github.com/charmbracelet/lipgloss/@v/v1.1.1-0.20250404203927-76690c660834.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ZR7e0ro+SZZiIZD7msJyA+NjkCNNavuiPBLgerbOziE=) |
+| Go: github.com/charmbracelet/ultraviolet | v0.0.0-20260703014108-f5a850f9c2b7 | MIT | https://proxy.golang.org/github.com/charmbracelet/ultraviolet/@v/v0.0.0-20260703014108-f5a850f9c2b7.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:3FmWoGNWK4STvqg0O0Aeav2T7rodWJAPeF0QpH+8gFw=) |
+| Go: github.com/charmbracelet/x/ansi | v0.11.7 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/ansi/@v/v0.11.7.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:kzv1kJvjg2S3r9KHo8hDdHFQLEqn4RBCb39dAYC84jI=) |
+| Go: github.com/charmbracelet/x/cellbuf | v0.0.15 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/cellbuf/@v/v0.0.15.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ur3pZy0o6z/R7EylET877CBxaiE1Sp1GMxoFPAIztPI=) |
+| Go: github.com/charmbracelet/x/exp/ordered | v0.1.0 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/exp/ordered/@v/v0.1.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:55/qLwjIh0gL0Vni+QAWk7T/qRVP6sBf+2agPBgnOFE=) |
+| Go: github.com/charmbracelet/x/exp/slice | v0.0.0-20250630141444-821143405392 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/exp/slice/@v/v0.0.0-20250630141444-821143405392.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:VHLoEcL+kH60a4F8qMsPfOIfWjFE3ciaW4gge2YR3sA=) |
+| Go: github.com/charmbracelet/x/exp/strings | v0.0.0-20250630141444-821143405392 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/exp/strings/@v/v0.0.0-20250630141444-821143405392.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:6ipGA1NEA0AZG2UEf81RQGJvEPvYLn/M18mZcdt4J8g=) |
+| Go: github.com/charmbracelet/x/term | v0.2.2 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/term/@v/v0.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:xVRT/S2ZcKdhhOuSP4t5cLi5o+JxklsoEObBSgfgZRk=) |
+| Go: github.com/charmbracelet/x/termios | v0.1.1 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/termios/@v/v0.1.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:o3Q2bT8eqzGnGPOYheoYS8eEleT5ZVNYNy8JawjaNZY=) |
+| Go: github.com/charmbracelet/x/windows | v0.2.2 | MIT | https://proxy.golang.org/github.com/charmbracelet/x/windows/@v/v0.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:IofanmuvaxnKHuV04sC0eBy/smG6kIKrWG2/jYn2GuM=) |
+| Go: github.com/cli/browser | v1.3.0 | BSD-2-Clause | https://proxy.golang.org/github.com/cli/browser/@v/v1.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:LejqCrpWr+1pRqmEPDGnTZOjsMe7sehifLynZJuqJpo=) |
+| Go: github.com/cli/go-gh/v2 | v2.13.0 | MIT | https://proxy.golang.org/github.com/cli/go-gh/v2/@v/v2.13.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:jEHZu/VPVoIJkciK3pzZd3rbT8J90swsK5Ui4ewH1ys=) |
+| Go: github.com/cli/oauth | v1.2.2 | MIT | https://proxy.golang.org/github.com/cli/oauth/@v/v1.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:/qG/wok8jzu66tx7q+duGOIp4DT5P/ACXrdc33UoNUQ=) |
+| Go: github.com/cli/safeexec | v1.0.1 | BSD-2-Clause | https://proxy.golang.org/github.com/cli/safeexec/@v/v1.0.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:e/C79PbXF4yYTN/wauC4tviMxEV13BwljGj0N9j+N00=) |
+| Go: github.com/cli/shurcooL-graphql | v0.0.4 | MIT | https://proxy.golang.org/github.com/cli/shurcoo!l-graphql/@v/v0.0.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:6MogPnQJLjKkaXPyGqPRXOI2qCsQdqNfUY1QSJu2GuY=) |
+| Go: github.com/clipperhouse/displaywidth | v0.11.0 | MIT | https://proxy.golang.org/github.com/clipperhouse/displaywidth/@v/v0.11.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSEFgwIwO+UVM8=) |
+| Go: github.com/clipperhouse/uax29/v2 | v2.7.0 | MIT | https://proxy.golang.org/github.com/clipperhouse/uax29/v2/@v/v2.7.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJv2v7Vk=) |
+| Go: github.com/cyberphone/json-canonicalization | v0.0.0-20241213102144-19d51d7fe467 | Apache-2.0 | https://proxy.golang.org/github.com/cyberphone/json-canonicalization/@v/v0.0.0-20241213102144-19d51d7fe467.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:uX1JmpONuD549D73r6cgnxyUu18Zb7yHAy5AYU0Pm4Q=) |
+| Go: github.com/davecgh/go-spew | v1.1.2-0.20180830191138-d8f796af33cc | ISC | https://proxy.golang.org/github.com/davecgh/go-spew/@v/v1.1.2-0.20180830191138-d8f796af33cc.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=) |
+| Go: github.com/digitorus/pkcs7 | v0.0.0-20230818184609-3a137a874352 | MIT | https://proxy.golang.org/github.com/digitorus/pkcs7/@v/v0.0.0-20230818184609-3a137a874352.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ge14PCmCvPjpMQMIAH7uKg0lrtNSOdpYsRXlwk3QbaE=) |
+| Go: github.com/digitorus/timestamp | v0.0.0-20250524132541-c45532741eea | BSD-2-Clause | https://proxy.golang.org/github.com/digitorus/timestamp/@v/v0.0.0-20250524132541-c45532741eea.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ALRwvjsSP53QmnN3Bcj0NpR8SsFLnskny/EIMebAk1c=) |
+| Go: github.com/distribution/reference | v0.6.0 | Apache-2.0 | https://proxy.golang.org/github.com/distribution/reference/@v/v0.6.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:0IXCQ5g4/QMHHkarYzh5l+u8T3t73zM5QvfrDyIgxBk=) |
+| Go: github.com/dlclark/regexp2 | v1.11.5 | MIT | https://proxy.golang.org/github.com/dlclark/regexp2/@v/v1.11.5.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Q/sSnsKerHeCkc/jSTNq1oCm7KiVgUMZRDUoRu0JQZQ=) |
+| Go: github.com/docker/cli | v29.5.3+incompatible | Apache-2.0 | https://proxy.golang.org/github.com/docker/cli/@v/v29.5.3+incompatible.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:nbEFfz774vBwQ5KRYv7c/AghjReqnGISvrRhzjV0evs=) |
+| Go: github.com/docker/docker-credential-helpers | v0.9.3 | MIT | https://proxy.golang.org/github.com/docker/docker-credential-helpers/@v/v0.9.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:gAm/VtF9wgqJMoxzT3Gj5p4AqIjCBS4wrsOh9yRqcz8=) |
+| Go: github.com/dustin/go-humanize | v1.0.1 | MIT | https://proxy.golang.org/github.com/dustin/go-humanize/@v/v1.0.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=) |
+| Go: github.com/fatih/color | v1.18.0 | MIT | https://proxy.golang.org/github.com/fatih/color/@v/v1.18.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:S8gINlzdQ840/4pfAwic/ZE0djQEH3wM94VfqLTZcOM=) |
+| Go: github.com/gabriel-vasile/mimetype | v1.4.15 | MIT | https://proxy.golang.org/github.com/gabriel-vasile/mimetype/@v/v1.4.15.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:05iP/CYtZ/w455R/KZM6rZ5ieAdh99UPtd+d3YzLmaI=) |
+| Go: github.com/gdamore/encoding | v1.0.1 | Apache-2.0 | https://proxy.golang.org/github.com/gdamore/encoding/@v/v1.0.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:YzKZckdBL6jVt2Gc+5p82qhrGiqMdG/eNs6Wy0u3Uhw=) |
+| Go: github.com/gdamore/tcell/v2 | v2.13.10 | Apache-2.0 | https://proxy.golang.org/github.com/gdamore/tcell/v2/@v/v2.13.10.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Afs3JKt83HnhuUKdZ3MnxUgOqQRWftj5JyDqv1LLynA=) |
+| Go: github.com/go-logr/logr | v1.4.3 | Apache-2.0 | https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:CjnDlHq8ikf6E492q6eKboGOC0T8CDaOvkHCIg8idEI=) |
+| Go: github.com/go-logr/stdr | v1.2.2 | Apache-2.0 | https://proxy.golang.org/github.com/go-logr/stdr/@v/v1.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:hSWxHoqTgW2S2qGc0LTAI563KZ5YKYRhT3MFKZMbjag=) |
+| Go: github.com/go-openapi/analysis | v0.25.2 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/analysis/@v/v0.25.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:I0vy4n3alz+DHTiN1PRhCb7QZxkK6g5YmswZKv2TKuw=) |
+| Go: github.com/go-openapi/errors | v0.22.8 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/errors/@v/v0.22.8.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:oP7sW7TWc3wFFjrzzj0nI83H2qMBkNjNfSd+XRejk/I=) |
+| Go: github.com/go-openapi/jsonpointer | v0.23.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/jsonpointer/@v/v0.23.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:1HBACs7XIwR2RcmItfdSFlALhGbe6S92p0ry4d1GWg4=) |
+| Go: github.com/go-openapi/jsonreference | v0.21.6 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/jsonreference/@v/v0.21.6.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:NZ5nGfnaM1n4I43Xjm1e5/M2GjOwQwndQz22uhxwD+Y=) |
+| Go: github.com/go-openapi/loads | v0.24.0 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/loads/@v/v0.24.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:4LLorXRPTzIN9V6ngMUZbAscsBOUBk3Oa8cClu/bFrQ=) |
+| Go: github.com/go-openapi/runtime | v0.32.4 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/runtime/@v/v0.32.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:8ElGj/3goG0itt0nBPP6Cm57ehcYyuHoI3O20nxgvkw=) |
+| Go: github.com/go-openapi/runtime/server-middleware | v0.30.0 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/runtime/server-middleware/@v/v0.30.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:8rPoJ/xv7JL8BsovaqboKETlpWBArVh8n+0L/GyePog=) |
+| Go: github.com/go-openapi/spec | v0.22.6 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/spec/@v/v0.22.6.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Tyy1pLaNCM8GBCFLoGYLonjJi6zykqyLCjXLc19ZPic=) |
+| Go: github.com/go-openapi/strfmt | v0.26.4 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/strfmt/@v/v0.26.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:yI6IAEfcWow459BD5UzFY430KUwXZwBHrYusPFkhWlc=) |
+| Go: github.com/go-openapi/swag | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:l5sVEyVpwj+DDYeZyo7wQI/Ebn/mKYIyGB/pFwAfGoQ=) |
+| Go: github.com/go-openapi/swag/cmdutils | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/cmdutils/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:f2iE1ijYaJ3nuu5PaEMx3zpEhzhZFgivCJObWEObLIQ=) |
+| Go: github.com/go-openapi/swag/conv | v0.27.0 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/conv/@v/v0.27.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:EKOH4feXrvdo8DbSsXSAqRT8fz1epEnS5O2IfXUOzE8=) |
+| Go: github.com/go-openapi/swag/fileutils | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/fileutils/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:K1XCM2CGhfNsc6YDt6v7Q5+1e59rftYWdcu/isZhvFw=) |
+| Go: github.com/go-openapi/swag/jsonname | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/jsonname/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:VReupaV6WxlAsCn0e4DUfgV6bPmINnPpyJDLqSfNPcE=) |
+| Go: github.com/go-openapi/swag/jsonutils | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/jsonutils/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:2hdBfFkHg+7Wrz2VsCbeyR6hzkRDs7AztnMR2u84yOY=) |
+| Go: github.com/go-openapi/swag/loading | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/loading/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:E9K4wqXeROlhjFQ13K9zMz6ojFGXIggGe+ad1odrK9w=) |
+| Go: github.com/go-openapi/swag/mangling | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/mangling/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:gpYI4WuPKFJJVjV5cDLGlDVJhFIxYjQc7yN5eEb4CqM=) |
+| Go: github.com/go-openapi/swag/netutils | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/netutils/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:BNctoc39WTAUMxyAs355fExOPzMZtPbZ0ZZ1Am2FR5M=) |
+| Go: github.com/go-openapi/swag/stringutils | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/stringutils/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:f88uYyTso7TnHrKM/bUBsQ5e2wKf37cpgo6pvbzd9yU=) |
+| Go: github.com/go-openapi/swag/typeutils | v0.27.0 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/typeutils/@v/v0.27.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:aCf4MSGo8NLwZP8Q6t32DWLJSvl/WwNqgmEG+xJ6v2o=) |
+| Go: github.com/go-openapi/swag/yamlutils | v0.26.1 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/swag/yamlutils/@v/v0.26.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:0TSLK+lXs9vfIhAWzBeI/lOzEnIoot6WTCO1aAeWFTk=) |
+| Go: github.com/go-openapi/validate | v0.26.0 | Apache-2.0 | https://proxy.golang.org/github.com/go-openapi/validate/@v/v0.26.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:dxWzQ3F+vb1SajqUxHjwb5T4mTpSHmdrtv5Bi7+ZNhw=) |
+| Go: github.com/go-viper/mapstructure/v2 | v2.5.0 | MIT | https://proxy.golang.org/github.com/go-viper/mapstructure/v2/@v/v2.5.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:vM5IJoUAy3d7zRSVtIwQgBj7BiWtMPfmPEgAXnvj1Ro=) |
+| Go: github.com/godbus/dbus/v5 | v5.2.2 | BSD-2-Clause | https://proxy.golang.org/github.com/godbus/dbus/v5/@v/v5.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=) |
+| Go: github.com/google/certificate-transparency-go | v1.3.3 | Apache-2.0 | https://proxy.golang.org/github.com/google/certificate-transparency-go/@v/v1.3.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:hq/rSxztSkXN2tx/3jQqF6Xc0O565UQPdHrOWvZwybo=) |
+| Go: github.com/google/go-containerregistry | v0.21.7 | Apache-2.0 | https://proxy.golang.org/github.com/google/go-containerregistry/@v/v0.21.7.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:/vPFuVXDjtFREsVArW+0h1CIl5urnOhzei4X2DMW9IU=) |
+| Go: github.com/google/shlex | v0.0.0-20191202100458-e7afc7fbc510 | Apache-2.0 | https://proxy.golang.org/github.com/google/shlex/@v/v0.0.0-20191202100458-e7afc7fbc510.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:El6M4kTTCOh6aBiKaUGG7oYTSPP8MxqL4YI3kZKwcP4=) |
+| Go: github.com/google/uuid | v1.6.0 | BSD-3-Clause | https://proxy.golang.org/github.com/google/uuid/@v/v1.6.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=) |
+| Go: github.com/gorilla/css | v1.0.1 | BSD-3-Clause | https://proxy.golang.org/github.com/gorilla/css/@v/v1.0.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ntNaBIghp6JmvWnxbZKANoLyuXTPZ4cAMlo6RyhlbO8=) |
+| Go: github.com/gorilla/websocket | v1.5.3 | BSD-2-Clause | https://proxy.golang.org/github.com/gorilla/websocket/@v/v1.5.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=) |
+| Go: github.com/grpc-ecosystem/grpc-gateway/v2 | v2.29.0 | BSD-3-Clause | https://proxy.golang.org/github.com/grpc-ecosystem/grpc-gateway/v2/@v/v2.29.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:5VipnvEpbqr2gA2VbM+nYVbkIF28c5ZQfqCBQ5g2xfk=) |
+| Go: github.com/hashicorp/go-version | v1.9.0 | MPL-2.0 | https://proxy.golang.org/github.com/hashicorp/go-version/@v/v1.9.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:CeOIz6k+LoN3qX9Z0tyQrPtiB1DFYRPfCIBtaXPSCnA=) |
+| Go: github.com/henvic/httpretty | v0.1.4 | MIT | https://proxy.golang.org/github.com/henvic/httpretty/@v/v0.1.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Jo7uwIRWVFxkqOnErcoYfH90o3ddQyVrSANeS4cxYmU=) |
+| Go: github.com/huandu/xstrings | v1.5.0 | MIT | https://proxy.golang.org/github.com/huandu/xstrings/@v/v1.5.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:2ag3IFq9ZDANvthTwTiqSSZLjDc+BedvHPAp5tJy2TI=) |
+| Go: github.com/in-toto/attestation | v1.2.0 | Apache-2.0 | https://proxy.golang.org/github.com/in-toto/attestation/@v/v1.2.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:aPRUZ3azbqD7yEBD5fP3TD8Dszf+YHo284SOcpahjQk=) |
+| Go: github.com/in-toto/in-toto-golang | v0.11.0 | Apache-2.0 | https://proxy.golang.org/github.com/in-toto/in-toto-golang/@v/v0.11.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:nfidMYBFx+E0lnmX5KUnN2Pdm8zdNKal1ayjJuzzRoA=) |
+| Go: github.com/itchyny/gojq | v0.12.17 | MIT | https://proxy.golang.org/github.com/itchyny/gojq/@v/v0.12.17.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:8av8eGduDb5+rvEdaOO+zQUjA04MS0m3Ps8HiD+fceg=) |
+| Go: github.com/itchyny/timefmt-go | v0.1.6 | MIT | https://proxy.golang.org/github.com/itchyny/timefmt-go/@v/v0.1.6.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ia3s54iciXDdzWzwaVKXZPbiXzxxnv1SPGFfM/myJ5Q=) |
+| Go: github.com/joho/godotenv | v1.5.1 | MIT | https://proxy.golang.org/github.com/joho/godotenv/@v/v1.5.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:7eLL/+HRGLY0ldzfGMeQkb7vMd0as4CfYvUVzLqw0N0=) |
+| Go: github.com/kballard/go-shellquote | v0.0.0-20180428030007-95032a82bc51 | MIT | https://proxy.golang.org/github.com/kballard/go-shellquote/@v/v0.0.0-20180428030007-95032a82bc51.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Z9n2FFNUXsshfwJMBgNA0RU6/i7WVaAegv3PtuIHPMs=) |
+| Go: github.com/klauspost/compress | v1.19.1 | Apache-2.0 | https://proxy.golang.org/github.com/klauspost/compress/@v/v1.19.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:VsB4HPswih7mmZ8WleSFQ75c/Ui1M4trX5oAsJnhSlk=) |
+| Go: github.com/lucasb-eyer/go-colorful | v1.4.0 | MIT | https://proxy.golang.org/github.com/lucasb-eyer/go-colorful/@v/v1.4.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:UtrWVfLdarDgc44HcS7pYloGHJUjHV/4FwW4TvVgFr4=) |
+| Go: github.com/mattn/go-colorable | v0.1.15 | MIT | https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.15.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:+u9SLTRGnXv73cEsnsmoZBom+dMU88B2M0aDcWy0/jY=) |
+| Go: github.com/mattn/go-isatty | v0.0.24 | MIT | https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.24.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=) |
+| Go: github.com/mattn/go-runewidth | v0.0.24 | MIT | https://proxy.golang.org/github.com/mattn/go-runewidth/@v/v0.0.24.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:cpokDiIn0MGnhdHwuWnJBITySJ20QyNGnY2kR/ay2DU=) |
+| Go: github.com/mgutz/ansi | v0.0.0-20200706080929-d51e80ef957d | MIT | https://proxy.golang.org/github.com/mgutz/ansi/@v/v0.0.0-20200706080929-d51e80ef957d.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:5PJl274Y63IEHC+7izoQE9x6ikvDFZS2mDVS3drnohI=) |
+| Go: github.com/microcosm-cc/bluemonday | v1.0.27 | BSD-3-Clause | https://proxy.golang.org/github.com/microcosm-cc/bluemonday/@v/v1.0.27.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=) |
+| Go: github.com/microsoft/dev-tunnels | v0.1.27 | MIT | https://proxy.golang.org/github.com/microsoft/dev-tunnels/@v/v0.1.27.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:6YcDVNoDYAQ/e4I61hHaCIdnS0NltxCNWCeOUoLqTbE=) |
+| Go: github.com/mitchellh/copystructure | v1.2.0 | MIT | https://proxy.golang.org/github.com/mitchellh/copystructure/@v/v1.2.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:vpKXTN4ewci03Vljg/q9QvCGUDttBOGBIa15WveJJGw=) |
+| Go: github.com/mitchellh/hashstructure/v2 | v2.0.2 | MIT | https://proxy.golang.org/github.com/mitchellh/hashstructure/v2/@v/v2.0.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:vGKWl0YJqUNxE8d+h8f6NJLcCJrgbhC4NcD46KavDd4=) |
+| Go: github.com/mitchellh/reflectwalk | v1.0.2 | MIT | https://proxy.golang.org/github.com/mitchellh/reflectwalk/@v/v1.0.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zxSIeXaQ=) |
+| Go: github.com/muesli/cancelreader | v0.2.2 | MIT | https://proxy.golang.org/github.com/muesli/cancelreader/@v/v0.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELUXHmA=) |
+| Go: github.com/muesli/reflow | v0.3.0 | MIT | https://proxy.golang.org/github.com/muesli/reflow/@v/v0.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:IFsN6K9NfGtjeggFP+68I4chLZV2yIKsXJFNZ+eWh6s=) |
+| Go: github.com/muesli/termenv | v0.16.0 | MIT | https://proxy.golang.org/github.com/muesli/termenv/@v/v0.16.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:S5AlUN9dENB57rsbnkPyfdGuWIlkmzJjbFf0Tf5FWUc=) |
+| Go: github.com/muhammadmuzzammil1998/jsonc | v1.0.0 | MIT | https://proxy.golang.org/github.com/muhammadmuzzammil1998/jsonc/@v/v1.0.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:8o5gBQn4ZA3NBA9DlTujCj2a4w0tqWrPVjDwhzkgTIs=) |
+| Go: github.com/oklog/ulid/v2 | v2.1.1 | Apache-2.0 | https://proxy.golang.org/github.com/oklog/ulid/v2/@v/v2.1.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:suPZ4ARWLOJLegGFiZZ1dFAkqzhMjL3J1TzI+5wHz8s=) |
+| Go: github.com/opencontainers/go-digest | v1.0.0 | Apache-2.0 | https://proxy.golang.org/github.com/opencontainers/go-digest/@v/v1.0.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=) |
+| Go: github.com/opencontainers/image-spec | v1.1.1 | Apache-2.0 | https://proxy.golang.org/github.com/opencontainers/image-spec/@v/v1.1.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:y0fUlFfIZhPF1W537XOLg0/fcx6zcHCJwooC2xJA040=) |
+| Go: github.com/opentracing/opentracing-go | v1.2.0 | Apache-2.0 | https://proxy.golang.org/github.com/opentracing/opentracing-go/@v/v1.2.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:uEJPy/1a5RIPAJ0Ov+OIO8OxWu77jEv+1B0VhjKrZUs=) |
+| Go: github.com/pkg/errors | v0.9.1 | BSD-2-Clause | https://proxy.golang.org/github.com/pkg/errors/@v/v0.9.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=) |
+| Go: github.com/pmezard/go-difflib | v1.0.1-0.20181226105442-5d4384ee4fb2 | BSD-3-Clause | https://proxy.golang.org/github.com/pmezard/go-difflib/@v/v1.0.1-0.20181226105442-5d4384ee4fb2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Jamvg5psRIccs7FGNTlIRMkT8wgtp5eCXdBlqhYGL6U=) |
+| Go: github.com/rivo/tview | v0.42.0 | MIT | https://proxy.golang.org/github.com/rivo/tview/@v/v0.42.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:b/ftp+RxtDsHSaynXTbJb+/n/BxDEi+W3UfF5jILK6c=) |
+| Go: github.com/rivo/uniseg | v0.4.7 | MIT | https://proxy.golang.org/github.com/rivo/uniseg/@v/v0.4.7.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=) |
+| Go: github.com/rodaine/table | v1.3.0 | MIT | https://proxy.golang.org/github.com/rodaine/table/@v/v1.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:4/3S3SVkHnVZX91EHFvAMV7K42AnJ0XuymRR2C5HlGE=) |
+| Go: github.com/secure-systems-lab/go-securesystemslib | v0.11.0 | MIT | https://proxy.golang.org/github.com/secure-systems-lab/go-securesystemslib/@v/v0.11.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:iuCR9kcMFD4QurdKrGvPLoKZLv9YvwPYVr0473BdtFs=) |
+| Go: github.com/shibumi/go-pathspec | v1.3.0 | Apache-2.0 | https://proxy.golang.org/github.com/shibumi/go-pathspec/@v/v1.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:QUyMZhFo0Md5B8zV8x2tesohbb5kfbpTi9rBnKh5dkI=) |
+| Go: github.com/shopspring/decimal | v1.4.0 | MIT | https://proxy.golang.org/github.com/shopspring/decimal/@v/v1.4.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:bxl37RwXBklmTi0C79JfXCEBD1cqqHt0bbgBAGFp81k=) |
+| Go: github.com/shurcooL/githubv4 | v0.0.0-20240727222349-48295856cce7 | MIT | https://proxy.golang.org/github.com/shurcoo!l/githubv4/@v/v0.0.0-20240727222349-48295856cce7.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:cYCy18SHPKRkvclm+pWm1Lk4YrREb4IOIb/YdFO0p2M=) |
+| Go: github.com/shurcooL/graphql | v0.0.0-20230722043721-ed46e5a46466 | MIT | https://proxy.golang.org/github.com/shurcoo!l/graphql/@v/v0.0.0-20230722043721-ed46e5a46466.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:17JxqqJY66GmZVHkmAsGEkcIu0oCe3AM420QDgGwZx0=) |
+| Go: github.com/sigstore/protobuf-specs | v0.5.1 | Apache-2.0 | https://proxy.golang.org/github.com/sigstore/protobuf-specs/@v/v0.5.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:/5OPaNuolRJmQfeZLayJGFXMpsRJEdgC6ah1/+7Px7U=) |
+| Go: github.com/sigstore/rekor | v1.5.3 | Apache-2.0 | https://proxy.golang.org/github.com/sigstore/rekor/@v/v1.5.3.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:0Tyolw3zreRgm7PUW8dccFLXGBThi08278jI8EXNSr4=) |
+| Go: github.com/sigstore/rekor-tiles/v2 | v2.3.0 | Apache-2.0 | https://proxy.golang.org/github.com/sigstore/rekor-tiles/v2/@v/v2.3.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:HhMgH61UP0t899V8Fjt7pz1YdgOBptbaQdnCF+79cdc=) |
+| Go: github.com/sigstore/sigstore | v1.10.8 | Apache-2.0 | https://proxy.golang.org/github.com/sigstore/sigstore/@v/v1.10.8.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:1Mgkxvkw4AXMfIP1DOjc6kw0GkUgA8pGVpveN/EfOq4=) |
+| Go: github.com/sigstore/sigstore-go | v1.2.2 | Apache-2.0 | https://proxy.golang.org/github.com/sigstore/sigstore-go/@v/v1.2.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:xAJ8hxaoecC0HKBYVbrwUjkeAI+GJYu6vLqbxDlD2Q0=) |
+| Go: github.com/sigstore/timestamp-authority/v2 | v2.1.2 | Apache-2.0 | https://proxy.golang.org/github.com/sigstore/timestamp-authority/v2/@v/v2.1.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:7DDhnknLL4w8VwomyvW2W8qblOS9LDR8oihna+jc7Ls=) |
+| Go: github.com/sirupsen/logrus | v1.9.4 | MIT | https://proxy.golang.org/github.com/sirupsen/logrus/@v/v1.9.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:TsZE7l11zFCLZnZ+teH4Umoq5BhEIfIzfRDZ1Uzql2w=) |
+| Go: github.com/spf13/cast | v1.10.0 | MIT | https://proxy.golang.org/github.com/spf13/cast/@v/v1.10.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:h2x0u2shc1QuLHfxi+cTJvs30+ZAHOGRic8uyGTDWxY=) |
+| Go: github.com/spf13/cobra | v1.10.2 | Apache-2.0 | https://proxy.golang.org/github.com/spf13/cobra/@v/v1.10.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=) |
+| Go: github.com/spf13/pflag | v1.0.10 | BSD-3-Clause | https://proxy.golang.org/github.com/spf13/pflag/@v/v1.0.10.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=) |
+| Go: github.com/stretchr/objx | v0.5.2 | MIT | https://proxy.golang.org/github.com/stretchr/objx/@v/v0.5.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:xuMeJ0Sdp5ZMRXx/aWO6RZxdr3beISkG5/G/aIRr3pY=) |
+| Go: github.com/stretchr/testify | v1.11.1 | MIT | https://proxy.golang.org/github.com/stretchr/testify/@v/v1.11.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=) |
+| Go: github.com/theupdateframework/go-tuf/v2 | v2.4.2 | Apache-2.0 | https://proxy.golang.org/github.com/theupdateframework/go-tuf/v2/@v/v2.4.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:w7976/W8uTwlsegP5nRymlpjPgrwSh+AXUf85is6nJk=) |
+| Go: github.com/thlib/go-timezone-local | v0.0.6 | Unlicense | https://proxy.golang.org/github.com/thlib/go-timezone-local/@v/v0.0.6.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Ii3QJ4FhosL/+eCZl6Hsdr4DDU4tfevNoV83yAEo2tU=) |
+| Go: github.com/transparency-dev/formats | v0.1.1 | Apache-2.0 | https://proxy.golang.org/github.com/transparency-dev/formats/@v/v0.1.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:4bVHJc+KdBgpA1OJD1yjI+g0i5Z1graCppTMH8lWKJI=) |
+| Go: github.com/transparency-dev/merkle | v0.0.2 | Apache-2.0 | https://proxy.golang.org/github.com/transparency-dev/merkle/@v/v0.0.2.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Q9nBoQcZcgPamMkGn7ghV8XiTZ/kRxn1yCG81+twTK4=) |
+| Go: github.com/twitchtv/twirp | v8.1.3+incompatible | Apache-2.0 | https://proxy.golang.org/github.com/twitchtv/twirp/@v/v8.1.3+incompatible.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:+F4TdErPgSUbMZMwp13Q/KgDVuI7HJXP61mNV3/7iuU=) |
+| Go: github.com/vmihailenco/msgpack/v5 | v5.4.1 | BSD-2-Clause | https://proxy.golang.org/github.com/vmihailenco/msgpack/v5/@v/v5.4.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:cQriyiUvjTwOHg8QZaPihLWeRAAVoCpE00IUPn0Bjt8=) |
+| Go: github.com/vmihailenco/tagparser/v2 | v2.0.0 | BSD-2-Clause | https://proxy.golang.org/github.com/vmihailenco/tagparser/v2/@v/v2.0.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:y09buUbR+b5aycVFQs/g70pqKVZNBmxwAhO7/IwNM9g=) |
+| Go: github.com/xo/terminfo | v0.0.0-20220910002029-abceb7e1c41e | MIT | https://proxy.golang.org/github.com/xo/terminfo/@v/v0.0.0-20220910002029-abceb7e1c41e.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:JVG44RsyaB9T2KIHavMF/ppJZNG9ZpyihvCd0w101no=) |
+| Go: github.com/youmark/pkcs8 | v0.0.0-20240726163527-a2c0da244d78 | MIT | https://proxy.golang.org/github.com/youmark/pkcs8/@v/v0.0.0-20240726163527-a2c0da244d78.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:ilQV1hzziu+LLM3zUTJ0trRztfwgjqKnBWNtSRkbmwM=) |
+| Go: github.com/yuin/goldmark | v1.8.4 | MIT | https://proxy.golang.org/github.com/yuin/goldmark/@v/v1.8.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:oat/nd3U6NeQqFEL3xpEJq7d7c86NI+DbSNGAs4xnjA=) |
+| Go: github.com/yuin/goldmark-emoji | v1.0.6 | MIT | https://proxy.golang.org/github.com/yuin/goldmark-emoji/@v/v1.0.6.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:QWfF2FYaXwL74tfGOW5izeiZepUDroDJfWubQI9HTHs=) |
+| Go: github.com/zalando/go-keyring | v0.2.8 | MIT | https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:6sD/Ucpl7jNq10rM2pgqTs0sZ9V3qMrqfIIy5YPccHs=) |
+| Go: go.opentelemetry.io/auto/sdk | v1.2.1 | Apache-2.0 | https://proxy.golang.org/go.opentelemetry.io/auto/sdk/@v/v1.2.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=) |
+| Go: go.opentelemetry.io/otel | v1.44.0 | Apache-2.0 | https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.44.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:JjwHmHpA4iZ3wBxluu2fbbE7j4kqlE8jXyAyPXH7HqU=) |
+| Go: go.opentelemetry.io/otel/metric | v1.44.0 | Apache-2.0 | https://proxy.golang.org/go.opentelemetry.io/otel/metric/@v/v1.44.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:1w0gILTcHdr3YI+ixLyjemwrVnsMURbTZFrSYCdDdmc=) |
+| Go: go.opentelemetry.io/otel/trace | v1.44.0 | Apache-2.0 | https://proxy.golang.org/go.opentelemetry.io/otel/trace/@v/v1.44.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:jxF5CsGYCe74MCRx2X4g7WsY/VBKRqqpNvXlX/6gtIk=) |
+| Go: go.yaml.in/yaml/v3 | v3.0.4 | Apache-2.0 | https://proxy.golang.org/go.yaml.in/yaml/v3/@v/v3.0.4.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:tfq32ie2Jv2UxXFdLJdh3jXuOzWiL1fo0bu/FbuKpbc=) |
+| Go: golang.org/x/crypto | v0.54.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/crypto/@v/v0.54.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=) |
+| Go: golang.org/x/mod | v0.37.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/mod/@v/v0.37.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:vF1DjpVEshcIqoEaauuHebaLk1O1forxjxBaVn884JQ=) |
+| Go: golang.org/x/net | v0.56.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/net/@v/v0.56.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Rw8j/hFzGvJUZwNBXnAtf5sVDVt+65SK2C7IxCxZt5o=) |
+| Go: golang.org/x/sync | v0.22.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/sync/@v/v0.22.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:SZjpbeLmrCk4xhRSZFNZW5gFUeCeFgjekvI/+gfScek=) |
+| Go: golang.org/x/sys | v0.47.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/sys/@v/v0.47.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=) |
+| Go: golang.org/x/term | v0.45.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/term/@v/v0.45.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:NwWyBmoJCbfTHpxrWoZ9C6/VxOf7ic219I8xZZFdrf0=) |
+| Go: golang.org/x/text | v0.40.0 | BSD-3-Clause | https://proxy.golang.org/golang.org/x/text/@v/v0.40.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Ub2Z6/xjgF1WrYQz2nuITOEegKFtiIy+rieRJ5lHZKs=) |
+| Go: google.golang.org/genproto/googleapis/api | v0.0.0-20260526163538-3dc84a4a5aaa | Apache-2.0 | https://proxy.golang.org/google.golang.org/genproto/googleapis/api/@v/v0.0.0-20260526163538-3dc84a4a5aaa.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Kjn0N0tCrDgiAFW+lGO4JZ3ck44CehvJQMAwj9QF0G8=) |
+| Go: google.golang.org/genproto/googleapis/rpc | v0.0.0-20260523011958-0a33c5d7ca68 | Apache-2.0 | https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20260523011958-0a33c5d7ca68.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:PvEgGJf9C/1u5CHkInMg7UFYYUoiaQmW2LbtH0pjB78=) |
+| Go: google.golang.org/grpc | v1.82.1 | Apache-2.0 | https://proxy.golang.org/google.golang.org/grpc/@v/v1.82.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:NnAxzGRA0677vCa4BUkOAnO5+FfQqVl9iUXeD0IqcGE=) |
+| Go: google.golang.org/protobuf | v1.36.11 | BSD-3-Clause | https://proxy.golang.org/google.golang.org/protobuf/@v/v1.36.11.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=) |
+| Go: gopkg.in/yaml.v3 | v3.0.1 | Apache-2.0 | https://proxy.golang.org/gopkg.in/yaml.v3/@v/v3.0.1.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=) |
+| Go: k8s.io/klog/v2 | v2.140.0 | Apache-2.0 | https://proxy.golang.org/k8s.io/klog/v2/@v/v2.140.0.zip | fest eingebaut in usr/bin/gh (Go-Modul, h1:Tf+J3AH7xnUzZyVVXhTgGhEKnFqye14aadWv7bzXdzc=) |
+
+## Alpine-Pakete
+
+Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports zum angegebenen Commit, dort auch die Original-Archive (source=, mit SHA-512 in quellen.json). Kopien aller Original-Archive hält Alpine unter https://distfiles.alpinelinux.org/distfiles/v3.24/<Dateiname>. Copyleft-Lizenzen sind mit * markiert.
+
+| Paket | Version | Lizenz | aports (Commit) | Quell-Archive |
+|---|---|---|---|---|
+| github-cli | 2.97.0-r2 | MIT | [community/github-cli@c02e0c037b](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c02e0c037b032adc0301e2027ad0f3a1c0b98a7a/community/github-cli) | https://github.com/cli/cli/archive/v2.97.0/github-cli-2.97.0.tar.gz |
+
+## Schriftliches Angebot zum Quelltext
+
+Einige der hier aufgeführten Programme stehen unter Lizenzen, die verlangen, dass der
+vollständige, zugehörige Quelltext erhältlich ist (z. B. GNU GPL, GNU LGPL, MPL). Der Quelltext
+ist über die oben genannten Bezugsquellen öffentlich abrufbar (Alpine Linux aports mit
+Bauanleitung und Änderungen zum angegebenen Commit sowie die Original-Archive der Projekte).
+
+Darüber hinaus bieten wir an, jedem Dritten für mindestens drei Jahre nach der letzten
+Verteilung dieser Version den vollständigen, zugehörigen Quelltext (in maschinenlesbarer Form,
+einschließlich der Bauanleitungen und Änderungen) zu den in dieser Liste genannten Programmen
+zum Selbstkostenpreis der Bereitstellung auf einem üblichen Datenträger oder kostenlos zum
+Herunterladen bereitzustellen. Anfragen bitte als Issue im öffentlichen Katalog-Repository:
+https://github.com/timelesstalesclassics/saalburg-katalog/issues (Titel „Quelltext: <Paket> <Version>“, Angabe dieser Liste).
+
+## Written offer for source code
+
+Some programs listed here are licensed under terms that require the complete corresponding
+source code to be available (e.g. GNU GPL, GNU LGPL, MPL). It is publicly available from the
+sources named above (Alpine Linux aports at the stated commit and the original project
+archives). In addition, for at least three years after the last distribution of this version,
+we offer to provide any third party with the complete corresponding source code for the
+programs listed here, for the cost of physically performing the distribution or free of charge
+as a download. Please request it by opening an issue at https://github.com/timelesstalesclassics/saalburg-katalog/issues.
+

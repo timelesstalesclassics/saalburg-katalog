@@ -1,0 +1,54 @@
+# Quellen der Werkzeug-App node
+
+Fremde Software in der Werkzeug-App node, gebaut mit werkzeug/werkzeug_aus_alpine.py aus Alpine Linux v3.24 (x86_64, musl), eigenständig: alle Bibliotheken außer musl sind enthalten. Die Pakete sind unverändert, bis auf: RUNPATH ($ORIGIN) in 15 ELF-Datei(en), damit sie ihre mitgebrachten Bibliotheken finden, und Links als Kopien (Pakete enthalten keine Links). Vom System genutzt: werkzeug/SYSTEM.txt. Lizenztexte: LIZENZEN/.
+
+17 Alpine-Pakete, davon 4 mit Copyleft-Lizenz.
+
+## Alpine-Pakete
+
+Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports zum angegebenen Commit, dort auch die Original-Archive (source=, mit SHA-512 in quellen.json). Kopien aller Original-Archive hält Alpine unter https://distfiles.alpinelinux.org/distfiles/v3.24/<Dateiname>. Copyleft-Lizenzen sind mit * markiert.
+
+| Paket | Version | Lizenz | aports (Commit) | Quell-Archive |
+|---|---|---|---|---|
+| ada-libs | 4.0.0-r0 | ( Apache-2.0 OR MIT ) AND MPL-2.0 * | [main/ada@693213746d](https://gitlab.alpinelinux.org/alpine/aports/-/tree/693213746d4f0d607bf3ba6ecb0dc0ad57143ad9/main/ada) | https://github.com/ada-url/ada/archive/v4.0.0/ada-4.0.0.tar.gz |
+| brotli-libs | 1.2.1-r0 | MIT | [main/brotli@8313352127](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8313352127992a9d82e2c2024494f6c38a4dffb4/main/brotli) | https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz |
+| c-ares | 1.34.9-r0 | MIT | [main/c-ares@50f178d7a4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/50f178d7a4c30ea44b54b7d4731ab58558c38b14/main/c-ares) | https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz |
+| icu-data-full | 78.1-r0 | ICU | [main/icu@6755fdb214](https://gitlab.alpinelinux.org/alpine/aports/-/tree/6755fdb21483ba250d374c3244f0f48bc63447e2/main/icu) | https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-sources.tgz<br>https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-data.zip<br>https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-data-bin-b.zip<br>https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-data-bin-l.zip |
+| icu-libs | 78.1-r0 | ICU | [main/icu@6755fdb214](https://gitlab.alpinelinux.org/alpine/aports/-/tree/6755fdb21483ba250d374c3244f0f48bc63447e2/main/icu) | https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-sources.tgz<br>https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-data.zip<br>https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-data-bin-b.zip<br>https://github.com/unicode-org/icu/releases/download/release-78.1/icu4c-78.1-data-bin-l.zip |
+| libcrypto3 | 3.5.9-r1 | Apache-2.0 | [main/openssl@0f4c7e8d0f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0f4c7e8d0f5f7cebbdc2156eca4391080b732bf2/main/openssl) | https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz |
+| libgcc | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
+| libssl3 | 3.5.9-r1 | Apache-2.0 | [main/openssl@0f4c7e8d0f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0f4c7e8d0f5f7cebbdc2156eca4391080b732bf2/main/openssl) | https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz |
+| libstdc++ | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
+| nghttp2-libs | 1.70.0-r0 | MIT | [main/nghttp2@d5a34efc88](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d5a34efc88bbe8d18737fda28125071c4aef8517/main/nghttp2) | https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz |
+| nodejs | 24.22.3-r0 | MIT | [main/nodejs@fb10a2f815](https://gitlab.alpinelinux.org/alpine/aports/-/tree/fb10a2f8154cba9f635c2956a834c87cd1b8363e/main/nodejs) | https://nodejs.org/dist/v24.22.3/node-v24.22.3.tar.gz |
+| npm | 11.12.1-r0 | Artistic-2.0 | [community/npm@c331ddc80f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c331ddc80f97bde2e3ab83edb2cd645e6836e66f/community/npm) | https://registry.npmjs.org/npm/-/npm-11.12.1.tgz |
+| simdjson | 4.2.4-r0 | Apache-2.0 OR MIT | [main/simdjson@a7627d8164](https://gitlab.alpinelinux.org/alpine/aports/-/tree/a7627d81649ac8d3a81982a1998e0ce9a26ae827/main/simdjson) | https://github.com/simdjson/simdjson/archive/v4.2.4/simdjson-4.2.4.tar.gz |
+| simdutf | 9.0.0-r0 | Apache-2.0 OR MIT | [main/simdutf@752189178a](https://gitlab.alpinelinux.org/alpine/aports/-/tree/752189178a5d79d5c1593825b389526f1fd684fd/main/simdutf) | https://github.com/simdutf/simdutf/archive/v9.0.0/simdutf-9.0.0.tar.gz |
+| sqlite-libs | 3.53.4-r0 | blessing | [main/sqlite@a9c3ba8b91](https://gitlab.alpinelinux.org/alpine/aports/-/tree/a9c3ba8b9129ec0f294d0a9bf538c2f1632bb016/main/sqlite) | https://www.sqlite.org/2026/sqlite-autoconf-3530400.tar.gz<br>https://www.sqlite.org/2026/sqlite-src-3530400.zip |
+| zlib | 1.4-r0 | Zlib | [main/zlib@bdf501c870](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bdf501c870a92a05c097857401f69c48c4810384/main/zlib) | https://zlib.net/fossils/zlib-1.4.tar.gz |
+| zstd-libs | 1.6.0-r1 | BSD-3-Clause OR GPL-2.0-or-later * | [main/zstd@8875de0237](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8875de0237da8c118a74218f07ab60adf722e419/main/zstd) | https://github.com/facebook/zstd/archive/v1.6.0.tar.gz |
+
+## Schriftliches Angebot zum Quelltext
+
+Einige der hier aufgeführten Programme stehen unter Lizenzen, die verlangen, dass der
+vollständige, zugehörige Quelltext erhältlich ist (z. B. GNU GPL, GNU LGPL, MPL). Der Quelltext
+ist über die oben genannten Bezugsquellen öffentlich abrufbar (Alpine Linux aports mit
+Bauanleitung und Änderungen zum angegebenen Commit sowie die Original-Archive der Projekte).
+
+Darüber hinaus bieten wir an, jedem Dritten für mindestens drei Jahre nach der letzten
+Verteilung dieser Version den vollständigen, zugehörigen Quelltext (in maschinenlesbarer Form,
+einschließlich der Bauanleitungen und Änderungen) zu den in dieser Liste genannten Programmen
+zum Selbstkostenpreis der Bereitstellung auf einem üblichen Datenträger oder kostenlos zum
+Herunterladen bereitzustellen. Anfragen bitte als Issue im öffentlichen Katalog-Repository:
+https://github.com/timelesstalesclassics/saalburg-katalog/issues (Titel „Quelltext: <Paket> <Version>“, Angabe dieser Liste).
+
+## Written offer for source code
+
+Some programs listed here are licensed under terms that require the complete corresponding
+source code to be available (e.g. GNU GPL, GNU LGPL, MPL). It is publicly available from the
+sources named above (Alpine Linux aports at the stated commit and the original project
+archives). In addition, for at least three years after the last distribution of this version,
+we offer to provide any third party with the complete corresponding source code for the
+programs listed here, for the cost of physically performing the distribution or free of charge
+as a download. Please request it by opening an issue at https://github.com/timelesstalesclassics/saalburg-katalog/issues.
+

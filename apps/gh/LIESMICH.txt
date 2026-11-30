@@ -1,0 +1,12 @@
+GitHub CLI – Werkzeug-App (Version 2.97.0.2)
+
+Für Claude: GitHub CLI 2.97.0 (gh) aus Alpine 3.24, eigenständig gebaut. Nutzbar nach Freigabe in Einstellungen → Claude → Werkzeuge.
+
+Befehle (bin/): gh
+
+Ein Werkzeug für Claude: Claude nutzt es, wenn Mathias es freigibt (Einstellungen → Claude → Werkzeuge)
+bzw. app einstellung gh claude ja (Bestätigung am Bildschirm). Dann stehen die Befehle im
+PATH von claude (/run/werkzeuge/claude/bin) und laufen als claude.
+Andere Apps: werkzeuge = gh in ihrer app.conf, dann $SAALBURG_WERKZEUG_GH/bin/<befehl>.
+
+Herkunft, Versionen und Lizenzen: QUELLEN.txt, LIZENZEN/, werkzeug/PAKETE.txt, werkzeug/SYSTEM.txt.

@@ -35,15 +35,17 @@ Große Pakete und Werkzeug-Apps (ab Saalburg mit Paketformat OSAPP2):
   werkzeuge = zig, wine =11.0-1   Version, die eine App bindet (=), bleibt im Katalog als
       weitere app-Zeile erreichbar (ältere Saalburg-Versionen sehen nur die neueste).
   Werkzeug-Apps: Namen im Paket auch mit „@“ (npm), ab saalburg = 202611271230.
-  apps/<kennung>/quelltext.conf   quelltext = https://…/<datei> sha256=<hex> – Quell-Archiv
+  apps/<kennung>/quelltext.conf   datei = <pfad> https://… sha256=<hex> [spiegel=https://…] je Datei – Quell-Archiv
       (fremde Software mit Copyleft-Lizenz), geprüft und als weiterer Anhang ins Release
-      <kennung>-<version> gelegt (<kennung>-<version>-<datei>); nur Werkzeug-Apps.
+      <kennung>-<version> gelegt (<kennung>-<version>-quelltext.tar.xz, mit QUELLEN.md); nur Werkzeug-Apps.
 
   python3 werkzeug/katalog_bauen.py <ausgabe-ordner> [--bisher <anhaenge.txt>]
   python3 werkzeug/katalog_bauen.py --paket <app-ordner> <ziel.osapp>   ein Paket (Tests)
+  python3 werkzeug/katalog_bauen.py --quelltext <app-ordner> <ziel.tar.xz>   nur das Quell-Archiv (Tests)
   python3 werkzeug/katalog_bauen.py --pruefen
 """
 import base64
+import io
 import shutil
 import hashlib
 import os
@@ -435,20 +437,72 @@ def entpacken_lesen(quelle, kennung):
     return liste
 
 
+# Namen im Quell-Archiv: wie im Paket, dazu „@“ und „~“ (Go-Module: go/<modul>@<version>.zip)
+QT_NAME_RE = re.compile(r"^[A-Za-z0-9._+@~-]{1,200}$")
+QT_ZEILE = re.compile(r"^datei\s*=\s*(\S+)\s+(https://\S+)\s+sha256=([0-9a-f]{64})(?:\s+spiegel=(https://\S+))?$")
+
+
 def quelltext_lesen(quelle, kennung, werte):
-    """apps/<kennung>/quelltext.conf → (adresse, sha256) oder None.
-    Werkzeug-Apps mit fremder Software unter Copyleft-Lizenz: Quell-Archiv, das „Katalog bauen“
-    prüft und neben das Paket in das Release <kennung>-<version> legt (Quellenliste: QUELLEN.txt im Paket)"""
+    """apps/<kennung>/quelltext.conf → [(pfad im archiv, adresse, sha256, spiegel)] oder None.
+    Werkzeug-Apps mit fremder Software unter Copyleft-Lizenz: „Katalog bauen“ lädt jede Datei,
+    prüft sie und legt alles als <kennung>-<version>-quelltext.tar.xz neben das Paket in das
+    Release <kennung>-<version> (Quellenliste: QUELLEN.txt im Paket). Je Zeile:
+      datei = <pfad im archiv> <https-adresse> sha256=<hex> [spiegel=<https-adresse>]"""
     pfad = os.path.join(quelle, "quelltext.conf")
     if not os.path.exists(pfad):
         return None
     if werte.get("werkzeug") != "ja":
         fehler(f"{kennung}/quelltext.conf: nur für Werkzeug-Apps (werkzeug = ja), deren Paket ein Release-Anhang ist")
-    zeilen = [z.strip() for z in open(pfad, encoding="utf-8").read().splitlines() if z.strip() and not z.strip().startswith("#")]
-    m = re.match(r"^quelltext\s*=\s*(https://\S+)\s+sha256=([0-9a-f]{64})$", zeilen[0]) if len(zeilen) == 1 else None
-    if not m or not PFAD_RE.match(m.group(1).rsplit("/", 1)[-1]):
-        fehler(f"{kennung}/quelltext.conf: genau eine Zeile „quelltext = https://…/<datei> sha256=<hex>“")
-    return m.group(1), m.group(2)
+    liste, gesehen = [], set()
+    for nr, z in enumerate(open(pfad, encoding="utf-8").read().splitlines(), 1):
+        z = z.strip()
+        if not z or z.startswith("#"):
+            continue
+        m = QT_ZEILE.match(z)
+        teile = m.group(1).split("/") if m else []
+        if not m or not all(QT_NAME_RE.match(t) and t not in (".", "..") for t in teile):
+            fehler(f"{kennung}/quelltext.conf Zeile {nr}: datei = <pfad im archiv> <https-adresse> sha256=<hex> [spiegel=<https-adresse>]")
+        if m.group(1) in gesehen or m.group(1) in ("LIESMICH.txt", "QUELLEN.md"):
+            fehler(f"{kennung}/quelltext.conf Zeile {nr}: {m.group(1)} doppelt oder reserviert")
+        gesehen.add(m.group(1))
+        liste.append(m.groups())
+    if not liste:
+        fehler(f"{kennung}/quelltext.conf: keine Zeile „datei = …“")
+    return liste
+
+
+def quelltext_bauen(quelle, kennung, version, liste, ziel, cache):
+    """Quell-Archiv <ziel> (.tar.xz): jede Datei geladen und geprüft, dazu QUELLEN.md
+    (QUELLEN.txt der App) und LIESMICH.txt; tar sortiert, Zeit 0, root"""
+    import lzma
+    texte = [f"Quelltext zur Werkzeug-App {kennung} {version} im Saalburg-Katalog: Bauanleitungen (APKBUILD),",
+             "Patches und Original-Archive der Pakete unter Copyleft-Lizenz; Quellenliste: QUELLEN.md.",
+             "Anfragen zum Quelltext: Issues von timelesstalesclassics/saalburg-katalog.", ""]
+
+    def eintrag(t, name, pfad=None, roh=None):
+        info = tarfile.TarInfo(name)
+        info.mtime, info.uid, info.gid, info.uname, info.gname, info.mode = 0, 0, 0, "root", "root", 0o644
+        if roh is not None:
+            info.size = len(roh)
+            t.addfile(info, io.BytesIO(roh))
+        else:
+            info.size = os.path.getsize(pfad)
+            with open(pfad, "rb") as f:
+                t.addfile(info, f)
+    with lzma.open(ziel, "wb", preset=6) as x, tarfile.open(fileobj=x, mode="w", format=tarfile.GNU_FORMAT) as t:
+        if os.path.exists(os.path.join(quelle, "QUELLEN.txt")):
+            eintrag(t, "QUELLEN.md", os.path.join(quelle, "QUELLEN.txt"))
+        for name, adresse, sha, spiegel in sorted(liste):
+            try:
+                pfad = archiv_holen(quelle, adresse, sha, cache)
+            except (OSError, SystemExit) as e:
+                if not spiegel:
+                    raise
+                print(f"  {name}: {adresse} nicht nutzbar ({e}), Spiegel", flush=True)
+                pfad = archiv_holen(quelle, spiegel, sha, cache)
+            eintrag(t, name, pfad)
+            texte.append(f"{name}  sha256 {sha}  {adresse}")
+        eintrag(t, "LIESMICH.txt", roh=("\n".join(texte) + "\n").encode())
 
 
 def datei_sha256(pfad):
@@ -683,6 +737,15 @@ def main():
                 quelltext_lesen(os.path.join(apps, kennung), kennung, alle[kennung])
         werkzeuge_pruefen(alle)
         sys.exit(0 if aussehen_aller(apps) else 1)
+    if len(sys.argv) == 4 and sys.argv[1] == "--quelltext":
+        # Nur das Quell-Archiv einer App bauen (Tests): lädt und prüft jede Datei aus quelltext.conf
+        quelle = os.path.abspath(sys.argv[2])
+        kennung = os.path.basename(quelle.rstrip("/"))
+        werte = conf_lesen(open(os.path.join(quelle, "app.conf"), encoding="utf-8").read(), kennung)
+        qt = quelltext_lesen(quelle, kennung, werte) or fehler(f"{kennung}: keine quelltext.conf")
+        quelltext_bauen(quelle, kennung, werte["version"], qt, sys.argv[3], os.path.join(tempfile.gettempdir(), "katalog-cache"))
+        print(f"{sys.argv[3]}: {len(qt)} Dateien, {os.path.getsize(sys.argv[3])} Bytes")
+        return
     if len(sys.argv) == 4 and sys.argv[1] == "--paket":
         # Ein Paket bauen (Tests): Schlüssel aus OSAPP_SCHLUESSEL, ohne Abgleich mit schluessel/
         quelle = os.path.abspath(sys.argv[2])
@@ -756,12 +819,12 @@ def main():
                 qt = quelltext_lesen(quelle, kennung, werte)
                 if qt:
                     # Quell-Archiv (Copyleft) in dasselbe Release, unveränderlich wie das Paket
-                    q_ziel = os.path.join(os.path.dirname(ziel), f"{kennung}-{werte['version']}-{qt[0].rsplit('/', 1)[-1]}")
-                    shutil.copyfile(archiv_holen(quelle, qt[0], qt[1], cache), q_ziel)
+                    q_ziel = os.path.join(os.path.dirname(ziel), f"{kennung}-{werte['version']}-quelltext.tar.xz")
+                    quelltext_bauen(quelle, kennung, werte["version"], qt, q_ziel, cache)
                     if os.path.getsize(q_ziel) > ANHANG_MAX:
                         fehler(f"{kennung}: Quell-Archiv größer als 2 GB")
                     hochladen.append(f"{tag}|{q_ziel}")
-                    print(f"  {os.path.basename(q_ziel)}  {os.path.getsize(q_ziel)} Bytes → Release-Anhang {tag} (Quelltext)")
+                    print(f"  {os.path.basename(q_ziel)}  {os.path.getsize(q_ziel)} Bytes → Release-Anhang {tag} (Quelltext, {len(qt)} Dateien)")
                 print(f"  {datei}  {bytes_} Bytes → Release-Anhang {tag} ({'OSAPP2' if zwei else 'OSAPP1'}, {eintraege} Einträge)")
         else:
             ziel = os.path.join(aus, "pakete", datei)

@@ -1,0 +1,12 @@
+Java (OpenJDK 17) – Werkzeug-App (Version 17.0.21.1-p2.0)
+
+Für Claude: OpenJDK 17.0.21.1_p2 (Java 17 ohne Grafik: java, keytool) aus Alpine 3.24, eigenständig gebaut. Nutzbar nach Freigabe in Einstellungen → Claude → Werkzeuge.
+
+Befehle (bin/): java, keytool
+
+Ein Werkzeug für Claude: Claude nutzt es, wenn Mathias es freigibt (Einstellungen → Claude → Werkzeuge)
+bzw. app einstellung java claude ja (Bestätigung am Bildschirm). Dann stehen die Befehle im
+PATH von claude (/run/werkzeuge/claude/bin) und laufen als claude.
+Andere Apps: werkzeuge = java in ihrer app.conf, dann $SAALBURG_WERKZEUG_JAVA/bin/<befehl>.
+
+Herkunft, Versionen und Lizenzen: QUELLEN.txt, LIZENZEN/, werkzeug/PAKETE.txt, werkzeug/SYSTEM.txt.
