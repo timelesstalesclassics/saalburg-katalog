@@ -17,13 +17,17 @@ eingerichteten Testschlüssel; die App-Verwaltung lehnt sie ab, und eine
 Testsignatur gilt nie als App-Signatur. Der geheime Testschlüssel kommt aus
 der Umgebungsvariable TESTPLATZ_SCHLUESSEL (GitHub-Secret, nie im Repo).
 """
+import contextlib
 import hashlib
 import os
 import re
+import shutil
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from katalog_bauen import NAME_RE, aussehen_pruefen, conf_lesen, fehler, signiert, tar_bauen  # noqa: E402
+from katalog_bauen import (GIT_GRENZE, NAME_RE, aussehen_pruefen, bauordner, conf_lesen, fehler,  # noqa: E402
+                           pfad_muster, signiert, tar_bauen)
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat  # noqa: E402
@@ -87,7 +91,21 @@ def main():
             fehler("aussehen.css verstößt gegen die Regeln")
     geheim = schluessel_laden()
     oeffentlich = geheim.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
-    paket = signiert(VORSATZ, MAGIE, SCHLUESSEL_NAME, tar_bauen(quelle), geheim)
+    # Wie im Katalog: Archive aus entpacken.conf auspacken, sonst fehlt der App ihr Inhalt
+    # (Wine, Compiler …). Meldungen nach stderr, stdout bleibt für die Ausgabezeilen.
+    arbeit = tempfile.mkdtemp(prefix="testpaket-")
+    cache = os.environ.get("KATALOG_CACHE", os.path.join(tempfile.gettempdir(), "katalog-cache"))
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            ordner = bauordner(quelle, kennung, arbeit, cache, pfad_muster(werte))
+            tar = tar_bauen(ordner, pfad_muster(werte))
+    finally:
+        shutil.rmtree(arbeit, ignore_errors=True)
+    if len(tar) > GIT_GRENZE:
+        fehler(f"Testpaket {len(tar) // (1024 * 1024)} MB – zu groß für den Zweig testplatz "
+               f"(höchstens {GIT_GRENZE // (1024 * 1024)} MB). Große Apps als privates Testpaket "
+               "über saalburg-test (PLATTFORM.md, Abschnitt 15)")
+    paket = signiert(VORSATZ, MAGIE, SCHLUESSEL_NAME, tar, geheim)
     with open(ziel, "wb") as f:
         f.write(paket)
     print(f"kennung={kennung}")
