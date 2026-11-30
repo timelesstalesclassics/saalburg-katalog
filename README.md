@@ -42,7 +42,8 @@ Katalog (`/daten/claude/katalog`, `app katalog …`), den der App-Store zusätzl
 
 1. Ordner `apps/<kennung>/` mit `app.conf` (Pflicht: `kennung` = Ordnername, `version`) und
    ggf. Programmdateien. Erlaubt sind nur Dateien und Ordner (Namen aus Buchstaben, Ziffern,
-   `. _ - +`), keine Links.
+   `. _ - +`; in Werkzeug-Apps mit `saalburg = 202611271230` oder neuer auch `@`, z. B. für npm),
+   keine Links.
 2. Für ein Update `version` erhöhen; das System nimmt nur neuere Versionen vom selben
    Herausgeber an.
 3. Nach `main` bringen; der Ablauf „Katalog bauen“ erledigt den Rest.
@@ -97,6 +98,11 @@ Für Werkzeuge wie Zig oder Wine (Hunderte MB, über 20 000 Dateien):
   ab (bis 2 GB). Der Katalog führt Adresse, Größe und SHA-256 wie sonst; `anhaenge.txt` im Zweig
   listet alle. Eine veröffentlichte Version ist unveränderlich: Ändert sich der Inhalt, muss
   `version` steigen.
+- **Quell-Archiv** (`apps/<kennung>/quelltext.conf`, nur Werkzeug-Apps): enthält eine App fremde
+  Software unter einer Copyleft-Lizenz (z. B. GPL), nennt `quelltext = https://…/<datei>
+  sha256=<hex>` das Archiv mit deren Quelltext. „Katalog bauen“ prüft die SHA-256 und legt es als
+  `<kennung>-<version>-<datei>` neben das Paket ins Release. Die Quellenliste (Paket, Version,
+  Lizenz, Bezugsquelle, Angebot) liegt als `QUELLEN.txt` im Paket, Lizenztexte unter `LIZENZEN/`.
 - **Versionsbindung**: Bindet eine App ein Werkzeug mit `=<version>`, bleibt diese Version als
   weitere `app`-Zeile im Katalog, auch wenn das Werkzeug neuer ist (sie muss als Release-Anhang
   veröffentlicht sein). Auf dem Gerät hält Saalburg sie vor, solange eine App sie bindet.
@@ -130,6 +136,17 @@ Bildschirm). Das System wird in inhaltsabhängige Teile zerlegt (im Mittel ~1 MB
 „System freigeben“ prüft alle Teile und signiert das Manifest (`system/aktuell.osm` im Zweig
 `veroeffentlicht`). Der Mini-PC lädt nur die Teile, die er noch nicht hat. Das sind fertige
 Programme, keine Quelltexte; der Quelltext von Saalburg bleibt privat.
+
+## Quellenlisten (fremde Software)
+
+Saalburg und manche Apps enthalten fremde Software (Linux-Kernel, Pakete von Alpine Linux,
+Firmware). Zu jedem System-Update liegt im Zweig `system` unter `quellen/<version>/` eine
+automatisch erzeugte Quellenliste (`QUELLEN.md`, maschinenlesbar `quellen.json`): jedes Paket
+mit Version, Lizenz, Bezugsquelle des Quelltexts (Alpine-aports-Commit mit Bauanleitung und
+Patches, Original-Archive mit SHA-512) und ein schriftliches Angebot, den Quelltext auf Anfrage
+bereitzustellen. Werkzeug-Apps mit fremder Software bringen ihre Liste als `QUELLEN.txt` im Paket
+mit (Quell-Archiv siehe `quelltext.conf`). **Anfragen zum Quelltext bitte als Issue in diesem
+Repository.**
 
 ## Signierschlüssel
 
