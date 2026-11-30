@@ -1,9 +1,9 @@
 OSKAT1
 schluessel: saalburg-katalog
-signatur: c502b3fcbcdbf9f684051ce50fd6773cfc0b7e097a1e2f00da2ce337a43e3037dc5c6a2e1b6e9254058e10ca5c79e3452a24f7f8d5fb2d4433a37061a1330e04
+signatur: 9f1f392b1bcb782bcec47d1299c594ac519d2dcec440bcd28fdfc792b3abf9d64ed1ba9e28bc8f6a66624a57a0b3831ab736e08525b8c9556cab1caa6c347f01
 
 katalog = Saalburg-Apps
-stand = 001795731767
+stand = 001796026222
 app = claude-web|1.2|Claude im Browser|4784|089c782f236b5fa08d8c9edd701a8c3257b49dba3036dabfa484820dedf80549|pakete/claude-web-1.2.osapp|claude.ai im eigenen Fenster, z. B. für Projekte, Artefakte und Dokumente.
 app = eisen-und-blut|2.2|Eisen und Blut|77071024|4b4a85816d41cd3ca0c9074a2882a2d230b3a2dad8c3310cede9d852c15f1fbe|pakete/eisen-und-blut-2.2.osapp|Rundenstrategie in den Einigungskriegen 1864 · 1866 · 1870/71 auf einem 3D-Gefechtsfeld. Maus wählt und zieht, rechte Taste dreht die Ansicht, E beendet die Runde.
 app = github|1.0|GitHub|2224|8b5270db3b3af1f6198c2cadfa07141a25e6f3c970da5dacbb3987cbb6920d24|pakete/github-1.0.osapp|GitHub im eigenen Fenster (Repositories, Issues, Pull Requests).
