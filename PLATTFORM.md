@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202611301243.**
+**Stand: Saalburg 202611301537.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -175,7 +175,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `OEFFNEN [Titel]` | Die Dateien-Seite geht auf; der Nutzer wählt eine Datei (Enter). Der Dateidienst kopiert sie nach `$HOME/Dokumente/<Name>` (eine gleichnamige alte Kopie wandert in deren `.Papierkorb`). Wählt er eine Datei aus den eigenen Dokumenten, wird nichts kopiert. | `OK <Pfad>` oder `ABBRUCH` |
 | `SPEICHERN <Datei>[\t<Titel>]` | `<Datei>` ist ein Pfad relativ zu `Dokumente` und muss dort liegen. Der Nutzer öffnet den Zielordner und drückt F5. Gibt es das Ziel schon, bleibt die Auswahl offen (nie überschreiben). | `OK <Ort>/<Name>` oder `ABBRUCH` |
 | `MELDEN <Titel>\t<Text>` | Meldung kurz in der Leiste (8 s, ohne Ton, höchstens eine je Sekunde und App) | `OK` |
-| `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg NEUE_VERSION) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
+| `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
 - **Warten**: Öffnen und Speichern antworten erst, wenn der Nutzer gewählt hat (auch nach
@@ -530,7 +530,7 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 - **Begrenztes Netz**: Ohne `netzwerk = ja` kann eine App einzelne LAN-Ziele bekommen
   (`netz_ziele`, `netzwerk = lan:<adresse>:<port>`); sie erreicht dann nur diese – per TCP,
   mit `netz_ziele = name:udp…` auch per UDP, mit `…+broadcast` zusätzlich UDP-Broadcast ins
-  Subnetz des Ziels (ab Saalburg NEUE_VERSION, Abschnitt 16).
+  Subnetz des Ziels (ab Saalburg 202611301537, Abschnitt 16).
 - **Apps mit `kvm = ja`** (ab Saalburg 202611260908): Mit Netzrecht nur Internet und DNS, nie das LAN
   und nie das System selbst (eigener Netz-Namensraum mit Sperre, kein IPv6); LAN-Ziele gibt es
   für sie nicht (Abschnitt 17).
@@ -549,7 +549,7 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 | Entfernen (Store-Seite³ oder `app entfernen`) | Der Nutzer wählt „Daten behalten“ (Standard) oder „Auch Daten löschen“. Läuft die App, wird sie vorher wie beim Schließen beendet (erst freundlich, nach 3 s hart); nach der Bestätigung am Bildschirm wird `/daten/apps/<kennung>` gelöscht, `$HOME` bleibt bzw. wird mit gelöscht | Daten so in `$HOME` ablegen, dass eine Neuinstallation sie wieder nutzen kann (Version mitspeichern, ältere Stände lesen können) |
 | Ausschalten oder Neustart | `SIGTERM`, bis zu **12 s** Frist, danach hart. Mit `schliessen_frist` ⁴: zuerst `xdg_toplevel.close` an alle Fenster der App (unter Wine `WM_CLOSE`), `SIGTERM` erst nach der Frist; Saalburg wartet entsprechend länger | auf `SIGTERM` (bzw. `close`) speichern und enden |
 | Nach dem Neustart | Saalburg öffnet die App wieder auf ihrem Platz (Web-Apps mit der letzten Seite derselben Herkunft) | Stand beim Start wiederherstellen |
-| Die App meldet „nicht unterbrechen“ (`unterbrechung_sperren = ja`, ab Saalburg NEUE_VERSION) | Kein Einfrieren und Auslagern, kein Ende durch den Speicherwächter, keine System-Updates und Neustarts; Ausschalten nur nach Rückfrage (unten) | nur so lange melden, wie eine Unterbrechung wirklich schadet |
+| Die App meldet „nicht unterbrechen“ (`unterbrechung_sperren = ja`, ab Saalburg 202611301537) | Kein Einfrieren und Auslagern, kein Ende durch den Speicherwächter, keine System-Updates und Neustarts; Ausschalten nur nach Rückfrage (unten) | nur so lange melden, wie eine Unterbrechung wirklich schadet |
 | Speichermangel | Der Kernel beendet zuerst schlafende Apps (oom_score_adj 800), dann wache (300), dann Claude (-500); Dienste haben -900 | regelmäßig speichern |
 | An der eigenen Speichergrenze festgefahren: über `memory.high`, Speicherdruck (PSI über 10 %) oder ständiges Nachladen eben verdrängter Seiten (über 20 MB/s), etwa 10 s lang (ab Saalburg 202611270915) | Saalburg beendet die App: `SIGTERM` an alle Prozesse, nach 3 s hart (`cgroup.kill`); die Leiste meldet „… beendet: Speichergrenze … · neu starten · Grenze erhöhen“, die Einstellungen halten es fest („Zu erledigen“). Ebenso gemeldet, wenn der Kernel sie an `memory.max` beendet (OOM) | unter der Grenze bleiben (Caches und Puffer nach `memory.max` richten), auf `SIGTERM` speichern; einen passenden Bereich (`ram_mindestens`/`ram_empfehlung`/`ram_hoechstens`) angeben |
 
@@ -574,7 +574,7 @@ Ausschalten; Windows-Taste+Q beendet ohnehin nie hart. Fragt die App beim Schlie
   langen Rechnungen oder Synchronisation;
 - sie „nicht unterbrechen“ meldet (unten).
 
-### „Nicht unterbrechen“ (`unterbrechung_sperren`, ab Saalburg NEUE_VERSION)
+### „Nicht unterbrechen“ (`unterbrechung_sperren`, ab Saalburg 202611301537)
 
 Für Apps, deren Arbeit ein Neustart oder Einfrieren beschädigen würde – z. B. eine
 Maschinensteuerung während eines Programmlaufs. Nur die App entscheidet, wann das gilt; sie
@@ -608,7 +608,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 - **Lesbar für alle**: `/run/sperre/stand` (eine Zeile je App:
   `<kennung>\t<bis ms>\t<seit ms>\t<datei|unklar|befehl>\t<Name>\t<Grund>`, leer = frei), nur zur
   Anzeige.
-- Mindestversion: `saalburg = NEUE_VERSION` – ältere Systeme kennen die Schlüssel nicht und
+- Mindestversion: `saalburg = 202611301537` – ältere Systeme kennen die Schlüssel nicht und
   lehnen die app.conf ab.
 
 ---
@@ -932,7 +932,7 @@ nach dem Update.
 | 202611271230 | Werkzeug-Apps für Claude (Abschnitt 19): Freigabe durch den Nutzer (auf Zeit, `app einstellung <k> claude …` als Anfrage mit Dialog), Befehle aus `bin/` im PATH von claude über einen Starter, jeder Start in eigenem cgroup-Bereich, Ablauf mit Ankündigung; `app werkzeuge`; Namen im Paket auch mit `@`; System: GNU coreutils, findutils, grep, sed statt der busybox-Befehle gleichen Namens, Schriften Liberation (auch unter `/usr/share/fonts/truetype/liberation`) |
 | 202611261611 | Große Pakete und Werkzeuge (Abschnitt 19): komprimierte Pakete OSAPP2 (zstd, bis 2 GB, entpackt bis 4 GB, bis 100 000 Einträge; Saalburg entpackt bei der Installation und prüft das Ergebnis gegen die Signatur); app.conf `werkzeug = ja` (Werkzeug-App) und `werkzeuge = <kennung>[ =<version> \| >=<version>]` (Werkzeug einer anderen App nur lesen und ausführen, `$SAALBURG_WERKZEUG_<KENNUNG>`, Versionsbindung); `app installieren <app> <werkzeug> …`, `app packen --zstd`; System: `zstd` |
 | 202611272346 | Hardware-Videodekodierung (VA-API) für Web-Apps und Browser mit Recht `gpu` (AMD radeonsi, Intel iHD), Rückfall auf Software ohne Treiber, Einstellung „Hardware-Videodekodierung“; YouTube ohne AV1, wenn die Grafikkarte nur VP9 kann; System: `libva`-Treiber `radeonsi`/`iHD`, `vainfo` (Abschnitte 5 und 10) |
-| NEUE_VERSION | „Nicht unterbrechen“ (Abschnitt 8): app.conf `unterbrechung_sperren`, `unterbrechung_datei` (Zustandsdatei 0/1/2), Dienst `BESCHAEFTIGT an\|aus` (`saalburg beschaeftigt`); solange gemeldet kein Einfrieren, kein Ende durch den Speicherwächter, keine System-Updates/Neustarts, Ausschalten mit Rückfrage, höchstens 12 h ab der letzten Meldung. Netzziele mit Art (Abschnitt 16): `netz_ziele = name:tcp+udp+broadcast` – UDP an das Ziel, UDP-Broadcast auf dessen Port ins Subnetz der Ziel-Adresse mit Antworten zurück |
+| 202611301537 | „Nicht unterbrechen“ (Abschnitt 8): app.conf `unterbrechung_sperren`, `unterbrechung_datei` (Zustandsdatei 0/1/2), Dienst `BESCHAEFTIGT an\|aus` (`saalburg beschaeftigt`); solange gemeldet kein Einfrieren, kein Ende durch den Speicherwächter, keine System-Updates/Neustarts, Ausschalten mit Rückfrage, höchstens 12 h ab der letzten Meldung. Netzziele mit Art (Abschnitt 16): `netz_ziele = name:tcp+udp+broadcast` – UDP an das Ziel, UDP-Broadcast auf dessen Port ins Subnetz der Ziel-Adresse mit Antworten zurück |
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
 
 ---
@@ -1165,7 +1165,7 @@ nftables-Regel), den alle ihre Prozesse (Fenster, MCP-Server) teilen.
   (`a–z 0–9 -`, höchstens 4), optional mit Beschreibung in Klammern. Die Adresse steht nicht im
   Paket: der Nutzer trägt sie in den Einstellungen ein (`192.168.1.50:8080`, nur private
   IPv4-Adressen). Erscheint im Installationsdialog.
-- **Art je Ziel** (ab Saalburg NEUE_VERSION): `name:tcp` (Vorgabe ohne Angabe), `name:udp`,
+- **Art je Ziel** (ab Saalburg 202611301537): `name:tcp` (Vorgabe ohne Angabe), `name:udp`,
   `name:tcp+udp`; dazu `+broadcast` (nur mit `udp`, höchstens ein Ziel je App), z. B.
   `netz_ziele = steuerung:tcp+udp+broadcast (PlanetCNC-Steuerung)`. Der Installationsdialog
   zeigt „TCP, UDP, Broadcast im eigenen Subnetz“.
@@ -1189,7 +1189,7 @@ nftables-Regel), den alle ihre Prozesse (Fenster, MCP-Server) teilen.
   Hinweis zeigen („in den Einstellungen eintragen“), nie eine Adresse raten.
 - Die Prozesse der App teilen sich im Raum ihre eigene Schleife (`127.0.0.1`); für Fenster und
   MCP-Server trotzdem `$SAALBURG_APP_SOCKET` nehmen (Abschnitt 9), das geht immer.
-- Änderungen gelten beim nächsten Start der App. Nur IPv4; vor Saalburg NEUE_VERSION nur TCP.
+- Änderungen gelten beim nächsten Start der App. Nur IPv4; vor Saalburg 202611301537 nur TCP.
 
 ### Netzlaufwerke (`netzlaufwerk`)
 
