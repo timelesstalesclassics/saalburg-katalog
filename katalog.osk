@@ -1,9 +1,9 @@
 OSKAT1
 schluessel: saalburg-katalog
-signatur: 64eda0010d912c7ec6e069cbd06b4b96bc867cc4a1c52295a75463aacdfe6c22977f54ddbb95a4dc99d2bac74e96b1b686fe1ebfb886b409b47bbaaf34d3c307
+signatur: 6065eaa7e406d8ff2268a25bd62859993a12a12d2518c390bc87a446a26059b6217fb374dea14e027b847a8d113579c2633785c1d4982307f9e95843920c430f
 
 katalog = Saalburg-Apps
-stand = 001796042722
+stand = 001796070703
 app = claude-web|1.2|Claude im Browser|4784|089c782f236b5fa08d8c9edd701a8c3257b49dba3036dabfa484820dedf80549|pakete/claude-web-1.2.osapp|claude.ai im eigenen Fenster, z. B. für Projekte, Artefakte und Dokumente.
 app = eisen-und-blut|2.2|Eisen und Blut|77071024|4b4a85816d41cd3ca0c9074a2882a2d230b3a2dad8c3310cede9d852c15f1fbe|pakete/eisen-und-blut-2.2.osapp|Rundenstrategie in den Einigungskriegen 1864 · 1866 · 1870/71 auf einem 3D-Gefechtsfeld. Maus wählt und zieht, rechte Taste dreht die Ansicht, E beendet die Runde.
 app = ffmpeg|8.1.3.0|FFmpeg|41875306|1a239d38e36fd4eccb98f337103c9dad769dab871915c2e697a926635820e772|https://github.com/timelesstalesclassics/saalburg-katalog/releases/download/ffmpeg-8.1.3.0/ffmpeg-8.1.3.0.osapp|Für Claude: FFmpeg 8.1.3 (ffmpeg, ffprobe) aus Alpine 3.24, eigenständig gebaut – Ton und Video umwandeln. Nutzbar nach Freigabe in Einstellungen → Claude → Werkzeuge.
