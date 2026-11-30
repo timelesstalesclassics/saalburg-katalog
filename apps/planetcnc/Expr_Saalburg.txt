@@ -1,0 +1,41 @@
+#OnInit
+file_delete("C:/ProgramData/Saalburg/fraese.txt");
+hnd = file_open("C:/ProgramData/Saalburg/fraese.txt");
+file_append(hnd, "1");
+file_close(hnd);
+print("Saalburg: PlanetCNC offen ", hnd);
+
+#OnStart
+file_delete("C:/ProgramData/Saalburg/fraese.txt");
+hnd = file_open("C:/ProgramData/Saalburg/fraese.txt");
+file_append(hnd, "2 Fraesprogramm laeuft");
+file_close(hnd);
+print("Saalburg: Programm laeuft ", hnd);
+
+#OnEnd
+file_delete("C:/ProgramData/Saalburg/fraese.txt");
+hnd = file_open("C:/ProgramData/Saalburg/fraese.txt");
+file_append(hnd, "1");
+file_close(hnd);
+print("Saalburg: Programm zu Ende ", hnd);
+
+#OnStop
+file_delete("C:/ProgramData/Saalburg/fraese.txt");
+hnd = file_open("C:/ProgramData/Saalburg/fraese.txt");
+file_append(hnd, "1");
+file_close(hnd);
+print("Saalburg: Programm gestoppt ", hnd);
+
+#OnEStop
+file_delete("C:/ProgramData/Saalburg/fraese.txt");
+hnd = file_open("C:/ProgramData/Saalburg/fraese.txt");
+file_append(hnd, "1");
+file_close(hnd);
+print("Saalburg: Not-Aus ", hnd);
+
+#OnShutdown
+file_delete("C:/ProgramData/Saalburg/fraese.txt");
+hnd = file_open("C:/ProgramData/Saalburg/fraese.txt");
+file_append(hnd, "0");
+file_close(hnd);
+print("Saalburg: PlanetCNC beendet ", hnd);

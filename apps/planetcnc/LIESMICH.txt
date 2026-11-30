@@ -1,0 +1,56 @@
+PlanetCNC (Wine) für Saalburg
+=============================
+
+Diese App führt PlanetCNC TNG für Windows (64 Bit) unter Wine aus – direkt auf Wayland,
+ohne X11. Sie bringt Wine, ein eingebettetes Python 3.12 und die Bibliotheken für die
+Kamera mit. PlanetCNC selbst ist NICHT enthalten: Es ist ein Programm von PlanetCNC d.o.o.
+und wird von dort bezogen. Diese App stammt nicht von PlanetCNC.
+
+PlanetCNC einrichten
+--------------------
+1. Auf planet-cnc.com „PlanetCNC TNG“ für Windows 64 Bit herunterladen (Zip-Datei,
+   z. B. PlanetCNCW64_2026-08-12.zip).
+2. Die Zip unverändert in die Dokumente dieser App legen (Dateien-App, Windows-Taste+E).
+3. App starten: Sie installiert PlanetCNC nach C:\PlanetCNC und benennt die Zip in
+   „….zip.installiert“ um. Für ein Update einfach die neuere Zip ablegen; Profile und
+   License.lic bleiben dabei unverändert.
+Ohne Zip zeigt die App beim Start diese Anleitung im Editor.
+
+Profil und Lizenz von einem anderen Rechner
+-------------------------------------------
+Den Ordner „Profiles“ (mit dem Profil) und, falls vorhanden, License.lic aus dem
+PlanetCNC-Ordner des alten Rechners in einen Ordner „PlanetCNC-Import“ legen und diesen
+(oder PlanetCNC-Import.zip) in die Dokumente der App. Beim nächsten Start übernimmt die
+App alle Dateien, die es in C:\PlanetCNC noch nicht gibt – vorhandene überschreibt sie nie.
+Danach heißt der Ordner „PlanetCNC-Import.uebernommen-<Zeit>“.
+
+Was die App beim Start außerdem tut
+-----------------------------------
+- Legt Expr_Saalburg.txt in den Ordner Expr jedes Profils (ab dem zweiten Start eines neuen
+  Profils). Diese Expr-Datei schreibt nur den Zustand nach C:\ProgramData\Saalburg\fraese.txt:
+  1 = PlanetCNC offen, 2 = Programm läuft, 0 = beendet. Sie sendet nichts an die Steuerung.
+- Solange dort „2“ steht, hält Saalburg Unterbrechungen auf (kein Einfrieren, keine
+  System-Updates oder Neustarts, Ausschalten nur nach Rückfrage; Leiste „Nicht
+  unterbrechen“). Joggen, Referenzfahrt und Handeingaben sperren nichts.
+- Legt Python 3.12.8 dorthin, wohin die Einstellung „Python Library“ des Profils zeigt
+  (Standard: Python/python-3.12.8-embed-amd64 im Profilordner). Die Einstellungsdatei
+  selbst ändert die App nicht.
+- „Dokumente“ unter Windows zeigt auf die Dokumente der App (G-Code öffnen und speichern).
+
+Steuerung im Netz
+-----------------
+Die Adresse der Steuerung (IP und Port) in den Einstellungen der App unter „steuerung“
+eintragen. Erlaubt sind TCP und UDP genau an diese Adresse und die Suche per UDP-Broadcast
+im Subnetz dieser Adresse – sonst hat die App kein Netz.
+
+Grenzen
+-------
+- Kamera: erst, wenn Saalburg Kameras für Apps freigibt.
+- Jog-Pad (USB-Zehnertastatur): Wine meldet Ziffernblock-Tasten immer als Ziffernblock, auch
+  bei NumLock aus. Mit NumLock aus belegte Tasten in PlanetCNC einmal neu zuweisen.
+- Tasten (auch Esc als Software-Not-Halt) wirken nur, wenn das PlanetCNC-Fenster den Fokus
+  hat. Sie ersetzen nie den Not-Halt an der Maschine.
+- PlanetCNC zeichnet seine Oberfläche selbst; sie sieht nicht wie Saalburg aus.
+
+Protokoll: planetcnc.log im Ordner der App (vorheriger Start: planetcnc.alt.log).
+Quellen der mitgelieferten Software: QUELLEN.txt, Lizenztexte: LIZENZEN/.

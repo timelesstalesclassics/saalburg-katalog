@@ -1,0 +1,35 @@
+Quellen der App „planetcnc“ (fremde Software im Paket)
+================================================
+
+PlanetCNC selbst ist NICHT im Paket. Es ist ein Programm von PlanetCNC d.o.o. (planet-cnc.com),
+das der Nutzer dort bezieht und in die Dokumente der App legt. Diese App stammt nicht von PlanetCNC.
+
+1. Wine 11.0 (Alpine Linux 3.24, Paket wine-11.0-r0, community, x86_64)
+   Lizenz: LGPL-2.1-or-later (Alpine nennt LGPL-2.0-or-later) – LIZENZEN/wine/
+   Binärpaket: https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/wine-11.0-r0.apk
+     SHA-256 b5b5cb29060dfdc26b2f3813db50841d99c2cc78e37b7f37ff5214af6477036e
+   Bauanleitung und Patches: Alpine aports, Commit 1c13ae8f9264f975f725a7bbcfa2d86aab0ce40e,
+     community/wine/APKBUILD (https://gitlab.alpinelinux.org/alpine/aports)
+   Quelltext: https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz
+     SHA-256 c07a6857933c1fc60dff5448d79f39c92481c1e9db5aa628db9d0358446e0701
+     Kopie: https://distfiles.alpinelinux.org/distfiles/v3.24/wine-11.0.tar.xz
+   Im Paket unverändert, nur ausgewählt: usr/bin/wine, usr/bin/wineserver, usr/lib/wine/x86_64-windows,
+     usr/lib/wine/x86_64-unix (ohne gphoto2.so, opencl.so, sane.so, winebus.so, winegstreamer.so, winepulse.so, wineusb.so, winex11.so, winscard.so, wpcap.so), usr/share/wine.
+
+2. Python 3.12.8, eingebettetes Windows-Paket (64 Bit), unverändert
+   Lizenz: PSF-2.0; mitgelieferte Bibliotheken (OpenSSL Apache-2.0, libffi MIT, SQLite gemeinfrei,
+   bzip2, xz, expat MIT, zlib; Microsoft-Laufzeit vcruntime140*.dll nach den Bedingungen von
+   Microsoft) – LIZENZEN/python/LICENSE.txt (auch in python/python-3.12.8-embed-amd64/LICENSE.txt)
+   Bezug: https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip
+     SHA-256 8d3f33be9eb810f23c102f08475af2854e50484b8e4e06275e937be61ce3d2fb
+   Quelltext: https://www.python.org/ftp/python/3.12.8/Python-3.12.8.tar.xz
+
+3. libv4l2 und libv4lconvert aus v4l-utils 1.32.0 (Alpine Linux 3.24, v4l-utils-libs-1.32.0-r1)
+   Lizenz: LGPL-2.1-or-later (Text wie LIZENZEN/wine/COPYING.LIB)
+   Binärpaket: https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/v4l-utils-libs-1.32.0-r1.apk
+     SHA-256 63112984a4e69707302ce7487556fb0cb77ddce4838f0024467cabdd353f45b3
+   Quelltext: https://linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz
+   Im Paket unverändert: lib/libv4l2.so.0, lib/libv4lconvert.so.0
+
+Angebot: Den vollständigen Quelltext der hier genannten Fassungen (LGPL) stellen wir auf Anfrage
+mindestens drei Jahre lang bereit – Anfrage bitte als Issue im Repository saalburg-katalog.
