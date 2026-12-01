@@ -37,7 +37,8 @@ Was die App beim Start außerdem tut
 - „Dokumente“ unter Windows zeigt auf die Dokumente der App (G-Code öffnen und speichern).
 - Startet PlanetCNC über saalburg_start.exe (Ordner menue, Quelltext daneben): Der Helfer
   hängt die Aufklapp-Menüs an das PlanetCNC-Fenster, sonst stünden sie unter Wayland als eigene
-  Fenster an falscher Stelle. Er ändert nur den Fensterstil der Menüs, sonst nichts.
+  Fenster an falscher Stelle. Er ändert nur Fensterstil und Besitzer der Menüs und lässt sie nicht
+  aktivieren, sonst nichts.
 
 Steuerung im Netz
 -----------------
@@ -59,6 +60,8 @@ Grenzen
 - Tasten (auch Esc als Software-Not-Halt) wirken nur, wenn das PlanetCNC-Fenster den Fokus
   hat. Sie ersetzen nie den Not-Halt an der Maschine.
 - PlanetCNC zeichnet seine Oberfläche selbst; sie sieht nicht wie Saalburg aus.
+- Ein offenes Menü bekommt keine Tasten: Esc schließt es zwar, löst dabei aber auch den
+  Software-Not-Halt von PlanetCNC aus. Menüs besser mit einem Klick daneben schließen.
 - Menüs enden am Rand des PlanetCNC-Fensters. Am besten bildschirmfüllend arbeiten
   (Windows-Taste+1), dann passen alle Menüs.
 - Die App hat nur Netz zur Steuerung. PlanetCNC meldet deshalb „Unable to check for updates“
