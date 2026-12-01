@@ -1092,7 +1092,11 @@ fand die Test-App solche Pfade nicht („not found“).
 - LAN-Ziele (`netz_ziele`, `netzwerk = lan:…`), Netzlaufwerke und Fernzugriff (Abschnitt 16)
   bekommen Test-Apps nie, auch wenn ihre `app.conf` sie nennt.
 
-**Private oder große Testpakete** (keine Katalog-App, private App, Paket über 100 MB): im
+Archive aus `entpacken.conf` packt der Ablauf „Testpaket“ wie der Katalog aus; wird das Testpaket
+dadurch größer als 90 MB (z. B. Apps mit Wine, Compiler, Laufzeit), lehnt er es mit Hinweis ab –
+dann ein privates Testpaket nehmen.
+
+**Private oder große Testpakete** (keine Katalog-App, private App, Paket über 90 MB): im
 privaten `saalburg-test` einen Zweig `testpaket/<name>` pushen mit `testpaket.conf`
 (`kennung = <k>`, `sha256 = <sha256 von app.tar>`) und dem App-Ordner als tar in Teilen:
 `tar -cf app.tar -C <app-ordner> . && split -b 50M app.tar teile/app.tar.` Der Ablauf dort
