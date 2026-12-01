@@ -37,6 +37,14 @@ if [ ! -f "$WINEPREFIX/system.reg" ]; then
   wineserver -w
 fi
 
+# 1b. Webseiten aus PlanetCNC (Hilfe, CNC.Zone): statt xdg-open (würde einen Browser ohne Netz in
+#     dieser App starten) zeigt link.sh die Adresse als Meldung.
+if ! grep -q 'link.sh' "$WINEPREFIX/user.reg" 2>/dev/null; then
+  wine reg add 'HKCU\Software\Wine\WineBrowser' /v Browsers /d "$P/link.sh" /f
+  wine reg add 'HKCU\Software\Wine\WineBrowser' /v Mailers /d "$P/link.sh" /f
+  wineserver -w
+fi
+
 # 2. Ordner für den Fräsen-Zustand (Expr kann keine Ordner anlegen). Saalburg liest die Datei
 #    (unterbrechung_datei): „2“ = Programm läuft, nicht unterbrechen. Die App selbst ändert sie nie.
 mkdir -p "$C/ProgramData/Saalburg"
