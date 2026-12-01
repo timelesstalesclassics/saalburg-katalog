@@ -173,7 +173,13 @@ fi
 # 8. Starten. Saalburg schließt mit xdg_toplevel.close (= WM_CLOSE, #OnShutdown läuft) und
 #    gibt dafür schliessen_frist Sekunden. Kommt trotzdem SIGTERM, zuerst freundlich beenden.
 cd "$PC" || exit 1
-wine "C:\\PlanetCNC\\PlanetCNC64.exe" &
+# Über saalburg_start.exe: hängt die Aufklapp-Menüs von PlanetCNC an das Hauptfenster (sonst
+# macht winewayland sie zu eigenen Fenstern an falscher Stelle); wartet auf PlanetCNC.
+if [ -f "$P/menue/saalburg_start.exe" ]; then
+  wine "$P/menue/saalburg_start.exe" "C:\\PlanetCNC\\PlanetCNC64.exe" &
+else
+  wine "C:\\PlanetCNC\\PlanetCNC64.exe" &
+fi
 KIND=$!
 freundlich() {
   echo "Signal erhalten: PlanetCNC freundlich beenden (WM_CLOSE)"

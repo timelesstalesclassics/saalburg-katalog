@@ -26,8 +26,7 @@ Danach heißt der Ordner „PlanetCNC-Import.uebernommen-<Zeit>“.
 
 Was die App beim Start außerdem tut
 -----------------------------------
-- Legt Expr_Saalburg.txt in den Ordner Expr jedes Profils (ab dem zweiten Start eines neuen
-  Profils). Diese Expr-Datei schreibt nur den Zustand nach C:\ProgramData\Saalburg\fraese.txt:
+- Legt Expr_Saalburg.txt in den Ordner Expr jedes Profils. Diese Expr-Datei schreibt nur den Zustand nach C:\ProgramData\Saalburg\fraese.txt:
   1 = PlanetCNC offen, 2 = Programm läuft, 0 = beendet. Sie sendet nichts an die Steuerung.
 - Solange dort „2“ steht, hält Saalburg Unterbrechungen auf (kein Einfrieren, keine
   System-Updates oder Neustarts, Ausschalten nur nach Rückfrage; Leiste „Nicht
@@ -36,6 +35,9 @@ Was die App beim Start außerdem tut
   (Standard: Python/python-3.12.8-embed-amd64 im Profilordner). Die Einstellungsdatei
   selbst ändert die App nicht.
 - „Dokumente“ unter Windows zeigt auf die Dokumente der App (G-Code öffnen und speichern).
+- Startet PlanetCNC über saalburg_start.exe (Ordner menue, Quelltext daneben): Der Helfer
+  hängt die Aufklapp-Menüs an das PlanetCNC-Fenster, sonst stünden sie unter Wayland als eigene
+  Fenster an falscher Stelle. Er ändert nur den Fensterstil der Menüs, sonst nichts.
 
 Steuerung im Netz
 -----------------
@@ -57,6 +59,11 @@ Grenzen
 - Tasten (auch Esc als Software-Not-Halt) wirken nur, wenn das PlanetCNC-Fenster den Fokus
   hat. Sie ersetzen nie den Not-Halt an der Maschine.
 - PlanetCNC zeichnet seine Oberfläche selbst; sie sieht nicht wie Saalburg aus.
+- Menüs enden am Rand des PlanetCNC-Fensters. Am besten bildschirmfüllend arbeiten
+  (Windows-Taste+1), dann passen alle Menüs.
+- Die App hat nur Netz zur Steuerung. PlanetCNC meldet deshalb „Unable to check for updates“
+  und kann beim Prüfen eine Weile hängen: unter File → Settings → General „Check For Updates“
+  ausschalten.
 
 Protokoll: planetcnc.log im Ordner der App (vorheriger Start: planetcnc.alt.log).
 Quellen der mitgelieferten Software: QUELLEN.txt, Lizenztexte: LIZENZEN/.
