@@ -525,16 +525,25 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 - **ALSA direkt**, ohne Tondienst: kein PulseAudio, kein PipeWire-Dienst, keine JACK-Brücke.
   Die PipeWire-Bibliotheken liegen nur für Chromium bei.
 - **Recht `ton`** (Web-Apps: Standard an) gibt die Gruppe `audio` und Zugriff auf `/dev/snd`.
-- **Gerät `default`**: Mischt per `dmix`, alle Apps spielen gleichzeitig. Die Ausgabe
-  (Bluetooth-Kopfhörer, analog, HDMI, USB) wählt der Nutzer mit `ton ausgabe …`, die
-  Konfiguration liegt in `/daten/system/ton/ton.conf`. Deshalb immer `default` öffnen,
-  **nie** `hw:X,Y`.
+- **Gerät `default`**: Mischt per `dmix`, alle Apps spielen gleichzeitig – immer an dieselbe
+  Stelle (ab Saalburg NEUE_VERSION): Eine Ton-Weiche des Systems leitet von dort in die
+  gewählte Ausgabe (Bluetooth-Kopfhörer, analog, HDMI, USB). Wechselt die Ausgabe (der Nutzer
+  wählt mit `ton ausgabe …` oder in Einstellungen → Ton, ein Kopfhörer verbindet oder trennt
+  sich, USB-Lautsprecher kommen oder gehen), spielt eine laufende App ohne Neustart sofort über
+  die neue – nach einem kurzen Übergang. Deshalb immer `default` öffnen, **nie** `hw:X,Y`: die
+  Soundkarten gehören der Weiche.
+- **Verzögerung** (ab Saalburg NEUE_VERSION): `snd_pcm_delay` auf `default` enthält auch die
+  Verzögerung hinter der Weiche – Weiche, Ausgabe und bei Bluetooth Puffer, Codec und
+  Kopfhörer (typisch 150–250 ms, am Kabel wenige Millisekunden). Wer Bild und Ton abgleicht
+  (Video, Spiele, Musik zu Bild), nimmt `snd_pcm_delay`; Chromium und damit Web-Apps tun das
+  von selbst (`AudioContext.outputLatency` enthält den Wert). Der Wert ändert sich beim
+  Wechsel der Ausgabe – je Abgleich neu abfragen, nicht einmal beim Start merken.
 - **Bluetooth-Kopfhörer** (ab Saalburg 202612011939): Ist ein Kopfhörer verbunden, ist er die
   Ausgabe „bluetooth“ (bei `auto` vor allen anderen). Für die App ändert sich nichts: sie spielt
-  wie immer über `default`, das System leitet den Ton weiter (A2DP, nur Wiedergabe, etwas mehr
-  Verzögerung als am Kabel). Eine App bekommt keinen Zugang zu Bluetooth selbst (kein D-Bus,
-  kein Koppeln); die Loopback-Karte „Bluetooth“ in der Geräteliste ist Teil dieses Wegs und
-  nicht zum direkten Öffnen gedacht.
+  wie immer über `default`, das System leitet den Ton weiter (A2DP, nur Wiedergabe). Eine App
+  bekommt keinen Zugang zu Bluetooth selbst (kein D-Bus, kein Koppeln). Die Loopback-Karte in
+  der Geräteliste (bis Saalburg 202612011939 „Bluetooth“, ab NEUE_VERSION „Weiche“) ist Teil
+  dieses Wegs und nicht zum direkten Öffnen gedacht.
 - **Lautstärke** regelt das System (Regler „Saalburg“, Tasten der Tastatur). Eine App sollte
   keine Hardware-Regler stellen.
 - **Aufnahme ist für alle gesperrt**, auch für Claude.
@@ -986,6 +995,7 @@ nach dem Update.
 | 202612010806 | Testplatz: `beenden` beachtet `schliessen_frist` wie das Beenden in der Übersicht und meldet, wie und nach wie vielen Sekunden die App endete (Abschnitt 15) |
 | 202612011732 | WLAN und Kabel mit fester Adresse nur für einzelne Ziele (Abschnitt 7): Netzziele über ein solches Kabel wie bisher; UDP-Broadcast eines Netzziels geht nur über den Anschluss, über den die Ziel-Adresse erreicht wird, auch wenn ein zweiter Anschluss (WLAN) im selben Subnetz liegt (Abschnitt 16) |
 | 202612011939 | Bluetooth-Kopfhörer (Abschnitt 6): Ausgabe „bluetooth“ über `default` (bei `auto` vor allen anderen), nur Wiedergabe; Apps haben keinen Zugang zu Bluetooth; neue Loopback-Karte „Bluetooth“ in der Geräteliste |
+| NEUE_VERSION | Ton-Weiche (Abschnitt 6): Wechsel der Ausgabe (Nutzer, Kopfhörer, USB) wirkt sofort auch für laufende Apps; `snd_pcm_delay` auf `default` enthält die Verzögerung hinter der Weiche (Bluetooth: Codec und Kopfhörer), Chromium gleicht Bild und Ton damit ab; die Loopback-Karte heißt „Weiche“ |
 
 ---
 
