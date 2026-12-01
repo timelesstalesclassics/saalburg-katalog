@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202611302023.**
+**Stand: Saalburg 202612010806.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -968,6 +968,7 @@ nach dem Update.
 | 202611301727 | „Nicht unterbrechen“ (Abschnitt 8): Zustandsdatei ohne Zeitgrenze (gilt, solange die App läuft und die Datei `2` sagt; 12 h nur noch für `BESCHAEFTIGT an`), in den Einstellungen abschaltbar (Apps & Rechte), Frühwarnung vor der Speichergrenze mit „Grenze erhöhen?“ |
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
 | 202611302023 | Wayland: Schattenfenster (weitere Fenster derselben Verbindung ohne Titel, die keine Eingaben nehmen oder nur Rand sind, z. B. JUCE-Schatten unter Wine) bekommen keinen Platz, keinen Fokus und werden nicht gezeichnet; Fenster mit Titel werden zuerst platziert (Abschnitt 5); Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
+| 202612010806 | Testplatz: `beenden` beachtet `schliessen_frist` wie das Beenden in der Übersicht und meldet, wie und nach wie vielen Sekunden die App endete (Abschnitt 15) |
 
 ---
 
@@ -1049,6 +1050,7 @@ beenden
 | `paket kennung=<k> quelle=privat release=<tag> [sha256=<hex>]` | Quelle: privates Testpaket (siehe unten) |
 | `installieren` | Testpaket prüfen (Testsignatur, Prüfsumme) und in den Testplatz legen |
 | `starten`, `beenden`, `neu-laden`, `warten-auf-fenster` | Lebenszyklus; `starten` wartet aufs Fenster |
+| `beenden` (ab Saalburg 202612010806) | wie Entf in der Übersicht: Fenster schließen, `schliessen_frist` abwarten (ohne Frist 3 s), dann `SIGTERM`, 3 s später hart; Antwort `ok beendet nach N s`, `ok nach SIGTERM beendet nach N s (Frist F s abgelaufen)`, `ok hart beendet nach N s (cgroup.kill)` oder `ok lief nicht` |
 | `entfernen [daten]` | Test-App entfernen, mit `daten` auch ihre Testdaten |
 | `warten <s>` | höchstens 30 s |
 | `foto [name]` | Bild **nur des Testfensters** (ohne Rahmen, ohne Rest des Bildschirms) |
