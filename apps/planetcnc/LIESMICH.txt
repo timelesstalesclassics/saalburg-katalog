@@ -63,7 +63,8 @@ Grenzen
 - Ein offenes Menü bekommt keine Tasten: Esc schließt es zwar, löst dabei aber auch den
   Software-Not-Halt von PlanetCNC aus. Menüs besser mit einem Klick daneben schließen.
 - Hilfe-Seiten und Links (Help, CNC.Zone) öffnet die App nicht: Sie hat kein Internet, und Apps
-  dürfen keinen Browser starten. Die Adresse erscheint als Meldung – im Browser von Saalburg öffnen.
+  dürfen keinen Browser starten. Die Adresse kommt in die Zwischenablage (Meldung in der Leiste):
+  Browser öffnen, in die Adresszeile klicken, Strg+V, Enter.
 - Menüs enden am Rand des PlanetCNC-Fensters. Am besten bildschirmfüllend arbeiten
   (Windows-Taste+1), dann passen alle Menüs.
 - Die App hat nur Netz zur Steuerung. PlanetCNC meldet deshalb „Unable to check for updates“
