@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612010806.**
+**Stand: Saalburg 202612011732.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -557,7 +557,7 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   (`netz_ziele`, `netzwerk = lan:<adresse>:<port>`); sie erreicht dann nur diese – per TCP,
   mit `netz_ziele = name:udp…` auch per UDP, mit `…+broadcast` zusätzlich UDP-Broadcast ins
   Subnetz des Ziels (ab Saalburg 202611301537, Abschnitt 16).
-- **Kabel und WLAN** (ab Saalburg NEUE_VERSION): Saalburg verbindet sich per Kabel oder WLAN; ist
+- **Kabel und WLAN** (ab Saalburg 202612011732): Saalburg verbindet sich per Kabel oder WLAN; ist
   beides da, geht das Kabel vor. Eingerichtet wird nur vom Nutzer am Bildschirm
   (Einstellungen → Netzwerk) – Apps haben darauf keinen Einfluss und sehen keine WLAN-Kennwörter.
   Ein Kabel kann eine **feste Adresse nur für einzelne Ziele** haben (z. B. direkt zu einer
@@ -976,7 +976,7 @@ nach dem Update.
 | 202611301243 | Claude-Werkzeuge (Abschnitt 19): Freigabe für Claude unter Einstellungen → Claude → Werkzeuge (statt auf der Karte in Apps & Rechte), Store-Kategorie „Claude-Werkzeuge“ mit Hinweis „für Claude“; System-Updates mit Kernel-Konfiguration und Lizenztexten im Zweig `system` unter `quellen/<version>/` |
 | 202611302023 | Wayland: Schattenfenster (weitere Fenster derselben Verbindung ohne Titel, die keine Eingaben nehmen oder nur Rand sind, z. B. JUCE-Schatten unter Wine) bekommen keinen Platz, keinen Fokus und werden nicht gezeichnet; Fenster mit Titel werden zuerst platziert (Abschnitt 5); Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
 | 202612010806 | Testplatz: `beenden` beachtet `schliessen_frist` wie das Beenden in der Übersicht und meldet, wie und nach wie vielen Sekunden die App endete (Abschnitt 15) |
-| NEUE_VERSION | WLAN und Kabel mit fester Adresse nur für einzelne Ziele (Abschnitt 7): Netzziele über ein solches Kabel wie bisher; UDP-Broadcast eines Netzziels geht nur über den Anschluss, über den die Ziel-Adresse erreicht wird, auch wenn ein zweiter Anschluss (WLAN) im selben Subnetz liegt (Abschnitt 16) |
+| 202612011732 | WLAN und Kabel mit fester Adresse nur für einzelne Ziele (Abschnitt 7): Netzziele über ein solches Kabel wie bisher; UDP-Broadcast eines Netzziels geht nur über den Anschluss, über den die Ziel-Adresse erreicht wird, auch wenn ein zweiter Anschluss (WLAN) im selben Subnetz liegt (Abschnitt 16) |
 
 ---
 
@@ -1221,7 +1221,7 @@ nftables-Regel), den alle ihre Prozesse (Fenster, MCP-Server) teilen.
   - **Broadcast**: Die App sendet an `255.255.255.255:<Port des Ziels>` (mit `SO_BROADCAST`).
     Saalburg schickt das als Broadcast in das Subnetz des Anschlusses, in dem die eingetragene
     Adresse liegt (z. B. `192.168.1.255`), nur an diesen Port; liegen zwei Anschlüsse im selben
-    Subnetz (WLAN und ein Kabel mit fester Adresse zur Steuerung, ab Saalburg NEUE_VERSION), nur
+    Subnetz (WLAN und ein Kabel mit fester Adresse zur Steuerung, ab Saalburg 202612011732), nur
     über den Anschluss, über den die Adresse erreicht wird; Antworten von Geräten aus genau
     diesem Subnetz, die binnen 10 s kommen, erreichen den Socket der App mit der Adresse des
     Geräts als Absender. Liegt die Adresse in keinem direkt angeschlossenen Netz, geht nichts
