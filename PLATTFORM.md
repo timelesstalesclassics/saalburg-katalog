@@ -526,13 +526,21 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   Die PipeWire-Bibliotheken liegen nur für Chromium bei.
 - **Recht `ton`** (Web-Apps: Standard an) gibt die Gruppe `audio` und Zugriff auf `/dev/snd`.
 - **Gerät `default`**: Mischt per `dmix`, alle Apps spielen gleichzeitig. Die Ausgabe
-  (analog, HDMI, USB) wählt der Nutzer mit `ton ausgabe …`, die Konfiguration liegt in
-  `/daten/system/ton/ton.conf`. Deshalb immer `default` öffnen, **nie** `hw:X,Y`.
+  (Bluetooth-Kopfhörer, analog, HDMI, USB) wählt der Nutzer mit `ton ausgabe …`, die
+  Konfiguration liegt in `/daten/system/ton/ton.conf`. Deshalb immer `default` öffnen,
+  **nie** `hw:X,Y`.
+- **Bluetooth-Kopfhörer** (ab Saalburg NEUE_VERSION): Ist ein Kopfhörer verbunden, ist er die
+  Ausgabe „bluetooth“ (bei `auto` vor allen anderen). Für die App ändert sich nichts: sie spielt
+  wie immer über `default`, das System leitet den Ton weiter (A2DP, nur Wiedergabe, etwas mehr
+  Verzögerung als am Kabel). Eine App bekommt keinen Zugang zu Bluetooth selbst (kein D-Bus,
+  kein Koppeln); die Loopback-Karte „Bluetooth“ in der Geräteliste ist Teil dieses Wegs und
+  nicht zum direkten Öffnen gedacht.
 - **Lautstärke** regelt das System (Regler „Saalburg“, Tasten der Tastatur). Eine App sollte
   keine Hardware-Regler stellen.
 - **Aufnahme ist für alle gesperrt**, auch für Claude.
-- **Neue Geräte**: Steckt der Nutzer im Betrieb USB-Lautsprecher ein, wählt Saalburg die
-  Ausgabe neu. Eine App sollte ihr PCM-Gerät nach einem Fehler neu öffnen, statt abzubrechen.
+- **Neue Geräte**: Steckt der Nutzer im Betrieb USB-Lautsprecher ein oder verbindet einen
+  Bluetooth-Kopfhörer, wählt Saalburg die Ausgabe neu; schon laufende Apps spielen bis zu
+  ihrem Neustart über die bisherige Ausgabe. Eine App sollte ihr PCM-Gerät nach einem Fehler neu öffnen, statt abzubrechen.
 - **Wach durch Ton**: Eine App, die gerade Ton abspielt, wird nicht eingefroren (siehe 8).
 
 ---
@@ -977,6 +985,7 @@ nach dem Update.
 | 202611302023 | Wayland: Schattenfenster (weitere Fenster derselben Verbindung ohne Titel, die keine Eingaben nehmen oder nur Rand sind, z. B. JUCE-Schatten unter Wine) bekommen keinen Platz, keinen Fokus und werden nicht gezeichnet; Fenster mit Titel werden zuerst platziert (Abschnitt 5); Kamera (Abschnitte 3 und 4): Video4Linux und USB-Kameras (UVC) im Kernel; app.conf `kamera = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kamera`, `/dev/video*` öffnen, lesen, ioctl; nie `/dev/media*`, nie Mikrofon; nur installierte Apps); Leiste „Kamera an“, solange eine App eine Kamera offen hat |
 | 202612010806 | Testplatz: `beenden` beachtet `schliessen_frist` wie das Beenden in der Übersicht und meldet, wie und nach wie vielen Sekunden die App endete (Abschnitt 15) |
 | 202612011732 | WLAN und Kabel mit fester Adresse nur für einzelne Ziele (Abschnitt 7): Netzziele über ein solches Kabel wie bisher; UDP-Broadcast eines Netzziels geht nur über den Anschluss, über den die Ziel-Adresse erreicht wird, auch wenn ein zweiter Anschluss (WLAN) im selben Subnetz liegt (Abschnitt 16) |
+| NEUE_VERSION | Bluetooth-Kopfhörer (Abschnitt 6): Ausgabe „bluetooth“ über `default` (bei `auto` vor allen anderen), nur Wiedergabe; Apps haben keinen Zugang zu Bluetooth; neue Loopback-Karte „Bluetooth“ in der Geräteliste |
 
 ---
 
