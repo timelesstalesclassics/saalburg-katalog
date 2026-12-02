@@ -1,9 +1,11 @@
 Der VM-Läufer führt Saalburg-Tests in virtuellen Maschinen aus (QEMU mit KVM), ohne dass jemand daneben sitzen muss.
 
-Er läuft nur, solange du ihn freigibst: Einstellungen → Apps & Rechte → VM-Läufer, für 1, 4 oder 8 Stunden, bis zu einem Zeitpunkt oder unbegrenzt. „Beenden“ hält ihn jederzeit an. Ohne Freigabe läuft nichts.
+Er läuft nur, solange du ihn freigibst: Einstellungen → Apps & Rechte → VM-Läufer, für 1, 4 oder 8 Stunden, bis zu einem Zeitpunkt oder unbegrenzt. „Beenden“ hält ihn jederzeit an.
 
-Dort stellst du ein, wie viele VMs gleichzeitig laufen und mit wie vielen Kernen und wie viel RAM; ein Kern und genug Speicher bleiben immer für Saalburg. Arbeitest du am Rechner, läuft er mit niedrigster Priorität weiter oder pausiert, wie du es einstellst. Ohne KVM nimmt er keine Tests an und sagt, woran es liegt.
+Dort stellst du ein, wie viele VMs gleichzeitig laufen und mit wie vielen Kernen und wie viel RAM; ein Kern und genug Speicher bleiben immer für Saalburg. Arbeitest du am Rechner, läuft er mit niedrigster Priorität weiter oder pausiert, wie du es einstellst.
 
 Seine VMs erreichen nur das Internet, nie dein lokales Netz. Er testet nur per Prüfsumme geprüfte Abbilder. Die GitHub-Tokens trägst du nur am Bildschirm ein; die Tests kommen nicht an sie heran.
+
+Er kann Saalburg auch selbst bauen, in einer Bau-VM, die den Quelltext nur lesen darf; das Ergebnis kommt mit Prüfsummen zurück. Wird gerade gefräst, bricht er den Bau ab: Die Fräse hat Vorrang.
 
 Läuft Saalburg auf mehreren deiner Rechner, nimmt jeden Auftrag genau einer: der Rechner, für den er bestimmt ist (Rechnername unter Einstellungen → System & Updates), oder ohne Ziel der erste freie.
