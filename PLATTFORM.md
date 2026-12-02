@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612021217.**
+**Stand: Saalburg 202612021906.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1004,6 +1004,7 @@ nach dem Update.
 | 202612012354 | Ton-Weiche (Abschnitt 6): Wechsel der Ausgabe (Nutzer, Kopfhörer, USB) wirkt sofort auch für laufende Apps; `snd_pcm_delay` auf `default` enthält die Verzögerung hinter der Weiche (Bluetooth: Codec und Kopfhörer), Chromium gleicht Bild und Ton damit ab; die Loopback-Karte heißt „Weiche“ |
 | 202612020824 | Ton (Abschnitt 6): Abbrechen oder Pausieren einer App (ohne `snd_pcm_drain`) verwirft den Ton, der hinter `default` noch unterwegs ist, wenn keine andere App spielt – auch bei Bluetooth nur noch der Kopfhörer-Puffer |
 | 202612021217 | Rechnername (Abschnitt 18): Zustandszeile `rechner` für Läufer-Apps; Testplatz (Abschnitt 15): Zeile `rechner: <name>` wählt den Rechner |
+| 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
 
 ---
 
