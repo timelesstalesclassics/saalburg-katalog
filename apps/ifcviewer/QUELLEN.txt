@@ -1,0 +1,10 @@
+# Quellen des IFC Viewers
+
+Eigener Code (Zig): IFC-/STEP-Leser, Geometrie, Darstellung, Bedienung.
+
+Fremde Software, statisch im Programm:
+- stb_truetype.h (Sean Barrett, https://github.com/nothings/stb) – Schriften rastern.
+  Lizenz: MIT oder Public Domain (Unlicense), nach Wahl; Text in LIZENZEN/stb_truetype.txt.
+
+Zur Laufzeit vom System genutzt (dynamisch): musl, wayland-client, wayland-egl, Mesa (EGL, GLESv2).
+Wayland-Protokolle (xdg-shell, cursor-shape-v1, tablet-v2) aus wayland-protocols (MIT), erzeugt mit wayland-scanner.
