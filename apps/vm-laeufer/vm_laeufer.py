@@ -71,7 +71,7 @@ DATEI_MAX = 8 * 1024 * 1024
 
 # Anspruch: <!-- vm-laeufer:angenommen laeufer=<id> rechner=<name|-> --> (ältere Stände: ohne Angaben)
 MARKE_AN = "<!-- vm-laeufer:angenommen"
-ANSPRUCH_RE = re.compile(r"<!-- vm-laeufer:angenommen(?: laeufer=([0-9a-f]{8,32}))?(?: rechner=([A-Za-z0-9_-]{1,16}))? -->")
+ANSPRUCH_RE = re.compile(r"<!-- vm-laeufer:angenommen(?: laeufer=([0-9a-f]{8,32}))?(?: rechner=([A-Za-z0-9_-]{1,32}))? -->")
 ANSPRUCH_WARTEN = float(os.environ.get("VM_LAEUFER_ANSPRUCH_S") or "3")
 LAEUFER_ID = os.path.join(HOME, "laeufer-id")
 MARKE_FERTIG = "<!-- vm-laeufer:fertig"
@@ -172,7 +172,7 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60)
 BLOCK_RE = re.compile(r"```vm-laeufer[ \t]*\r?\n(.*?)```", re.S)
 ERLAUBT = {"kennung", "ref", "commit", "abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256",
            "tests", "parallel", "kerne", "ram", "zeitlimit", "ohne_ssd", "katalog", "rechner"}
-RECHNER_RE = re.compile(r"^[a-z0-9-]{1,16}$")
+RECHNER_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
 
 class AuftragFehler(ValueError):
