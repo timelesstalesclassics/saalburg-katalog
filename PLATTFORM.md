@@ -1418,6 +1418,7 @@ alle paar Sekunden reicht), Zeilen `schlüssel=wert`:
 | `kvm` | `ja`: Recht „Virtuelle Maschinen“ ist jetzt an. Fehlt der App trotzdem der Zugriff auf `/dev/kvm` (Recht erst nach ihrem Start eingeschaltet), soll sie sich zwischen zwei Aufträgen beenden – Saalburg startet sie nach 30 s mit dem Recht neu (ab 202611262215) |
 | `vms`, `kerne`, `ram_mb` | VMs gleichzeitig, Kerne je VM, RAM je VM (MB) – vom Nutzer gewählt |
 | `kerne_gesamt`, `ram_gesamt_mb` | Grenzen der ganzen App: `cpu.max` (höchstens N−1 Kerne) und `memory.max` (VMs × (RAM + 512 MB) + 768 MB) |
+| `rechner` | Name dieses Rechners, den der Nutzer in Einstellungen → System & Updates wählt (sonst von Saalburg aus der Hardware abgeleitet); leer = ohne Namen. Für Apps, die Arbeit unter mehreren Rechnern aufteilen: Aufträge mit Ziel nur annehmen, wenn es dieser Name ist (kommt mit dem nächsten System-Update; fehlt die Zeile, wie leer) |
 
 **Ressourcen und Nutzung**: `memory.max` setzt Saalburg aus der Einstellung (das `ram_max` der
 app.conf gilt für Läufer-Apps nicht); höchstens N−1 Kerne, und dem System bleiben mindestens

@@ -22,6 +22,13 @@ Rückmeldung an Saalburg: $XDG_RUNTIME_DIR/laeufer.status (zeigt die Einstellung
 Pause (jemand arbeitet am Rechner, „Drosseln“/„Anhalten“): keine neuen Aufträge; lauf.py
 startet keine neuen Tests. Bei „Weiterarbeiten“ (prioritaet=niedrig) geht es nachrangig weiter.
 
+Mehrere Rechner: Saalburg nennt im Zustand den Rechnernamen (rechner=<name>, leer = beliebig).
+Ein Auftrag mit „rechner = <name>“ gehört nur dem Läufer dieses Rechners; Aufträge ohne
+Ziel nimmt genau ein freier Läufer. Zuteilung: Der Kommentar „angenommen“ ist der
+Anspruch (mit Kennung des Läufers); danach liest der Läufer die Kommentare erneut und
+arbeitet nur, wenn sein Anspruch der älteste ist (kleinste Kommentar-ID). Sonst löscht er
+seinen Kommentar und lässt den Auftrag liegen.
+
 Ohne nutzbares KVM nimmt der Läufer keinen Test an (Rückmeldung rc=kvm mit dem Grund, z. B.
 „VT-x im BIOS einschalten“) – Tests in TCG wären auf dem Rechner viel zu langsam.
 """
@@ -62,7 +69,11 @@ ABFRAGE_S = 30
 ERGEBNIS_MAX = 40 * 1024 * 1024
 DATEI_MAX = 8 * 1024 * 1024
 
-MARKE_AN = "<!-- vm-laeufer:angenommen -->"
+# Anspruch: <!-- vm-laeufer:angenommen laeufer=<id> rechner=<name|-> --> (ältere Stände: ohne Angaben)
+MARKE_AN = "<!-- vm-laeufer:angenommen"
+ANSPRUCH_RE = re.compile(r"<!-- vm-laeufer:angenommen(?: laeufer=([0-9a-f]{8,32}))?(?: rechner=([A-Za-z0-9_-]{1,16}))? -->")
+ANSPRUCH_WARTEN = float(os.environ.get("VM_LAEUFER_ANSPRUCH_S") or "3")
+LAEUFER_ID = os.path.join(HOME, "laeufer-id")
 MARKE_FERTIG = "<!-- vm-laeufer:fertig"
 
 NAME_RE = re.compile(r"^[A-Za-z0-9_.\-/]{1,200}$")
@@ -160,7 +171,8 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60)
 
 BLOCK_RE = re.compile(r"```vm-laeufer[ \t]*\r?\n(.*?)```", re.S)
 ERLAUBT = {"kennung", "ref", "commit", "abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256",
-           "tests", "parallel", "kerne", "ram", "zeitlimit", "ohne_ssd", "katalog"}
+           "tests", "parallel", "kerne", "ram", "zeitlimit", "ohne_ssd", "katalog", "rechner"}
+RECHNER_RE = re.compile(r"^[a-z0-9-]{1,16}$")
 
 
 class AuftragFehler(ValueError):
@@ -209,7 +221,51 @@ def auftrag_lesen(text):
     for k in ("ohne_ssd", "katalog"):
         if a.get(k, "nein") not in ("ja", "nein"):
             raise AuftragFehler(f"{k}: ja oder nein")
+    if "rechner" in a and not RECHNER_RE.match(a["rechner"]):
+        raise AuftragFehler("rechner: Name des Rechners (Kleinbuchstaben, Ziffern, -)")
     return a
+
+
+def ziel_lesen(text):
+    """Ziel-Rechner eines Auftrags („rechner = <name>“ im Block), auch wenn der Rest ungültig
+    ist; "" = beliebig"""
+    m = BLOCK_RE.search(text or "")
+    if not m:
+        return ""
+    for zeile in m.group(1).splitlines():
+        k, _, w = zeile.partition("=")
+        if k.strip() == "rechner":
+            w = w.strip().lower()
+            return "" if w in ("", "beliebig", "-") else w
+    return ""
+
+
+def laeufer_kennung():
+    """Zufällige Kennung dieses Läufers (bleibt über Neustarts gleich)"""
+    try:
+        with open(LAEUFER_ID) as f:
+            k = f.read().strip()
+        if re.fullmatch(r"[0-9a-f]{16}", k):
+            return k
+    except OSError:
+        pass
+    k = os.urandom(8).hex()
+    with open(LAEUFER_ID + ".neu", "w") as f:
+        f.write(k + "\n")
+    os.replace(LAEUFER_ID + ".neu", LAEUFER_ID)
+    return k
+
+
+def ansprueche(kommentare, owner):
+    """Ansprüche („angenommen“) des Besitzers: [(id, laeufer oder "", rechner oder "")], älteste zuerst"""
+    erg = []
+    for i, k in enumerate(kommentare):
+        if (k.get("user") or {}).get("login") != owner:
+            continue
+        m = ANSPRUCH_RE.search(k.get("body") or "")
+        if m:
+            erg.append((k.get("id") or i, m.group(1) or "", m.group(2) or ""))
+    return sorted(erg)
 
 
 def tagebuch():
@@ -592,7 +648,29 @@ def ergebnis_hochladen(erg, pfad, tok):
 # ---------------------------------------------------------------------------
 
 def kommentar(nr, text, tok):
-    anfrage(f"/repos/{AUFTRAG_REPO}/issues/{nr}/comments", tok, "POST", {"body": text})
+    return anfrage(f"/repos/{AUFTRAG_REPO}/issues/{nr}/comments", tok, "POST", {"body": text})
+
+
+def anspruch_erheben(nr, text, owner, tok, ich, rechner):
+    """Kommentar „angenommen“ als Anspruch schreiben und prüfen. True: dieser Läufer hat den
+    Auftrag (ältester Anspruch). False: ein anderer war schneller – eigener Kommentar gelöscht."""
+    k = kommentar(nr, f"{MARKE_AN} laeufer={ich} rechner={rechner or '-'} -->\n{text}", tok)
+    eigen = k.get("id")
+    an = []
+    for _ in range(5):
+        time.sleep(ANSPRUCH_WARTEN)  # gleichzeitig geschriebene Ansprüche sichtbar werden lassen
+        an = ansprueche(anfrage(f"/repos/{AUFTRAG_REPO}/issues/{nr}/comments?per_page=100", tok), owner)
+        if eigen is None or any(a[0] == eigen for a in an):
+            break
+    if an and an[0][1] == ich:
+        return True
+    if eigen is not None:
+        try:
+            anfrage(f"/repos/{AUFTRAG_REPO}/issues/comments/{eigen}", tok, "DELETE")
+        except GhFehler as fehler:
+            sag(f"Anspruch auf #{nr} nicht gelöscht: {fehler}")
+    sag(f"Auftrag #{nr}: ein anderer Läufer war schneller")
+    return False
 
 
 def schliessen(nr, tok):
@@ -604,7 +682,8 @@ def schliessen(nr, tok):
 
 def fertig_melden(nr, a, rc, text, tok):
     kennung = a.get("kennung", "-") if a else "-"
-    kommentar(nr, f"{MARKE_FERTIG} kennung={kennung} rc={rc} -->\n{text}", tok)
+    ich = laeufer_kennung()
+    kommentar(nr, f"{MARKE_FERTIG} kennung={kennung} rc={rc} laeufer={ich} -->\n{text}", tok)
     schliessen(nr, tok)
     tagebuch_setzen(f"{nr}", {"kennung": kennung, "status": "fertig", "rc": rc})
 
@@ -632,17 +711,22 @@ def kein_test(nr, a, rc_t, text, pfad, tok):
 
 def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
     nr = issue["number"]
+    z = zustand()
+    rechner = z.get("rechner", "")
+    ich = laeufer_kennung()
     try:
         a = auftrag_lesen(issue.get("body") or "")
     except AuftragFehler as fehler:
-        fertig_melden(nr, None, "auftrag", f"Auftrag nicht lesbar: {fehler}", tok_auftraege)
+        if anspruch_erheben(nr, "angenommen: Auftrag prüfen", owner, tok_auftraege, ich, rechner):
+            fertig_melden(nr, None, "auftrag", f"Auftrag nicht lesbar: {fehler}", tok_auftraege)
         return
-    z = zustand()
     pfad = f"{nr}-{a['kennung']}"
     kvm, grund = kvm_pruefen()
     kvm_text = "ja" if kvm else ("NEIN (TCG, langsam – nur Test)" if ohne_kvm_erlaubt() else f"NEIN: {grund}")
-    kommentar(nr, f"{MARKE_AN}\nangenommen: {a['ref']} ({a['commit'][:10]}), KVM {kvm_text}, "
-                  f"bis zu {z.get('vms', '?')} VM(s) mit je {z.get('kerne', '?')} Kern(en) und {int(z.get('ram_mb', '0')) // 1024} GB", tok_auftraege)
+    if not anspruch_erheben(nr, f"angenommen{' auf ' + rechner if rechner else ''}: {a['ref']} ({a['commit'][:10]}), KVM {kvm_text}, "
+                                f"bis zu {z.get('vms', '?')} VM(s) mit je {z.get('kerne', '?')} Kern(en) und "
+                                f"{int(z.get('ram_mb', '0')) // 1024} GB", owner, tok_auftraege, ich, rechner):
+        return
     tagebuch_setzen(f"{nr}", {"kennung": a["kennung"], "status": "laeuft"})
     if not kvm and not ohne_kvm_erlaubt():
         # Nicht still in TCG rechnen: ohne KVM wären die Tests viel zu langsam
@@ -675,19 +759,29 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
     shutil.rmtree(ordner, ignore_errors=True)
 
 
-def offene_auftraege(owner, tok):
-    """Offene Issues mit Label vm-laeufer vom Besitzer, ohne „fertig“-Kommentar"""
+def offene_auftraege(owner, tok, rechner=""):
+    """Offene Issues mit Label vm-laeufer vom Besitzer, ohne „fertig“-Kommentar, für diesen Rechner
+    (Ziel = rechner oder kein Ziel) und von keinem anderen Läufer angenommen"""
     issues = anfrage(f"/repos/{AUFTRAG_REPO}/issues?labels={LABEL}&state=open&sort=created&direction=asc&per_page=20", tok)
+    ich = laeufer_kennung()
     for issue in issues:
         if "pull_request" in issue or (issue.get("user") or {}).get("login") != owner:
             continue
+        ziel = ziel_lesen(issue.get("body") or "")
+        if ziel and ziel != rechner:
+            continue  # für einen anderen Rechner
         kommentare = anfrage(f"/repos/{AUFTRAG_REPO}/issues/{issue['number']}/comments?per_page=100", tok)
         eigene = [k for k in kommentare if (k.get("user") or {}).get("login") == owner]
         if any(MARKE_FERTIG in (k.get("body") or "") for k in eigene):
             continue
-        if any(MARKE_AN in (k.get("body") or "") for k in eigene):
-            # schon angenommen, aber nicht fertig: lief, als der Läufer endete
-            fertig_melden(issue["number"], None, "aus", "abgebrochen: Läufer wurde beendet (Freigabe zu Ende oder Neustart)", tok)
+        an = ansprueche(kommentare, owner)
+        if an:
+            erster = an[0][1]
+            # schon angenommen, aber nicht fertig: von diesem Läufer (oder einem älteren Stand
+            # ohne Kennung, der hier lief) → lief, als der Läufer endete; sonst gehört er einem anderen
+            unserer = erster == ich or (not erster and str(issue["number"]) in tagebuch())
+            if unserer:
+                fertig_melden(issue["number"], None, "aus", "abgebrochen: Läufer wurde beendet (Freigabe zu Ende oder Neustart)", tok)
             continue
         yield issue
 
@@ -755,7 +849,7 @@ def main():
             if owner is None:
                 owner = anfrage("/user", tok_auftraege)["login"]
             gefunden = False
-            for issue in offene_auftraege(owner, tok_auftraege):
+            for issue in offene_auftraege(owner, tok_auftraege, z.get("rechner", "")):
                 gefunden = True
                 sag(f"Auftrag #{issue['number']}: {issue.get('title', '')[:80]}")
                 auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege)
@@ -763,7 +857,7 @@ def main():
                 break
             if not gefunden:
                 if kvm:
-                    status(f"Bereit – KVM, zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}"
+                    status(f"Bereit – KVM, Rechner {z.get('rechner') or 'beliebig'}, zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}"
                            + (" · niedrige Priorität" if z.get("prioritaet") == "niedrig" else ""))
                 else:
                     status(f"OHNE KVM – nimmt keine Tests an: {grund}",
