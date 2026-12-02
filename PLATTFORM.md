@@ -1046,7 +1046,10 @@ Eigentümer den Testplatz am Bildschirm freigeschaltet hat (1, 4 oder 8 Stunden;
 2. Im privaten Repo `timelesstalesclassics/saalburg-test` ein Issue mit dem Label
    `testplatz` anlegen (Titel „Testplatz: <kennung> – saalburg-katalog PR #<n>“) und einen
    Auftragsblock als Codeblock mit der Sprache `testplatz` schreiben, als Text des Issues oder
-   als Kommentar. Jeder Block läuft genau einmal.
+   als Kommentar. Jeder Block läuft genau einmal. Alle Blöcke eines Issues laufen auf demselben
+   Rechner; hat der Nutzer mehrere, wählt eine eigene Zeile `rechner: <name>` im Text des
+   Issues einen bestimmten (ohne Zeile: der erste freie; der übernehmende Rechner meldet sich
+   mit „Testplatz: übernommen von …“).
 3. Nach einigen Sekunden antwortet der Testplatz als Kommentar: je Befehl `ok` oder `FEHLER: …`,
    Messwerte, gefilterte Protokolle; Fotos als PNG im Zweig `testplatz-ergebnisse`, verlinkt.
 
@@ -1418,6 +1421,7 @@ alle paar Sekunden reicht), Zeilen `schlüssel=wert`:
 | `kvm` | `ja`: Recht „Virtuelle Maschinen“ ist jetzt an. Fehlt der App trotzdem der Zugriff auf `/dev/kvm` (Recht erst nach ihrem Start eingeschaltet), soll sie sich zwischen zwei Aufträgen beenden – Saalburg startet sie nach 30 s mit dem Recht neu (ab 202611262215) |
 | `vms`, `kerne`, `ram_mb` | VMs gleichzeitig, Kerne je VM, RAM je VM (MB) – vom Nutzer gewählt |
 | `kerne_gesamt`, `ram_gesamt_mb` | Grenzen der ganzen App: `cpu.max` (höchstens N−1 Kerne) und `memory.max` (VMs × (RAM + 512 MB) + 768 MB) |
+| `rechner` | Name dieses Rechners, den der Nutzer in Einstellungen → System & Updates wählt (sonst von Saalburg aus der Hardware abgeleitet); leer = ohne Namen. Für Apps, die Arbeit unter mehreren Rechnern aufteilen: Aufträge mit Ziel nur annehmen, wenn es dieser Name ist (kommt mit dem nächsten System-Update; fehlt die Zeile, wie leer) |
 
 **Ressourcen und Nutzung**: `memory.max` setzt Saalburg aus der Einstellung (das `ram_max` der
 app.conf gilt für Läufer-Apps nicht); höchstens N−1 Kerne, und dem System bleiben mindestens
