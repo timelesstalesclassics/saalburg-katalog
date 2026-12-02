@@ -538,6 +538,12 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   (Video, Spiele, Musik zu Bild), nimmt `snd_pcm_delay`; Chromium und damit Web-Apps tun das
   von selbst (`AudioContext.outputLatency` enthält den Wert). Der Wert ändert sich beim
   Wechsel der Ausgabe – je Abgleich neu abfragen, nicht einmal beim Start merken.
+- **Stoppen** (ab Saalburg NEUE_VERSION): Bricht eine App ab (`snd_pcm_drop`, `snd_pcm_close`
+  ohne `snd_pcm_drain`) oder liefert sie keinen Ton mehr (Pause), und spielt keine andere App,
+  verwirft das System den Ton, der hinter `default` noch unterwegs ist – auch im
+  Bluetooth-Weg; danach läuft nur noch der Puffer im Kopfhörer selbst nach. Wer den Rest
+  hören will (Ende eines Klangs), ruft `snd_pcm_drain`. Dafür meldet das Standardgerät dem
+  System über einen Socket, bis wann die App Ton geliefert hat; die App muss nichts tun.
 - **Bluetooth-Kopfhörer** (ab Saalburg 202612011939): Ist ein Kopfhörer verbunden, ist er die
   Ausgabe „bluetooth“ (bei `auto` vor allen anderen). Für die App ändert sich nichts: sie spielt
   wie immer über `default`, das System leitet den Ton weiter (A2DP, nur Wiedergabe). Eine App
@@ -996,6 +1002,7 @@ nach dem Update.
 | 202612011732 | WLAN und Kabel mit fester Adresse nur für einzelne Ziele (Abschnitt 7): Netzziele über ein solches Kabel wie bisher; UDP-Broadcast eines Netzziels geht nur über den Anschluss, über den die Ziel-Adresse erreicht wird, auch wenn ein zweiter Anschluss (WLAN) im selben Subnetz liegt (Abschnitt 16) |
 | 202612011939 | Bluetooth-Kopfhörer (Abschnitt 6): Ausgabe „bluetooth“ über `default` (bei `auto` vor allen anderen), nur Wiedergabe; Apps haben keinen Zugang zu Bluetooth; neue Loopback-Karte „Bluetooth“ in der Geräteliste |
 | 202612012354 | Ton-Weiche (Abschnitt 6): Wechsel der Ausgabe (Nutzer, Kopfhörer, USB) wirkt sofort auch für laufende Apps; `snd_pcm_delay` auf `default` enthält die Verzögerung hinter der Weiche (Bluetooth: Codec und Kopfhörer), Chromium gleicht Bild und Ton damit ab; die Loopback-Karte heißt „Weiche“ |
+| NEUE_VERSION | Ton (Abschnitt 6): Abbrechen oder Pausieren einer App (ohne `snd_pcm_drain`) verwirft den Ton, der hinter `default` noch unterwegs ist, wenn keine andere App spielt – auch bei Bluetooth nur noch der Kopfhörer-Puffer |
 
 ---
 
