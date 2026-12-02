@@ -1046,7 +1046,10 @@ Eigentümer den Testplatz am Bildschirm freigeschaltet hat (1, 4 oder 8 Stunden;
 2. Im privaten Repo `timelesstalesclassics/saalburg-test` ein Issue mit dem Label
    `testplatz` anlegen (Titel „Testplatz: <kennung> – saalburg-katalog PR #<n>“) und einen
    Auftragsblock als Codeblock mit der Sprache `testplatz` schreiben, als Text des Issues oder
-   als Kommentar. Jeder Block läuft genau einmal.
+   als Kommentar. Jeder Block läuft genau einmal. Alle Blöcke eines Issues laufen auf demselben
+   Rechner; hat der Nutzer mehrere, wählt eine eigene Zeile `rechner: <name>` im Text des
+   Issues einen bestimmten (ohne Zeile: der erste freie; der übernehmende Rechner meldet sich
+   mit „Testplatz: übernommen von …“).
 3. Nach einigen Sekunden antwortet der Testplatz als Kommentar: je Befehl `ok` oder `FEHLER: …`,
    Messwerte, gefilterte Protokolle; Fotos als PNG im Zweig `testplatz-ergebnisse`, verlinkt.
 
