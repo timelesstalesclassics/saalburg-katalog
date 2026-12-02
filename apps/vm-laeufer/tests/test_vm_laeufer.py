@@ -9,6 +9,7 @@ import hashlib
 import http.server
 import io
 import json
+import re
 import os
 import subprocess
 import sys
@@ -364,7 +365,20 @@ class Github(http.server.BaseHTTPRequestHandler):
         if p == "/user":
             return self.antwort(200, {"login": "besitzer"})
         if p.startswith("/repos/o/test/issues?"):
-            return self.antwort(200, [i for i in z["issues"] if i["state"] == "open"])
+            # Störung nachstellen: Liste antwortet mit Fehler oder zeigt einzelne Issues nicht
+            if z.get("liste_code"):
+                return self.antwort(z["liste_code"], {"message": "Service Unavailable"})
+            sichtbar = [i for i in z["issues"] if i["number"] not in z.get("versteckt", ())]
+            if "state=all" in p:
+                return self.antwort(200, sorted(sichtbar, key=lambda i: -i["number"])[:1])
+            return self.antwort(200, [i for i in sichtbar if i["state"] == "open"])
+        m = re.fullmatch(r"/repos/o/test/issues/(\d+)", p)
+        if m:
+            z.setdefault("einzeln", []).append(int(m.group(1)))
+            for i in z["issues"]:
+                if i["number"] == int(m.group(1)):
+                    return self.antwort(200, dict({"labels": [{"name": "vm-laeufer"}]}, **i))
+            return self.antwort(404, {"message": "Not Found"})
         if p.startswith("/repos/o/test/issues/") and "/comments" in p:
             nr = int(p.split("/")[5])
             with SPERRE:
@@ -527,6 +541,55 @@ class GanzerAuftrag(unittest.TestCase):
                 return True
             time.sleep(0.5)
         return False
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def auftrag_einzeln(self, liste_code=None):
+        """Issue-Liste zeigt den Auftrag nicht (bzw. antwortet mit Fehler): einzeln gefunden"""
+        z = Github.zustand
+        body = block(abbild_manifest=self.manifest, abbild_zip_sha256=hashlib.sha256(self.zip).hexdigest(), katalog="nein")
+        z["issues"] = [
+            {"number": 6, "title": "alt", "state": "closed", "user": {"login": "besitzer"}, "body": body},
+            {"number": 7, "title": "VM-Läufer", "state": "open", "user": {"login": "besitzer"}, "body": body},
+            {"number": 8, "title": "anderes Label", "state": "open", "user": {"login": "besitzer"}, "body": body,
+             "labels": [{"name": "testplatz"}]},
+            {"number": 10, "title": "nach der Lücke", "state": "open", "user": {"login": "besitzer"}, "body": body},
+        ]
+        z["versteckt"] = {7, 8, 10}
+        if liste_code:
+            # Liste von Anfang an gestört: Ausgangspunkt aus einem früheren Lauf
+            z["liste_code"] = liste_code
+            with open(os.path.join(self.home, "suche.json"), "w") as f:
+                json.dump({"hoechste": 6, "geprueft": 1}, f)
+        p = self.laeufer()
+        try:
+            ok = self.warte(lambda: all(i["state"] == "closed" for i in z["issues"] if i["number"] in (7, 10)), 120)
+        finally:
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            try:
+                aus = p.communicate(timeout=30)[0]
+            except subprocess.TimeoutExpired:
+                p.kill()
+                aus = p.communicate()[0]
+        self.assertTrue(ok, aus)
+        for nr in (7, 10):
+            texte = [k["body"] for k in z["kommentare"].get(nr, [])]
+            self.assertTrue(any(vl.MARKE_FERTIG in t and "rc=0" in t for t in texte), (nr, texte))
+        self.assertNotIn(8, z["kommentare"], "Issue ohne Label vm-laeufer darf nicht bearbeitet werden")
+        self.assertLessEqual(max(z["einzeln"]), 12, "Einzelabfrage endet nach zwei fehlenden Nummern")
+        with open(os.path.join(self.home, "suche.json")) as f:
+            self.assertEqual(json.load(f)["hoechste"], 10)
+        return aus
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_ohne_issue_liste(self):
+        aus = self.auftrag_einzeln()
+        self.assertIn("nur einzeln gefunden", aus)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_issue_liste_503(self):
+        aus = self.auftrag_einzeln(503)
+        self.assertIn("suche einzeln", aus)
 
     @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
     def test_auftrag(self):
