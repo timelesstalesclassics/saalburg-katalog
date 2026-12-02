@@ -44,6 +44,14 @@ Auftragsart „bauen“ (art = bauen, ab 1.3): Saalburg in einer Bau-VM bauen st
      Auftrags-Repo (Tag vm-bau-<issue>-<kennung>), Protokolle in den Ergebnis-Zweig, Kommentar
      „fertig“ mit release=, manifest= (SHA-256 von abbild.sha256) und tar_sha256=.
   Fräsen-Sperre („sperre=ja“ im Zustand) bricht den Bau ab: rc=fraese – die Fräse hat Vorrang.
+
+Aufträge auch ohne Issue-Liste (ab 1.4): GitHubs Liste der Issues kann bei Störungen
+hinterherhinken, während einzelne Issues abrufbar sind. Der Läufer fragt deshalb in jeder
+Runde zusätzlich die Nummern oberhalb der höchsten bekannten einzeln ab (GET /issues/<n>,
+höchstens SUCHE_MAX, Ende nach zwei fehlenden Nummern in Folge) und merkt sich gefundene
+offene Aufträge in $HOME/suche.json, bis sie zu sind. Label, Zustand, Autor, Ziel und Anspruch
+prüft er wie bei Issues aus der Liste. Antwortet die Liste mit einem Fehler, sucht er nur einzeln.
+Bei knappem Kontingent (X-RateLimit-Remaining unter KONTINGENT_RESERVE) fragt er nicht einzeln.
 """
 import base64
 import fcntl
@@ -80,6 +88,9 @@ ARBEIT = os.path.join(HOME, "arbeit")
 ABBILDER = os.path.join(HOME, "abbilder")
 BAU_CACHE = os.path.join(HOME, "bau-cache")
 TAGEBUCH = os.path.join(HOME, "auftraege.json")
+SUCHE = os.path.join(HOME, "suche.json")
+SUCHE_MAX = 6
+KONTINGENT_RESERVE = 300
 ABFRAGE_S = 30
 ERGEBNIS_MAX = 40 * 1024 * 1024
 DATEI_MAX = 8 * 1024 * 1024
@@ -145,6 +156,18 @@ class GhFehler(Exception):
         self.status = status
 
 
+# X-RateLimit-Remaining der letzten Antwort der API (None: unbekannt)
+kontingent = [None]
+
+
+def kontingent_merken(kopf):
+    try:
+        if kopf is not None and kopf.get("X-RateLimit-Remaining") is not None:
+            kontingent[0] = int(kopf.get("X-RateLimit-Remaining"))
+    except ValueError:
+        pass
+
+
 def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60, datei=None):
     """datei: Inhalt aus dieser Datei senden (Release-Anhang, nur an UPLOADS)"""
     url = pfad if pfad.startswith("http") else API + pfad
@@ -165,6 +188,8 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60,
         req.add_unredirected_header("Authorization", f"Bearer {tok}")
     try:
         with urllib.request.urlopen(req, timeout=zeit) as r:
+            if url.startswith(API + "/"):
+                kontingent_merken(r.headers)
             if ziel is not None:
                 h = hashlib.sha256()
                 with open(ziel, "wb") as f:
@@ -177,6 +202,8 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60,
                 return h.hexdigest()
             inhalt = r.read()
     except urllib.error.HTTPError as e:
+        if url.startswith(API + "/"):
+            kontingent_merken(e.headers)
         text = e.read(2000).decode(errors="replace")
         raise GhFehler(f"HTTP {e.code} {methode} {pfad}: {text[:300]}", e.code) from None
     except (urllib.error.URLError, OSError) as e:
@@ -938,10 +965,114 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
     shutil.rmtree(ordner, ignore_errors=True)
 
 
+def passt(issue):
+    """Offenes Issue (kein PR) mit Label vm-laeufer"""
+    return (isinstance(issue, dict) and issue.get("state") == "open" and "pull_request" not in issue
+            and any((l.get("name") if isinstance(l, dict) else l) == LABEL for l in issue.get("labels") or []))
+
+
+def suche_laden():
+    try:
+        with open(SUCHE) as f:
+            s = json.load(f)
+        if isinstance(s, dict):
+            return s
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def suche_speichern(s):
+    try:
+        with open(SUCHE + ".neu", "w") as f:
+            json.dump(s, f)
+        os.replace(SUCHE + ".neu", SUCHE)
+    except OSError:
+        pass
+
+
+# Zuletzt: Liste gestört bzw. Issues, die nur einzeln gefunden wurden (für die Statuszeile)
+suche_stand = {"liste_fehler": "", "direkt": []}
+
+
+def direkt_suchen(tok, bekannt):
+    """Neue Nummern einzeln abfragen und früher einzeln gefundene, die die Liste noch nicht zeigt,
+    erneut lesen. Rückgabe: passende Issues, die nicht in der Liste waren."""
+    s = suche_laden()
+    direkt = [n for n in s.get("direkt", []) if isinstance(n, int)]
+    # Ausgangspunkt: gemerkte Nummer, Liste, früher bearbeitete Aufträge (Tagebuch)
+    hoechste = max([int(s.get("hoechste", 0) or 0)] + list(bekannt) + [int(k) for k in tagebuch() if str(k).isdigit()])
+    if not s.get("geprueft"):
+        try:
+            alle = anfrage(f"/repos/{AUFTRAG_REPO}/issues?state=all&sort=created&direction=desc&per_page=1", tok)
+            if alle:
+                hoechste = max(hoechste, int(alle[0]["number"]))
+            s["geprueft"] = 1
+        except (GhFehler, KeyError, TypeError, ValueError):
+            pass
+    gefunden = {}
+    if kontingent[0] is None or kontingent[0] >= KONTINGENT_RESERVE:
+        n = hoechste + 1
+        fehlt = 0
+        for _ in range(SUCHE_MAX):
+            try:
+                issue = anfrage(f"/repos/{AUFTRAG_REPO}/issues/{n}", tok)
+            except GhFehler as fehler:
+                if fehler.status == 410:  # gelöscht: Nummer ist vergeben
+                    hoechste, fehlt = n, 0
+                    n += 1
+                    continue
+                if fehler.status != 404:
+                    break
+                fehlt += 1
+                if fehlt >= 2:
+                    break
+                n += 1
+                continue
+            hoechste, fehlt = n, 0
+            if passt(issue) and n not in bekannt and n not in direkt:
+                direkt.append(n)
+                gefunden[n] = issue
+                sag(f"Auftrag #{n}: nur einzeln gefunden (nicht in der Issue-Liste)")
+            n += 1
+    erg, bleiben = [], []
+    for n in direkt:
+        if n in bekannt:
+            continue
+        issue = gefunden.get(n)
+        if issue is None:
+            try:
+                issue = anfrage(f"/repos/{AUFTRAG_REPO}/issues/{n}", tok)
+            except GhFehler as fehler:
+                if fehler.status not in (404, 410):
+                    bleiben.append(n)
+                continue
+        if passt(issue):
+            bleiben.append(n)
+            erg.append(issue)
+    s["hoechste"] = hoechste
+    s["direkt"] = bleiben[-50:]
+    suche_speichern(s)
+    suche_stand["direkt"] = list(s["direkt"])
+    return erg
+
+
 def offene_auftraege(owner, tok, rechner=""):
     """Offene Issues mit Label vm-laeufer vom Besitzer, ohne „fertig“-Kommentar, für diesen Rechner
-    (Ziel = rechner oder kein Ziel) und von keinem anderen Läufer angenommen"""
-    issues = anfrage(f"/repos/{AUFTRAG_REPO}/issues?labels={LABEL}&state=open&sort=created&direction=asc&per_page=20", tok)
+    (Ziel = rechner oder kein Ziel) und von keinem anderen Läufer angenommen. Quelle: die Issue-Liste
+    und die Einzelabfrage neuer Nummern (die Liste kann bei Störungen hinterherhinken)."""
+    try:
+        issues = anfrage(f"/repos/{AUFTRAG_REPO}/issues?labels={LABEL}&state=open&sort=created&direction=asc&per_page=20", tok)
+        suche_stand["liste_fehler"] = ""
+    except GhFehler as fehler:
+        if fehler.status == 401:
+            raise
+        sag(f"Issue-Liste: {str(fehler)[:120]} – suche einzeln")
+        suche_stand["liste_fehler"] = f"HTTP {fehler.status}" if fehler.status else "Netz"
+        issues = []
+    issues = [i for i in issues if isinstance(i, dict) and "pull_request" not in i]
+    issues = issues + direkt_suchen(tok, {i["number"] for i in issues})
+    issues.sort(key=lambda i: i["number"])
     ich = laeufer_kennung()
     for issue in issues:
         if "pull_request" in issue or (issue.get("user") or {}).get("login") != owner:
@@ -1035,12 +1166,18 @@ def main():
                 naechste = 0.0
                 break
             if not gefunden:
+                hinweis = []
+                if suche_stand["liste_fehler"]:
+                    hinweis.append(f"GitHub: Issue-Liste gestört ({suche_stand['liste_fehler']}) – Aufträge werden einzeln gesucht")
+                elif suche_stand["direkt"]:
+                    hinweis.append("GitHub: Issue-Liste hinkt hinterher – einzeln gefunden: "
+                                   + ", ".join(f"#{n}" for n in suche_stand["direkt"][:5]))
                 if kvm:
                     status(f"Bereit – KVM, Rechner {z.get('rechner') or 'beliebig'}, zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}"
-                           + (" · niedrige Priorität" if z.get("prioritaet") == "niedrig" else ""))
+                           + (" · niedrige Priorität" if z.get("prioritaet") == "niedrig" else ""), *hinweis)
                 else:
                     status(f"OHNE KVM – nimmt keine Tests an: {grund}",
-                           f"zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}")
+                           f"zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}", *hinweis)
         except GhFehler as fehler:
             sag(f"GitHub: {fehler}")
             status(f"GitHub nicht erreichbar oder Token ohne Recht: {str(fehler)[:120]}")

@@ -1042,8 +1042,10 @@ nach dem Update.
 
 Zusätzlich zur QEMU-Umgebung (`saalburg-test`) kann ein App-Chat seine App auf dem echten
 Rechner testen, in einem Fenster mit gelb-schwarzem TEST-Rahmen. Das geht nur, solange der
-Eigentümer den Testplatz am Bildschirm freigeschaltet hat (1, 4 oder 8 Stunden; die Leiste zeigt
-„TESTPLATZ h:mm“). Sonst lehnt Saalburg jeden Auftrag ab.
+Eigentümer den Testplatz am Bildschirm freigeschaltet hat (1, 4 oder 8 Stunden, bis zu einem
+Zeitpunkt wie „Mo 07:00“ oder unbegrenzt; die Leiste zeigt „TESTPLATZ h:mm“, „TESTPLATZ bis …“
+bzw. „TESTPLATZ ∞“). Sonst lehnt Saalburg jeden Auftrag ab. Nach einem Neustart ist er immer aus;
+freischalten kann nur der Eigentümer am Bildschirm, nie ein Chat.
 
 **Ablauf**
 1. Im Pull Request dieses Repos `/testplatz` kommentieren, bei mehreren geänderten Apps
@@ -1060,6 +1062,23 @@ Eigentümer den Testplatz am Bildschirm freigeschaltet hat (1, 4 oder 8 Stunden;
    mit „Testplatz: übernommen von …“).
 3. Nach einigen Sekunden antwortet der Testplatz als Kommentar: je Befehl `ok` oder `FEHLER: …`,
    Messwerte, gefilterte Protokolle; Fotos als PNG im Zweig `testplatz-ergebnisse`, verlinkt.
+
+**Wartende Aufträge.** Der Eigentümer kann wählen „nur wenn ich nicht am Rechner bin“. Dann
+beginnen Blöcke mit `starten`, `neu-laden`, `warten-auf-fenster`, `foto`, `klicken`, `ziehen`,
+`rad`, `tippen`, `taste` oder `mcp tools/call` erst nach 5 Minuten ohne Eingabe am Rechner (und
+ohne Ton einer App); andere Blöcke laufen sofort. Ein wartender Block bekommt einmal den Kommentar
+„wartet, bis der Rechner frei ist“ und startet dann von selbst – nicht neu stellen. Ein Block, der
+schon läuft, läuft weiter (tippt der Eigentümer dann ins Testfenster, greift der Sichtschutz).
+
+**Aufräumen.** Sind alle Blöcke eines Issues beantwortet und kam 24 Stunden lang nichts Neues
+dazu, schließt der Testplatz das Issue mit dem Kommentar „alle Aufträge beantwortet …
+geschlossen“. Für weitere Tests das Issue wieder öffnen und einen neuen Block schreiben oder
+ein neues Issue anlegen. Spät freigegebene (geschwärzte) Fotos kommen auch in geschlossene
+Issues.
+
+**Verzögerte Issue-Liste.** Der Testplatz findet neue Issues auch, wenn GitHubs Liste der Issues
+hinterherhinkt (er fragt neue Nummern einzeln ab, etwa alle 30 s). Kommt trotzdem keine Antwort,
+ist der Testplatz aus oder der Rechner wartet (siehe oben).
 
 Beispiel:
 
