@@ -1,0 +1,7 @@
+IFC Viewer zeigt Gebäudemodelle im offenen BIM-Format IFC (IFC2x3, IFC4) – schnell und schonend, gezeichnet mit der Grafikkarte.
+
+Umkreisen, verschieben und zur Maus zoomen; Standardansichten von oben, vorne, rechts, hinten und links. Im Modus „Begehen“ geht man in Augenhöhe durch das Gebäude (W A S D, Maus zum Umsehen, Bild auf/ab wechselt das Geschoss). Ein waagrechter Schnitt und die Anzeige einzelner Geschosse machen Grundrisse sichtbar, die Durchsicht zeigt das Innere.
+
+Geschosse und Bauteilarten (Wände, Decken, Türen, Fenster, Räume …) lassen sich ein- und ausblenden. Ein Klick auf ein Bauteil zeigt Name, Geschoss, Material und Eigenschaften. Öffnungen werden aus den Wänden ausgeschnitten, Farben kommen aus der Datei.
+
+Dateien öffnet man mit Strg+O oder aus „Dokumente“; ein kleines Beispielhaus ist dabei. Claude kann die Ansicht über die Saalburg-Verbindung steuern und Bilder davon ansehen.
