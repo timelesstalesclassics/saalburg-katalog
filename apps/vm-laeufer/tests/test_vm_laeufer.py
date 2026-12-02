@@ -106,6 +106,25 @@ def abbild_anlegen(ordner, extra=None):
     return hashlib.sha256(zeilen.encode()).hexdigest()
 
 
+class Rechner(unittest.TestCase):
+    def test_ziel(self):
+        self.assertEqual(vl.auftrag_lesen(block(rechner="eins"))["rechner"], "eins")
+        self.assertEqual(vl.ziel_lesen(block(rechner="eins")), "eins")
+        self.assertEqual(vl.ziel_lesen(block()), "")
+        self.assertEqual(vl.ziel_lesen(block(rechner="beliebig")), "")
+        # Ziel auch bei sonst ungültigem Auftrag (dann meldet ihn nur der richtige Rechner)
+        self.assertEqual(vl.ziel_lesen(block(rechner="eins", commit="kaputt")), "eins")
+        with self.assertRaises(vl.AuftragFehler):
+            vl.auftrag_lesen(block(rechner="Eins Zwei"))
+
+    def test_ansprueche(self):
+        k = [{"id": 9, "user": {"login": "b"}, "body": "<!-- vm-laeufer:angenommen laeufer=00112233aabbccdd rechner=eins -->\nx"},
+             {"id": 5, "user": {"login": "b"}, "body": "<!-- vm-laeufer:angenommen -->\nälterer Stand"},
+             {"id": 3, "user": {"login": "fremd"}, "body": "<!-- vm-laeufer:angenommen laeufer=ffffffffffffffff rechner=x -->"},
+             {"id": 7, "user": {"login": "b"}, "body": "<!-- vm-laeufer:fertig kennung=x rc=0 -->"}]
+        self.assertEqual(vl.ansprueche(k, "b"), [(5, "", ""), (9, "00112233aabbccdd", "eins")])
+
+
 class Abbild(unittest.TestCase):
     def test_manifest(self):
         with tempfile.TemporaryDirectory() as d:
@@ -254,6 +273,9 @@ open(os.path.join(erg, "01-test_a", "bild.png"), "wb").write(b"\x89PNG-test")
 '''
 
 
+SPERRE = threading.Lock()
+
+
 class Github(http.server.BaseHTTPRequestHandler):
     zustand = None
 
@@ -289,7 +311,9 @@ class Github(http.server.BaseHTTPRequestHandler):
             return self.antwort(200, [i for i in z["issues"] if i["state"] == "open"])
         if p.startswith("/repos/o/test/issues/") and "/comments" in p:
             nr = int(p.split("/")[5])
-            return self.antwort(200, z["kommentare"].get(nr, []))
+            with SPERRE:
+                liste = list(z["kommentare"].get(nr, []))
+            return self.antwort(200, liste)
         if p.startswith("/repos/o/code/tarball/"):
             if auth != "Bearer " + "L" * 30:
                 return self.antwort(401, {})
@@ -309,8 +333,17 @@ class Github(http.server.BaseHTTPRequestHandler):
         p = self.path
         if p.startswith("/repos/o/test/issues/") and p.endswith("/comments"):
             nr = int(p.split("/")[5])
-            z["kommentare"].setdefault(nr, []).append({"user": {"login": "besitzer"}, "body": d["body"]})
-            return self.antwort(201, {})
+            if z.get("schranke") and vl.MARKE_AN in d["body"]:
+                # Wettlauf erzwingen: beide Ansprüche zugleich schreiben
+                try:
+                    z["schranke"].wait(10)
+                except threading.BrokenBarrierError:
+                    pass
+            with SPERRE:
+                z["naechste_id"] = z.get("naechste_id", 100) + 1
+                k = {"id": z["naechste_id"], "user": {"login": "besitzer"}, "body": d["body"]}
+                z["kommentare"].setdefault(nr, []).append(k)
+            return self.antwort(201, k)
         if p == "/repos/o/test/git/blobs":
             z["blobs"].append(base64.b64decode(d["content"]))
             return self.antwort(201, {"sha": f"blob{len(z['blobs'])}"})
@@ -322,6 +355,18 @@ class Github(http.server.BaseHTTPRequestHandler):
         if p == "/repos/o/test/git/refs":
             z["ref"] = d
             return self.antwort(201, {})
+        return self.antwort(404, {})
+
+    def do_DELETE(self):
+        z = self.zustand
+        z["anfragen"].append(("DELETE", self.path, self.headers.get("Authorization")))
+        if self.path.startswith("/repos/o/test/issues/comments/"):
+            kid = int(self.path.rsplit("/", 1)[1])
+            with SPERRE:
+                z.setdefault("geloescht", []).append(kid)
+                for liste in z["kommentare"].values():
+                    liste[:] = [k for k in liste if k.get("id") != kid]
+            return self.antwort(204, roh=b"")
         return self.antwort(404, {})
 
     def do_PATCH(self):
@@ -379,11 +424,12 @@ class GanzerAuftrag(unittest.TestCase):
         subprocess.run(["chmod", "-R", "u+w", self.d])
         subprocess.run(["rm", "-rf", self.d])
 
-    def laeufer(self, sekunden=60, kvm="tcg"):
+    def laeufer(self, sekunden=60, kvm="tcg", home=None):
         # kvm="tcg": ohne KVM in TCG erlaubt (Testrechner haben oft kein /dev/kvm);
         # kvm="fehlt": /dev/kvm gibt es nicht, TCG nicht erlaubt (wie ein Rechner mit VT-x aus)
         extra = {"VM_LAEUFER_TCG": "ja"} if kvm == "tcg" else {"VM_LAEUFER_KVM_GERAET": "/gibt/es/nicht/kvm"}
-        env = dict(os.environ, HOME=self.home, XDG_RUNTIME_DIR=self.home, USER="vm-laeufer", **extra,
+        home = home or self.home
+        env = dict(os.environ, HOME=home, XDG_RUNTIME_DIR=home, USER="vm-laeufer", **extra, VM_LAEUFER_ANSPRUCH_S="0.5",
                    VM_LAEUFER_ZUSTAND=self.zustand_datei, VM_LAEUFER_TOKENS=self.tokens, VL_TOKENS=self.tokens,
                    VM_LAEUFER_API=f"http://127.0.0.1:{Github.zustand['port']}",
                    VM_LAEUFER_CODE_REPO="o/code", VM_LAEUFER_AUFTRAG_REPO="o/test")
@@ -486,6 +532,88 @@ class GanzerAuftrag(unittest.TestCase):
         fertig = [t for t in texte if vl.MARKE_FERTIG in t]
         self.assertTrue(fertig and "rc=fehler" in fertig[0] and "passt nicht zum Commit" in fertig[0], texte)
         self.assertIn("Ergebnisse: Zweig", fertig[0])
+
+    def zustand_rechner(self, name):
+        with open(self.zustand_datei, "w") as f:
+            f.write(f"freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\nrechner={name}\n")
+
+    def test_ziel_eigener_rechner(self):
+        """Auftrag für diesen Rechner: angenommen (Anspruch nennt den Rechner)"""
+        self.zustand_rechner("eins")
+        texte = self.auftrag_bis_fertig(13, block(abbild_manifest=self.manifest, katalog="nein", rechner="eins"), kvm="fehlt")
+        self.assertTrue(any("<!-- vm-laeufer:angenommen laeufer=" in t and "rechner=eins -->" in t for t in texte), texte)
+        self.assertTrue(any(vl.MARKE_FERTIG in t and "rc=kvm" in t for t in texte), texte)
+
+    def test_ziel_anderer_rechner(self):
+        """Auftrag für einen anderen Rechner (oder Rechner ohne Namen): nicht anfassen"""
+        import time
+        z = Github.zustand
+        for name in ("eins", ""):
+            self.zustand_rechner(name)
+            z["issues"] = [{"number": 14, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                            "body": block(abbild_manifest=self.manifest, katalog="nein", rechner="zwei")}]
+            p = self.laeufer(kvm="fehlt")
+            time.sleep(4)
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            aus = p.communicate(timeout=30)[0]
+            self.assertEqual(z["kommentare"].get(14, []), [], aus)
+            self.assertEqual(z["issues"][0]["state"], "open")
+            self.assertFalse(any("/issues/14/comments" in pfad for _, pfad, _ in z["anfragen"]),
+                             "fremdes Ziel: nicht einmal die Kommentare lesen")
+
+    def test_von_anderem_laeufer_angenommen(self):
+        """Angenommen von einem anderen Läufer, noch nicht fertig: liegen lassen (nicht als
+        abgebrochen melden – das darf nur der, der ihn hat)"""
+        import time
+        z = Github.zustand
+        z["issues"] = [{"number": 15, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": block(abbild_manifest=self.manifest, katalog="nein")}]
+        z["kommentare"][15] = [{"id": 50, "user": {"login": "besitzer"},
+                                "body": "<!-- vm-laeufer:angenommen laeufer=ffffffffffffffff rechner=zwei -->\nangenommen"}]
+        p = self.laeufer(kvm="fehlt")
+        time.sleep(4)
+        with open(self.zustand_datei, "w") as f:
+            f.write("freigabe=nein\n")
+        aus = p.communicate(timeout=30)[0]
+        self.assertEqual(len(z["kommentare"][15]), 1, aus)
+        self.assertEqual(z["issues"][0]["state"], "open")
+
+    def test_eigener_anspruch_nach_neustart(self):
+        """Eigener Anspruch ohne „fertig“ (Läufer wurde beendet): als abgebrochen melden"""
+        z = Github.zustand
+        with open(os.path.join(self.home, "laeufer-id"), "w") as f:
+            f.write("0011223344556677\n")
+        z["kommentare"][16] = [{"id": 60, "user": {"login": "besitzer"},
+                                "body": "<!-- vm-laeufer:angenommen laeufer=0011223344556677 rechner=- -->\nangenommen"}]
+        texte = self.auftrag_bis_fertig(16, block(abbild_manifest=self.manifest, katalog="nein"), kvm="fehlt")
+        self.assertTrue(any(vl.MARKE_FERTIG in t and "rc=aus" in t for t in texte), texte)
+
+    def test_zwei_laeufer_ein_auftrag(self):
+        """Zwei Läufer (verschiedene Rechner) und ein Auftrag ohne Ziel, Ansprüche gleichzeitig:
+        genau einer arbeitet, der andere zieht seinen Anspruch zurück"""
+        z = Github.zustand
+        z["schranke"] = threading.Barrier(2)
+        z["issues"] = [{"number": 17, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": block(abbild_manifest=self.manifest, katalog="nein")}]
+        home2 = os.path.join(self.d, "home2")
+        os.makedirs(home2)
+        p1 = self.laeufer(kvm="fehlt")
+        p2 = self.laeufer(kvm="fehlt", home=home2)
+        try:
+            ok = self.warte(lambda: z["issues"][0]["state"] == "closed", 90)
+            import time
+            time.sleep(3)
+        finally:
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            aus = p1.communicate(timeout=30)[0] + p2.communicate(timeout=30)[0]
+        self.assertTrue(ok, aus)
+        texte = [k["body"] for k in z["kommentare"].get(17, [])]
+        self.assertEqual(sum(1 for t in texte if vl.MARKE_FERTIG in t), 1, texte)
+        self.assertEqual(sum(1 for t in texte if vl.MARKE_AN in t), 1, texte)
+        self.assertEqual(len(z.get("geloescht", [])), 1, (texte, aus))
+        self.assertIn("ein anderer Läufer war schneller", aus)
 
     def test_ohne_freigabe_nichts(self):
         with open(self.zustand_datei, "w") as f:
