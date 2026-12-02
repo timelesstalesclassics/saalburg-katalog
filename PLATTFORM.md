@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612012354.**
+**Stand: Saalburg 202612021217.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -538,7 +538,7 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   (Video, Spiele, Musik zu Bild), nimmt `snd_pcm_delay`; Chromium und damit Web-Apps tun das
   von selbst (`AudioContext.outputLatency` enthält den Wert). Der Wert ändert sich beim
   Wechsel der Ausgabe – je Abgleich neu abfragen, nicht einmal beim Start merken.
-- **Stoppen** (ab Saalburg NEUE_VERSION): Bricht eine App ab (`snd_pcm_drop`, `snd_pcm_close`
+- **Stoppen** (ab Saalburg 202612020824): Bricht eine App ab (`snd_pcm_drop`, `snd_pcm_close`
   ohne `snd_pcm_drain`) oder liefert sie keinen Ton mehr (Pause), und spielt keine andere App,
   verwirft das System den Ton, der hinter `default` noch unterwegs ist – auch im
   Bluetooth-Weg; danach läuft nur noch der Puffer im Kopfhörer selbst nach. Wer den Rest
@@ -1002,7 +1002,8 @@ nach dem Update.
 | 202612011732 | WLAN und Kabel mit fester Adresse nur für einzelne Ziele (Abschnitt 7): Netzziele über ein solches Kabel wie bisher; UDP-Broadcast eines Netzziels geht nur über den Anschluss, über den die Ziel-Adresse erreicht wird, auch wenn ein zweiter Anschluss (WLAN) im selben Subnetz liegt (Abschnitt 16) |
 | 202612011939 | Bluetooth-Kopfhörer (Abschnitt 6): Ausgabe „bluetooth“ über `default` (bei `auto` vor allen anderen), nur Wiedergabe; Apps haben keinen Zugang zu Bluetooth; neue Loopback-Karte „Bluetooth“ in der Geräteliste |
 | 202612012354 | Ton-Weiche (Abschnitt 6): Wechsel der Ausgabe (Nutzer, Kopfhörer, USB) wirkt sofort auch für laufende Apps; `snd_pcm_delay` auf `default` enthält die Verzögerung hinter der Weiche (Bluetooth: Codec und Kopfhörer), Chromium gleicht Bild und Ton damit ab; die Loopback-Karte heißt „Weiche“ |
-| NEUE_VERSION | Ton (Abschnitt 6): Abbrechen oder Pausieren einer App (ohne `snd_pcm_drain`) verwirft den Ton, der hinter `default` noch unterwegs ist, wenn keine andere App spielt – auch bei Bluetooth nur noch der Kopfhörer-Puffer |
+| 202612020824 | Ton (Abschnitt 6): Abbrechen oder Pausieren einer App (ohne `snd_pcm_drain`) verwirft den Ton, der hinter `default` noch unterwegs ist, wenn keine andere App spielt – auch bei Bluetooth nur noch der Kopfhörer-Puffer |
+| 202612021217 | Rechnername (Abschnitt 18): Zustandszeile `rechner` für Läufer-Apps; Testplatz (Abschnitt 15): Zeile `rechner: <name>` wählt den Rechner |
 
 ---
 
@@ -1428,7 +1429,7 @@ alle paar Sekunden reicht), Zeilen `schlüssel=wert`:
 | `kvm` | `ja`: Recht „Virtuelle Maschinen“ ist jetzt an. Fehlt der App trotzdem der Zugriff auf `/dev/kvm` (Recht erst nach ihrem Start eingeschaltet), soll sie sich zwischen zwei Aufträgen beenden – Saalburg startet sie nach 30 s mit dem Recht neu (ab 202611262215) |
 | `vms`, `kerne`, `ram_mb` | VMs gleichzeitig, Kerne je VM, RAM je VM (MB) – vom Nutzer gewählt |
 | `kerne_gesamt`, `ram_gesamt_mb` | Grenzen der ganzen App: `cpu.max` (höchstens N−1 Kerne) und `memory.max` (VMs × (RAM + 512 MB) + 768 MB) |
-| `rechner` | Name dieses Rechners, den der Nutzer in Einstellungen → System & Updates wählt (sonst von Saalburg aus der Hardware abgeleitet); leer = ohne Namen. Für Apps, die Arbeit unter mehreren Rechnern aufteilen: Aufträge mit Ziel nur annehmen, wenn es dieser Name ist (kommt mit dem nächsten System-Update; fehlt die Zeile, wie leer) |
+| `rechner` | Name dieses Rechners, den der Nutzer in Einstellungen → System & Updates wählt (sonst von Saalburg aus der Hardware abgeleitet); leer = ohne Namen. Für Apps, die Arbeit unter mehreren Rechnern aufteilen: Aufträge mit Ziel nur annehmen, wenn es dieser Name ist (ab 202612021217; fehlt die Zeile, wie leer) |
 
 **Ressourcen und Nutzung**: `memory.max` setzt Saalburg aus der Einstellung (das `ram_max` der
 app.conf gilt für Läufer-Apps nicht); höchstens N−1 Kerne, und dem System bleiben mindestens
