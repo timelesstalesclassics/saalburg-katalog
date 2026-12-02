@@ -4,6 +4,8 @@ Er läuft nur, solange du ihn freigibst: Einstellungen → Apps & Rechte → VM-
 
 Dort stellst du auch ein, wie viele VMs gleichzeitig laufen dürfen und mit wie vielen Kernen und wie viel RAM; ein Kern und genug Speicher bleiben immer für Saalburg. Arbeitest du am Rechner, arbeitet er mit niedrigster Priorität weiter – oder, wenn du es so einstellst, startet er nichts Neues und drosselt oder hält die laufenden Tests an. Ohne Prozessor-Virtualisierung (KVM) nimmt er keine Tests an und sagt, woran es liegt, etwa „VT-x im BIOS einschalten“.
 
-Seine VMs erreichen nur das Internet, nie dein lokales Netz. Er testet nur fertig gebaute, per Prüfsumme geprüfte Abbilder. Die GitHub-Tokens trägst du nur am Bildschirm ein; die Tests selbst kommen nicht an sie heran.
+Seine VMs erreichen nur das Internet, nie dein lokales Netz. Er testet nur fertig gebaute, per Prüfsumme geprüfte Abbilder.
+
+Er kann Saalburg auch selbst bauen – in einer eigenen Bau-VM, in die der Quelltext nur lesbar hineinkommt. Das Ergebnis kommt mit Prüfsummen zurück, Zwischenstände des Baus behält er in seinen Daten, damit der nächste Bau schneller geht. Meldet eine App, dass gerade gefräst wird, bricht er den Bau ab: Die Fräse hat Vorrang. Die GitHub-Tokens trägst du nur am Bildschirm ein; die Tests selbst kommen nicht an sie heran.
 
 Läuft Saalburg auf mehreren deiner Rechner, nimmt jeden Auftrag genau einer: entweder der Rechner, für den der Auftrag bestimmt ist (Rechnername unter Einstellungen → System & Updates), oder – ohne Ziel – der erste freie.

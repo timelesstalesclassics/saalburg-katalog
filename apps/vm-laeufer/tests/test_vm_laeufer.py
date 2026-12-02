@@ -53,6 +53,26 @@ class AuftragLesen(unittest.TestCase):
         with self.assertRaises(vl.AuftragFehler):
             vl.auftrag_lesen("kein Block")
 
+    def test_bauen(self):
+        a = vl.auftrag_lesen(bau_block())
+        self.assertEqual((a["art"], a["ziel"], a["zeitlimit"], a["neu"]), ("bauen", "minipc", "300", "ja"))
+        self.assertEqual(vl.auftrag_lesen(block())["art"], "testen")
+        for falsch in ({"art": "loeschen"}, {"ziel": "windows"}, {"bauabbild_manifest": "zz"}, {"bauabbild_artefakt": None},
+                       {"tests": "werkzeug/test_a.py"}, {"abbild_artefakt": "1"}, {"zeitlimit": "999"}, {"neu": "vielleicht"}):
+            with self.subTest(falsch=falsch):
+                with self.assertRaises(vl.AuftragFehler):
+                    vl.auftrag_lesen(bau_block(**falsch))
+        with self.assertRaises(vl.AuftragFehler):  # Bau-Angaben in einem Testauftrag
+            vl.auftrag_lesen(block(bauabbild_manifest="0" * 64))
+
+
+def bau_block(**w):
+    werte = {"art": "bauen", "kennung": "bau123def0", "ref": "bau-vm", "commit": COMMIT, "bauabbild_lauf": "88",
+             "bauabbild_artefakt": "5151", "bauabbild_manifest": "0" * 64, "ziel": "minipc", "zeitlimit": "300", "neu": "ja"}
+    werte.update(w)
+    werte = {k: v for k, v in werte.items() if v is not None}
+    return "Bau\n\n```vm-laeufer\n" + "".join(f"{k} = {v}\n" for k, v in werte.items()) + "```\n"
+
 
 def github_tarball(commit, dateien, oben="lang", pax=True, links=()):
     """tar.gz wie von GitHub (api.github.com/repos/<o>/<r>/tarball/<sha>, geprüft an echten
@@ -273,6 +293,42 @@ open(os.path.join(erg, "01-test_a", "bild.png"), "wb").write(b"\x89PNG-test")
 '''
 
 
+# Attrappe von werkzeug/bauvm/bauvm.py: prüft, was die App ihr gibt, und legt ein Abbild an
+BAUVM_PY = r'''
+import argparse, hashlib, os, sys, tarfile
+a = argparse.ArgumentParser()
+for x in ("--bauabbild", "--quelle-tar", "--arbeit", "--cache", "--aus", "--bericht", "--ziel", "--kerne", "--ram",
+          "--zeitlimit", "--commit", "--ref", "--kvm"):
+    a.add_argument(x)
+a.add_argument("--neu", action="store_true")
+g = a.parse_args()
+try:
+    open("TOKENS_PFAD/token-auftraege").read(); tok = "TOKEN_GELESEN"
+except OSError:
+    tok = "TOKEN_ZU"
+z = dict(l.split("=", 1) for l in open(os.environ["SAALBURG_LAEUFER_ZUSTAND"]).read().splitlines() if "=" in l)
+with tarfile.open(g.quelle_tar) as t:
+    links = [m.linkname for m in t.getmembers() if m.issym()]
+rootfs = open(os.path.join(g.bauabbild, "rootfs.sqfs"), "rb").read().decode()
+open(os.path.join(g.cache, "probe"), "w").write("cache")
+os.makedirs(g.bericht, exist_ok=True)
+info = f"{tok} links={links} rootfs={rootfs} kerne={g.kerne} ram={g.ram} neu={g.neu} zeitlimit={g.zeitlimit}"
+if z.get("sperre") == "ja":
+    open(os.path.join(g.bericht, "zusammenfassung.txt"), "w").write("abgebrochen: Fräse " + info + "\n")
+    sys.exit(10)
+dateien = {"bzImage": b"kernel", "kernel.config": b"CONFIG_X=y", "stick/EFI/BOOT/BOOTX64.EFI": b"kernel",
+           "stick/osproto/system.sqfs": b"system" * 50, "programme/app": b"app", "version.txt": b"Version: 1",
+           "commit.txt": (g.commit + "\n").encode()}
+for n, v in dateien.items():
+    os.makedirs(os.path.dirname(os.path.join(g.aus, n)) or g.aus, exist_ok=True)
+    open(os.path.join(g.aus, n), "wb").write(v)
+open(os.path.join(g.aus, "abbild.sha256"), "w").write(
+    "".join(f"{hashlib.sha256(v).hexdigest()}  {n}\n" for n, v in sorted(dateien.items())))
+open(os.path.join(g.bericht, "zusammenfassung.txt"), "w").write("bau: ok " + info + "\n")
+open(os.path.join(g.bericht, "bau.log"), "w").write("==> Fertig\n")
+'''
+
+
 SPERRE = threading.Lock()
 
 
@@ -318,6 +374,10 @@ class Github(http.server.BaseHTTPRequestHandler):
             if auth != "Bearer " + "L" * 30:
                 return self.antwort(401, {})
             return self.antwort(302, roh=b"", kopf={"Location": f"http://127.0.0.1:{z['port']}/speicher/code.tar.gz"})
+        if p.startswith("/repos/o/code/actions/artifacts/5151/zip"):
+            if auth != "Bearer " + "L" * 30:
+                return self.antwort(401, {})
+            return self.antwort(302, roh=b"", kopf={"Location": f"http://127.0.0.1:{z['port']}/speicher/bauabbild.zip"})
         if p.startswith("/repos/o/code/actions/artifacts/4242/zip"):
             if auth != "Bearer " + "L" * 30:
                 return self.antwort(401, {})
@@ -328,6 +388,12 @@ class Github(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         z = self.zustand
+        if self.path.startswith("/uploads/"):
+            n = int(self.headers.get("Content-Length") or 0)
+            daten = self.rfile.read(n)
+            z["anfragen"].append(("POST", self.path, self.headers.get("Authorization")))
+            z.setdefault("anhaenge", {})[self.path.split("name=", 1)[1]] = daten
+            return self.antwort(201, {"id": len(z["anhaenge"])})
         d = self.lesen()
         z["anfragen"].append(("POST", self.path, self.headers.get("Authorization")))
         p = self.path
@@ -355,6 +421,9 @@ class Github(http.server.BaseHTTPRequestHandler):
         if p == "/repos/o/test/git/refs":
             z["ref"] = d
             return self.antwort(201, {})
+        if p == "/repos/o/test/releases":
+            z["release"] = d
+            return self.antwort(201, {"id": 31, "upload_url": f"http://127.0.0.1:{z['port']}/uploads/repos/o/test/releases/31/assets{{?name,label}}"})
         return self.antwort(404, {})
 
     def do_DELETE(self):
@@ -389,7 +458,18 @@ class GanzerAuftrag(unittest.TestCase):
         lauf_py = LAUF_PY.replace("TOKENS_PFAD", self.tokens)
         # Archiv des Codes (Aufbau wie bei GitHub: volle SHA im Ordner, Commit im pax-Kopf)
         # mit Attrappe von lauf.py
-        code = github_tarball(COMMIT, [("werkzeug/laeufer/lauf.py", lauf_py.encode()), ("werkzeug/test_a.py", b"")])
+        code = github_tarball(COMMIT, [("werkzeug/laeufer/lauf.py", lauf_py.encode()), ("werkzeug/test_a.py", b""),
+                                       ("werkzeug/bauvm/bauvm.py", BAUVM_PY.replace("TOKENS_PFAD", self.tokens).encode())],
+                              links=[("system/saalburg.css", "/usr/lib/osproto/aussehen/saalburg.css")])
+        bauabbild = {"bzImage": b"bauvm-kernel", "rootfs.sqfs": b"wurzel", "version.txt": b"eingaben=x\n"}
+        bz = io.BytesIO()
+        zeilen = "".join(f"{hashlib.sha256(v).hexdigest()}  {k}\n" for k, v in sorted(bauabbild.items()))
+        with zipfile.ZipFile(bz, "w") as zf:
+            for k, v in bauabbild.items():
+                zf.writestr(k, v)
+            zf.writestr("bauabbild.sha256", zeilen)
+        self.bau_manifest = hashlib.sha256(zeilen.encode()).hexdigest()
+        self.bau_zip = bz.getvalue()
         abbild = os.path.join(self.d, "abbild-quelle")
         os.makedirs(abbild)
         self.manifest = abbild_anlegen(abbild)
@@ -403,7 +483,8 @@ class GanzerAuftrag(unittest.TestCase):
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Github)
         port = self.srv.server_address[1]
         Github.zustand = {"port": port, "anfragen": [], "kommentare": {}, "blobs": [], "token_am_speicher": False,
-                          "dateien": {"/speicher/code.tar.gz": code, "/speicher/abbild.zip": self.zip},
+                          "dateien": {"/speicher/code.tar.gz": code, "/speicher/abbild.zip": self.zip,
+                                      "/speicher/bauabbild.zip": self.bau_zip},
                           "issues": []}
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.home = os.path.join(self.d, "home")
@@ -432,6 +513,7 @@ class GanzerAuftrag(unittest.TestCase):
         env = dict(os.environ, HOME=home, XDG_RUNTIME_DIR=home, USER="vm-laeufer", **extra, VM_LAEUFER_ANSPRUCH_S="0.5",
                    VM_LAEUFER_ZUSTAND=self.zustand_datei, VM_LAEUFER_TOKENS=self.tokens, VL_TOKENS=self.tokens,
                    VM_LAEUFER_API=f"http://127.0.0.1:{Github.zustand['port']}",
+                   VM_LAEUFER_UPLOADS=f"http://127.0.0.1:{Github.zustand['port']}/uploads",
                    VM_LAEUFER_CODE_REPO="o/code", VM_LAEUFER_AUFTRAG_REPO="o/test")
         p = subprocess.Popen([sys.executable, "-I", os.path.join(APP, "vm_laeufer.py")], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -483,6 +565,58 @@ class GanzerAuftrag(unittest.TestCase):
         for methode, pfad, auth in z["anfragen"]:
             if "/issues" in pfad or "/git/" in pfad or pfad == "/user":
                 self.assertEqual(auth, "Bearer " + "A" * 30, pfad)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_bauen(self):
+        """Bau-Auftrag: Bau-Abbild geprüft, bauvm.py eingesperrt (Tokens zu), Archiv mit Links nur
+        lesbar übergeben, Zwischenspeicher bleibt, Abbild geprüft als Release-Anhang, Prüfsummen im
+        Kommentar „fertig“, Token nur an API und Upload-Adresse"""
+        z = Github.zustand
+        with open(self.zustand_datei, "w") as f:
+            f.write("freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\nkerne_gesamt=3\n")
+        texte = self.auftrag_bis_fertig(21, bau_block(bauabbild_manifest=self.bau_manifest,
+                                                      bauabbild_zip_sha256=hashlib.sha256(self.bau_zip).hexdigest()))
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=0" in fertig[0] and "art=bauen release=vm-bau-21-bau123def0" in fertig[0], texte)
+        f = fertig[0]
+        self.assertIn("TOKEN_ZU", f)
+        self.assertIn("links=['/usr/lib/osproto/aussehen/saalburg.css']", f, "Archiv mit Links unverändert in die VM")
+        self.assertIn("rootfs=wurzel", f)
+        self.assertIn("kerne=3 ram=6656 neu=True zeitlimit=300", f, "ganzer Läufer: N−1 Kerne, RAM aller VMs")
+        kopf = dict(t.split("=", 1) for t in f.split("-->")[0].split() if "=" in t)
+        self.assertEqual(hashlib.sha256(z["anhaenge"]["abbild.sha256"]).hexdigest(), kopf["manifest"])
+        self.assertEqual(hashlib.sha256(z["anhaenge"]["abbild.tar"]).hexdigest(), kopf["tar_sha256"])
+        with tarfile.open(fileobj=io.BytesIO(z["anhaenge"]["abbild.tar"])) as t:
+            namen = sorted(m.name for m in t.getmembers())
+        self.assertIn("stick/osproto/system.sqfs", namen)
+        self.assertIn("abbild.sha256", namen)
+        self.assertEqual(z["release"]["tag_name"], "vm-bau-21-bau123def0")
+        self.assertTrue(os.path.exists(os.path.join(self.home, "bau-cache", "probe")), "Zwischenspeicher bleibt")
+        self.assertFalse(os.path.exists(os.path.join(self.home, "arbeit", "auftrag")), "Auftragsordner weggeräumt")
+        self.assertFalse(z["token_am_speicher"])
+        for methode, pfad, auth in z["anfragen"]:
+            if pfad.startswith("/uploads/") or "/issues" in pfad or "/releases" in pfad:
+                self.assertEqual(auth, "Bearer " + "A" * 30, pfad)
+        pfade = [e["path"] for e in z["baum"]["tree"]]
+        self.assertIn("21-bau123def0/bau.log", pfade)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_bauen_fraese(self):
+        """Fräsen-Sperre während des Baus: rc=fraese, kein Release"""
+        z = Github.zustand
+        with open(self.zustand_datei, "w") as f:
+            f.write("freigabe=ja\npause=nein\nvms=1\nkerne=2\nram_mb=3072\nsperre=ja\n")
+        texte = self.auftrag_bis_fertig(22, bau_block(bauabbild_manifest=self.bau_manifest, neu="nein"))
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fraese" in fertig[0] and "Fräse" in fertig[0], texte)
+        self.assertNotIn("release", z)
+
+    def test_bauen_falsches_bauabbild(self):
+        z = Github.zustand
+        texte = self.auftrag_bis_fertig(23, bau_block(bauabbild_manifest="1" * 64))
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fehler" in fertig[0] and "bauabbild.sha256" in fertig[0], texte)
+        self.assertNotIn("release", z)
 
     def test_falsches_abbild_kein_test(self):
         z = Github.zustand
