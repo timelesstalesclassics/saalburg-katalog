@@ -61,8 +61,10 @@ ihn mit dem Auftrags-Token und prüft Prüfsumme und Commit (app_commit, pax-Kop
 Eigenes QEMU (ab 1.7): Der Läufer nutzt die Werkzeug-App „qemu“ (app.conf werkzeuge = qemu): ein
 schlankes QEMU (nur x86_64, KVM, virtio, ohne Oberflächen- und Ton-Module). Saalburg gibt ihren
 Ordner als $SAALBURG_WERKZEUG_QEMU (nur lesen und ausführen); lauf.py, die Tests und bauvm.py finden
-es über PATH, SAALBURG_QEMU und SAALBURG_OVMF_CODE/_VARS. Fehlt das Werkzeug, nimmt der Läufer das
-QEMU des Systems (solange es eines gibt) und sagt es in der Statuszeile.
+es über PATH, SAALBURG_QEMU und SAALBURG_OVMF_CODE/_VARS. Ab 1.8 gibt es keinen Rückfall aufs QEMU des
+Systems mehr (Saalburg bringt keines mehr mit): Fehlt das Werkzeug, sagt es die Statuszeile; Aufträge
+für diesen Rechner (rechner = <name>) lehnt der Läufer mit rc=qemu ab, Aufträge ohne Ziel lässt er
+für andere Läufer liegen.
 
 Aufträge auch ohne Issue-Liste (ab 1.4): GitHubs Liste der Issues kann bei Störungen
 hinterherhinken, während einzelne Issues abrufbar sind. Der Läufer fragt deshalb in jeder
@@ -609,8 +611,11 @@ def ohne_kvm_erlaubt():
     return os.environ.get("VM_LAEUFER_TCG") == "ja"
 
 
+QEMU_FEHLT = "Werkzeug-App „qemu“ fehlt – im Store installieren (Saalburg bringt kein QEMU mehr mit)"
+
+
 def qemu_werkzeug():
-    """Ordner der Werkzeug-App „qemu“ ($SAALBURG_WERKZEUG_QEMU) oder None (dann das QEMU des Systems)"""
+    """Ordner der Werkzeug-App „qemu“ ($SAALBURG_WERKZEUG_QEMU) oder None (dann kein QEMU)"""
     w = os.environ.get("SAALBURG_WERKZEUG_QEMU") or ""
     if w and os.path.isabs(w) and os.access(os.path.join(w, "bin", "qemu-system-x86_64"), os.X_OK):
         return w
@@ -632,7 +637,7 @@ def qemu_umgebung(env):
 
 
 def qemu_text():
-    return "QEMU: eigenes (Werkzeug qemu)" if qemu_werkzeug() else "QEMU: des Systems (Werkzeug qemu fehlt)"
+    return "QEMU: Werkzeug qemu" if qemu_werkzeug() else "QEMU: FEHLT (Werkzeug qemu nicht installiert)"
 
 
 def befehl_bauen(a, z, repo, erg, abbild, tmp):
@@ -647,8 +652,8 @@ def befehl_bauen(a, z, repo, erg, abbild, tmp):
     if a.get("ohne_ssd") == "ja":
         lauf.append("--ohne-ssd")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
-    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), abbild, HIER) \
-            + ((qemu_werkzeug(),) if qemu_werkzeug() else ()):
+    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), abbild, HIER,
+              qemu_werkzeug()):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
     for p in (os.path.dirname(repo), tmp, "/dev/shm", "/dev/pts"):
@@ -684,8 +689,8 @@ def bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp, quelle=None):
     if a.get("neu") == "ja":
         bauvm.append("--neu")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
-    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), bauabbild, HIER) \
-            + ((qemu_werkzeug(),) if qemu_werkzeug() else ()):
+    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), bauabbild, HIER,
+              qemu_werkzeug()):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
     for p in (auftrag_ordner, cache, tmp, "/dev/shm", "/dev/pts"):
@@ -1097,9 +1102,17 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
             fertig_melden(nr, None, "auftrag", f"Auftrag nicht lesbar: {fehler}", tok_auftraege)
         return
     pfad = f"{nr}-{a['kennung']}"
+    if not qemu_werkzeug():
+        # Kein QEMU (ab 1.8 kein Rückfall aufs System): Aufträge für diesen Rechner mit Grund
+        # ablehnen, Aufträge ohne Ziel einem anderen Läufer lassen
+        if rechner and ziel_lesen(issue.get("body") or "") == rechner and \
+                anspruch_erheben(nr, f"angenommen auf {rechner}: {QEMU_FEHLT}", owner, tok_auftraege, ich, rechner):
+            tagebuch_setzen(f"{nr}", {"kennung": a["kennung"], "status": "laeuft"})
+            kein_test(nr, a, "qemu", f"Kein {'Bau' if a.get('art') in ('bauen', 'app-bauen') else 'Test'}: {QEMU_FEHLT}",
+                      pfad, tok_auftraege)
+        return
     kvm, grund = kvm_pruefen()
-    kvm_text = ("ja" if kvm else ("NEIN (TCG, langsam – nur Test)" if ohne_kvm_erlaubt() else f"NEIN: {grund}")) \
-        + ("" if qemu_werkzeug() else ", QEMU des Systems")
+    kvm_text = "ja" if kvm else ("NEIN (TCG, langsam – nur Test)" if ohne_kvm_erlaubt() else f"NEIN: {grund}")
     bauen = a.get("art") in ("bauen", "app-bauen")
     app_bau = a.get("art") == "app-bauen"
     if app_bau:
@@ -1363,6 +1376,8 @@ def main():
                 owner = anfrage("/user", tok_auftraege)["login"]
             gefunden = False
             for issue in offene_auftraege(owner, tok_auftraege, z.get("rechner", "")):
+                if not qemu_werkzeug() and not (z.get("rechner") and ziel_lesen(issue.get("body") or "") == z.get("rechner")):
+                    continue  # ohne QEMU: Aufträge ohne Ziel anderen Läufern lassen
                 gefunden = True
                 sag(f"Auftrag #{issue['number']}: {issue.get('title', '')[:80]}")
                 auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege)
@@ -1375,7 +1390,10 @@ def main():
                 elif suche_stand["direkt"]:
                     hinweis.append("GitHub: Issue-Liste hinkt hinterher – einzeln gefunden: "
                                    + ", ".join(f"#{n}" for n in suche_stand["direkt"][:5]))
-                if kvm:
+                if not qemu_werkzeug():
+                    status(f"OHNE QEMU – nimmt keine Aufträge an: {QEMU_FEHLT}",
+                           f"zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}", *hinweis)
+                elif kvm:
                     status(f"Bereit – KVM, Rechner {z.get('rechner') or 'beliebig'}, zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}"
                            + (" · niedrige Priorität" if z.get("prioritaet") == "niedrig" else ""), *hinweis)
                 else:

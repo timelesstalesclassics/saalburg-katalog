@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612031216.**
+**Stand: Saalburg 202612031701.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -905,7 +905,7 @@ Im System sind unter anderem diese Pakete (Alpine 3.24, Stand des Images):
 
 | Bereich | Pakete |
 |---|---|
-| Shell, Werkzeuge | busybox 1.37, bash 5.3, nano, less, git, curl, ripgrep, poppler-utils (pdftoppm), alsa-utils; ab Saalburg 202611271230 GNU coreutils 9.11, findutils 4.10, grep 3.12, sed 4.9 (statt der gleichnamigen busybox-Befehle, z. B. `find -printf`, `sed -z`, `grep -P`, `date -d`; `ps`, `mount`, `pgrep` bleiben busybox) |
+| Shell, Werkzeuge | busybox 1.37, bash 5.3, nano, less, git, curl, ripgrep, poppler-utils (pdftoppm), alsa-utils; ab Saalburg 202611271230 GNU coreutils 9.11, findutils 4.10, grep 3.12, sed 4.9 (statt der gleichnamigen busybox-Befehle, z. B. `find -printf`, `sed -z`, `grep -P`, `date -d`; `ps`, `mount`, `pgrep` bleiben busybox); ab Saalburg 202612031701 `zip` 3.0 und `unzip` 6.0 (Info-ZIP) |
 | Python | **python3 3.14** mit numpy 2.4, scipy 1.17, Pillow 12.2, PyYAML, requests, pip; **numba 0.68** und llvmlite (selbst gebaut, gegen LLVM 22) |
 | Grafik | Mesa 26.1 (EGL, GLES, GBM, Iris), libdrm, libxkbcommon, cairo, pango, harfbuzz, freetype 2.14, fontconfig |
 | GUI-Toolkits | GTK 3.24 und GTK 4.22 (als Abhängigkeit von Chromium; Wayland-Backend) |
@@ -913,7 +913,7 @@ Im System sind unter anderem diese Pakete (Alpine 3.24, Stand des Images):
 | Medien | gstreamer 1.28 (Grundpaket), ffmpeg-Teile über Chromium |
 | Sonstiges | sqlite, zlib, libpng, libjpeg-turbo, libgomp (OpenMP), ca-certificates |
 | Packen | `zstd` (ab Saalburg 202611261611, für `app packen --zstd`) |
-| Virtuelle Maschinen | QEMU 11.0 (`qemu-system-x86_64`, `qemu-img`) mit SeaBIOS und OVMF (`/usr/share/qemu/edk2-x86_64-code.fd`); nur x86_64, ab Saalburg 202611260908 (Abschnitt 17) |
+| Virtuelle Maschinen | KVM im Kernel (`/dev/kvm`, Recht `kvm`). QEMU selbst ist ab Saalburg 202612031701 **nicht** im System, sondern Werkzeug-App `qemu` (`werkzeuge = qemu`, Abschnitt 17); von 202611260908 bis dahin lag QEMU 11.0 unter `/usr/bin` und `/usr/share/qemu` |
 | Schriften | DejaVu, Open Sans, Terminess (Nerd Font Mono, `monospace`); `fc-match monospace`/`sans-serif` folgt der Nutzerwahl; ab Saalburg 202611271230 Liberation Sans/Serif/Mono (metrisch gleich zu Arial, Times New Roman, Courier New; `/usr/share/fonts/liberation`, auch unter `/usr/share/fonts/truetype/liberation`) |
 
 Prüfen lässt sich das auf Saalburg:
@@ -1013,7 +1013,7 @@ nach dem Update.
 | 202611251640 | Steuerung durch Claude in drei Stufen (nein / bei Bedarf / ja), Voreinstellung „bei Bedarf“: Claude fordert mit Begründung an (`steuerung_anfordern`, `app steuerung anfordern`), der Nutzer bestätigt am Bildschirm; Web-Apps und Browser laufen im Alltag ohne DevTools-Pipe (`navigator.webdriver = false`) und starten für die Steuerung mit Pipe neu (Profil und Tabs bleiben); Ende durch Rückgabe, nach 10 min ohne Befehl oder durch den Nutzer (Leiste, Windows-Taste+Esc); eigener MCP-Server bei Bedarf erst mit der Freigabe |
 | 202611251957 | Weitere Hardware: AMD-Grafik (amdgpu, Mesa radeonsi) nutzbar wie Intel; ohne passenden Grafiktreiber läuft die Oberfläche über das Bild der Firmware (simpledrm) ohne GPU – dann gibt es keinen Render-Knoten, Apps mit `gpu = ja` zeichnen per Software. Bildschirmauflösung kann je Gerät abweichen |
 | 202611261345 | Läufer-Apps: app.conf `laeufer = ja` (nur `art = terminal`, ohne Steuerung, Verbindung, Fernzugriff, Ordner, Netzlaufwerk): läuft ohne Fenster nur, solange der Nutzer sie am Bildschirm freigibt (1/4/8 h, bis Zeitpunkt, unbegrenzt); Zustand `/run/laeufer/<kennung>/zustand` (Freigabe, Pause bei Nutzung, VMs/Kerne/RAM), Tokens `/daten/system/laeufer/<kennung>/token-*`, Rückmeldung `$XDG_RUNTIME_DIR/laeufer.status`; System: `mtools` (Abschnitt 18) |
-| 202611260908 | Virtuelle Maschinen: QEMU (`qemu-system-x86_64`, `qemu-img`, SeaBIOS, OVMF) im System, KVM im Kernel (Intel VT-x, AMD-V); app.conf `kvm = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kvm`, `/dev/kvm`); Apps mit `kvm = ja` haben Netz nur ins Internet, nie ins LAN (Abschnitt 17) |
+| 202611260908 | Virtuelle Maschinen: QEMU (`qemu-system-x86_64`, `qemu-img`, SeaBIOS, OVMF) im System, KVM im Kernel (Intel VT-x, AMD-V); app.conf `kvm = ja` (aus, bis der Nutzer es einschaltet: Gruppe `kvm`, `/dev/kvm`); Apps mit `kvm = ja` haben Netz nur ins Internet, nie ins LAN (Abschnitt 17); QEMU im System nur bis 202612031701 |
 | 202611261611 | Wayland: Eingaberegionen (`set_input_region`), schwebende Dialoge (weitere Fenster derselben Verbindung ohne Elternfenster und ohne xdg-decoration stehen in eigener Größe über ihrem Fenster, z. B. Wine-Meldungsfenster); app.conf `schliessen_frist` (Beenden zuerst per `xdg_toplevel.close`, `SIGTERM` erst nach der Frist, auch beim Ausschalten) |
 | 202611261259 | Web-Apps und Browser: Passwörter, Cookies und Anmelde-Token verschlüsselt mit einem Schlüssel je App (Schlüsseldienst, `--password-store=gnome-libsecret`, `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/schluessel/bus`); alte Profile werden beim Start ohne Datenverlust umgeschlüsselt (Abschnitt 10) |
 | 202611262215 | Läufer-Apps (Abschnitt 18): bei Nutzung neue Wahl `nutzung = weiterarbeiten` (Vorgabe) – die App arbeitet weiter, nachrangig (`cpu.idle` gegenüber allem, I/O-Klasse idle), `pause` bleibt `nein`; neue Zustandszeilen `benutzung`, `prioritaet` und `kvm` (Recht „Virtuelle Maschinen“ jetzt an); Leiste „· niedrige Priorität“; die Karte warnt, wenn `/dev/kvm` fehlt (VT-x im BIOS/UEFI aus) |
@@ -1035,6 +1035,7 @@ nach dem Update.
 | 202612021217 | Rechnername (Abschnitt 18): Zustandszeile `rechner` für Läufer-Apps; Testplatz (Abschnitt 15): Zeile `rechner: <name>` wählt den Rechner |
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
 | 202612031216 | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
+| 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU. Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
 
 ---
 
@@ -1368,10 +1369,24 @@ Bildschirm ein, sie sind für Apps und Claude unsichtbar.
 
 ## 17. Virtuelle Maschinen (QEMU, KVM)
 
-Ab Saalburg 202611260908 ist QEMU Teil des Systems: `qemu-system-x86_64` (nur x86_64), `qemu-img`,
-Firmware SeaBIOS (`bios-256k.bin`) und OVMF für UEFI (`/usr/share/qemu/edk2-x86_64-code.fd`,
-Vorlage für die Variablen `edk2-i386-vars.fd`; eine beschreibbare Kopie gehört nach `$HOME`).
-Jede App darf QEMU starten – ohne KVM aber nur emuliert (TCG, langsam).
+QEMU kommt als **Werkzeug-App `qemu`** aus dem Katalog (Abschnitt 19), nicht aus dem System: Eine
+App, die virtuelle Maschinen startet, schreibt `werkzeuge = qemu` in ihre app.conf (dazu
+`saalburg = 202611271230` oder neuer – die Werkzeug-App `qemu` selbst verlangt diese Version); der
+Store installiert das Werkzeug mit. In ihrer Sandbox
+liegt es dann nur lesbar und ausführbar unter `$SAALBURG_WERKZEUG_QEMU`:
+`$SAALBURG_WERKZEUG_QEMU/bin/qemu-system-x86_64` (nur x86_64, KVM und TCG, virtio, Usernet),
+`$SAALBURG_WERKZEUG_QEMU/bin/qemu-img`, Firmware SeaBIOS und OVMF für UEFI unter
+`$SAALBURG_WERKZEUG_QEMU/usr/share/qemu` (`edk2-x86_64-code.fd`, Vorlage für die Variablen
+`edk2-i386-vars.fd`; eine beschreibbare Kopie gehört nach `$HOME`). QEMU findet seine Firmware
+selbst (relativ zum Programm), `-L` ist nicht nötig. Ohne Oberflächen- und Ton-Module (kein GTK/SDL,
+kein PulseAudio). Fehlt die Variable (Werkzeug entfernt), bitte verständlich melden („Werkzeug QEMU
+fehlt – im Store installieren“).
+
+**Ab Saalburg 202612031701 gibt es kein QEMU im System** (`qemu-system-x86_64`, `qemu-img`,
+`/usr/share/qemu` fehlen). Von 202611260908 bis dahin lag es dort; Apps, die es fest unter
+`/usr/bin` oder `/usr/share/qemu` aufrufen, laufen ab 202612031701 nicht mehr – auf
+`werkzeuge = qemu` umstellen (geht schon auf älteren Systemen, ab 202611271230). Jede App mit
+`werkzeuge = qemu` darf QEMU starten – ohne KVM aber nur emuliert (TCG, langsam).
 
 **Recht `kvm`** (app.conf `kvm = ja`):
 - Erst wirksam, wenn der Nutzer in den Einstellungen → Apps & Rechte den Schalter „Virtuelle
@@ -1423,14 +1438,18 @@ art      = terminal
 start    = exec /daten/apps/vmlabor/aktuell/start.sh
 kvm      = ja
 netzwerk = ja
+werkzeuge = qemu
 ram_max  = 6144M
 hintergrund = ja
-saalburg = 202611260908
+saalburg = 202611271230
 ```
 
 ```
-qemu-system-x86_64 -accel kvm -accel tcg -cpu host -m 4G -smp 4 -machine q35 \
-  -drive if=pflash,format=raw,readonly=on,file=/usr/share/qemu/edk2-x86_64-code.fd \
+Q=$SAALBURG_WERKZEUG_QEMU
+[ -x "$Q/bin/qemu-system-x86_64" ] || { echo "Werkzeug QEMU fehlt – im Store installieren"; exit 1; }
+[ -f "$HOME/vars.fd" ] || cp "$Q/usr/share/qemu/edk2-i386-vars.fd" "$HOME/vars.fd"
+"$Q/bin/qemu-system-x86_64" -accel kvm -accel tcg -cpu host -m 4G -smp 4 -machine q35 \
+  -drive if=pflash,format=raw,readonly=on,file=$Q/usr/share/qemu/edk2-x86_64-code.fd \
   -drive if=pflash,format=raw,file=$HOME/vars.fd \
   -drive file=$HOME/platte.qcow2,if=virtio -nic user,model=virtio-net-pci \
   -display none -serial unix:$XDG_RUNTIME_DIR/seriell.sock,server,nowait
@@ -1509,7 +1528,7 @@ Einstellungsseite zeigt sie auf der Karte der App, solange sie freigegeben ist.
 
 ## 19. Große Pakete und Werkzeug-Apps (ab Saalburg 202611261611)
 
-Für Werkzeuge wie Zig, Wine oder später eine Bau-App: Hunderte MB, Zehntausende Dateien, und
+Für Werkzeuge wie Zig, Wine, QEMU (Abschnitt 17) oder später eine Bau-App: Hunderte MB, Zehntausende Dateien, und
 mehrere Apps sollen dasselbe Werkzeug nutzen, ohne es doppelt mitzubringen.
 
 **Große Pakete**

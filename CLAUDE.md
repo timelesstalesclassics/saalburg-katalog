@@ -19,7 +19,8 @@ Wayland, GPU, Ton, Lebenszyklus, Claude-Anbindung, Bibliotheken, Mindestversion)
 - Große Werkzeuge (Compiler, Laufzeiten wie Wine): nicht entpackt in Git und nicht beim ersten
   Start in `$HOME` entpacken, sondern das offizielle Archiv per `entpacken.conf` beim Bauen ins
   Paket (README, „Große Pakete und Werkzeug-Apps“). Braucht eine App ein Werkzeug einer anderen,
-  `werkzeuge = <kennung>` statt es doppelt mitzubringen.
+  `werkzeuge = <kennung>` statt es doppelt mitzubringen. Virtuelle Maschinen: QEMU ist nicht
+  im System, sondern kommt mit `werkzeuge = qemu` (PLATTFORM.md Abschnitt 17).
 - Fremde Software (fertige Programme anderer Projekte) nur mit Quellenliste `QUELLEN.txt` im
   Paket und Lizenztexten (`LIZENZEN/`); bei Copyleft-Lizenzen zusätzlich `quelltext.conf`
   (README, „Große Pakete und Werkzeug-Apps“). Die Claude-Werkzeuge (`apps/node`, `ffmpeg`, `java`,
