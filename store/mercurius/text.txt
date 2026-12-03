@@ -6,6 +6,6 @@ Die Liste zeigt Ordner und Nachrichten nebeneinander, ungelesene und beantwortet
 
 Antworten, allen antworten und weiterleiten samt Anhängen geht mit wenigen Tasten. Den Text schreiben Sie im Editor nano. Gesendete Mails landen im Ordner Gesendet. Anhänge speichert Mercurius in den Dokumenten der App und hängt von dort auch Dateien an, so kommen sie zu anderen Apps.
 
-Auf Wunsch steuert Claude Mercurius: Post lesen, suchen und ordnen, Entwürfe anlegen und Antworten vorbereiten. Senden kann Claude nicht – die vorbereitete Mail erscheint im Schreibfenster, Sie senden sie selbst.
+Auf Wunsch steuert Claude Mercurius: Post lesen, suchen und ordnen, Entwürfe anlegen und Antworten vorbereiten. Senden darf Claude nur, wenn Sie es beim Konto erlauben – sonst erscheint die Mail im Schreibfenster und Sie senden selbst.
 
 Mehrere Konten sind möglich. Für Hostinger, Gmail, GMX, WEB.DE, T-Online, Posteo, mailbox.org, iCloud, IONOS und Strato sind die Server schon eingetragen. Vor dem Speichern prüft Mercurius die Zugangsdaten.
