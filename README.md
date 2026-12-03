@@ -68,8 +68,9 @@ bekommt, bevor `SIGTERM` kommt – z. B. für Windows-Programme unter Wine; erst
 202611261611, siehe PLATTFORM.md Abschnitt 8),
 `kvm = ja` (darf virtuelle Maschinen mit QEMU und KVM starten; aus, bis der Nutzer es in den
 Einstellungen einschaltet; Netz dann nur Internet, nie das LAN, also nicht zusammen mit
-`netz_ziele` oder `netzwerk = lan:…`; QEMU selbst kommt nicht aus dem System, sondern mit
-`werkzeuge = qemu` aus der Werkzeug-App `qemu`; siehe `PLATTFORM.md` Abschnitt 17),
+`netz_ziele` oder `netzwerk = lan:…`; QEMU stellt Saalburg nicht bereit – weder im System noch
+als Werkzeug-App –, die App bringt es selbst im Paket mit, Beispiel `vm-laeufer`; siehe
+`PLATTFORM.md` Abschnitt 17),
 `kamera = ja` (darf die Kamera nutzen, `/dev/video*`; aus, bis der Nutzer es in den
 Einstellungen einschaltet; kein Mikrofon; erst ab Saalburg 202611302023, siehe `PLATTFORM.md`
 Abschnitt 4),
@@ -106,7 +107,9 @@ Für Werkzeuge wie Zig oder Wine (Hunderte MB, über 20 000 Dateien):
   ab (bis 2 GB). Der Katalog führt Adresse, Größe und SHA-256 wie sonst; `anhaenge.txt` im Zweig
   listet alle. Eine veröffentlichte Version ist unveränderlich: Ändert sich der Inhalt, muss
   `version` steigen.
-- **Quell-Archiv** (`apps/<kennung>/quelltext.conf`, nur Werkzeug-Apps): enthält eine App fremde
+- **Quell-Archiv** (`apps/<kennung>/quelltext.conf`; Werkzeug-Apps und Apps, die fremde Software
+  mitbringen, z. B. `vm-laeufer` mit eigenem QEMU – das Paket einer App mit `quelltext.conf` liegt
+  immer als Release-Anhang): enthält eine App fremde
   Software unter einer Copyleft-Lizenz (z. B. GPL), nennt sie je Zeile eine Datei ihres Quelltexts:
   `datei = <pfad im archiv> <https-adresse> sha256=<hex> [spiegel=<https-adresse>]` (Bauanleitungen,
   Patches, Original-Archive, Go-Module). „Katalog bauen“ lädt jede Datei, prüft die SHA-256 (bei

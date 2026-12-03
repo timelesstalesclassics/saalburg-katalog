@@ -310,7 +310,7 @@ try:
 except OSError:
     tok = "TOKEN_ZU"
 kernel = open(os.path.join(g.wurzel, "bau", "minipc", "bzImage"), "rb").read().decode()
-# eigenes QEMU (Werkzeug-App): vorn im PATH, lesbar und ausführbar trotz Landlock
+# eigenes QEMU (im Paket): vorn im PATH, lesbar und ausführbar trotz Landlock
 import shutil, subprocess
 q = shutil.which("qemu-system-x86_64") or "-"
 try:
@@ -581,15 +581,15 @@ class GanzerAuftrag(unittest.TestCase):
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.home = os.path.join(self.d, "home")
         os.makedirs(self.home)
-        # Werkzeug-App „qemu“ (Attrappe): bin/qemu-system-x86_64, Firmware
-        self.qemu = os.path.join(self.d, "werkzeug-qemu")
+        # QEMU im Paket (Attrappe wie qemu/ des Läufers): bin/qemu-system-x86_64, share/qemu/ mit Firmware
+        self.qemu = os.path.join(self.d, "paket-qemu")
         os.makedirs(os.path.join(self.qemu, "bin"))
-        os.makedirs(os.path.join(self.qemu, "usr", "share", "qemu"))
+        os.makedirs(os.path.join(self.qemu, "share", "qemu"))
         with open(os.path.join(self.qemu, "bin", "qemu-system-x86_64"), "w") as f:
-            f.write("#!/bin/sh\necho QEMU-WERKZEUG\n")
+            f.write("#!/bin/sh\necho QEMU-EIGEN\n")
         os.chmod(os.path.join(self.qemu, "bin", "qemu-system-x86_64"), 0o755)
         for n in ("edk2-x86_64-code.fd", "edk2-i386-vars.fd"):
-            open(os.path.join(self.qemu, "usr", "share", "qemu", n), "w").close()
+            open(os.path.join(self.qemu, "share", "qemu", n), "w").close()
         os.makedirs(self.tokens)
         for n, w in (("lesen", "L" * 30), ("auftraege", "A" * 30)):
             with open(os.path.join(self.tokens, f"token-{n}"), "w") as f:
@@ -616,10 +616,9 @@ class GanzerAuftrag(unittest.TestCase):
                    VM_LAEUFER_API=f"http://127.0.0.1:{Github.zustand['port']}",
                    VM_LAEUFER_UPLOADS=f"http://127.0.0.1:{Github.zustand['port']}/uploads",
                    VM_LAEUFER_CODE_REPO="o/code", VM_LAEUFER_AUFTRAG_REPO="o/test")
-        if qemu:
-            env["SAALBURG_WERKZEUG_QEMU"] = self.qemu
-        else:
-            env.pop("SAALBURG_WERKZEUG_QEMU", None)
+        # QEMU im Paket: Attrappe bzw. ein Ordner ohne QEMU (Paket beschädigt)
+        env["VM_LAEUFER_QEMU"] = self.qemu if qemu else os.path.join(self.d, "gibt-es-nicht")
+        env.pop("SAALBURG_WERKZEUG_QEMU", None)
         p = subprocess.Popen([sys.executable, "-I", os.path.join(APP, "vm_laeufer.py")], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         return p
@@ -711,8 +710,8 @@ class GanzerAuftrag(unittest.TestCase):
         self.assertIn("kernel=kernel", fertig[0])
         self.assertIn("parallel=2", fertig[0])
         q = os.path.join(self.qemu, "bin", "qemu-system-x86_64")
-        self.assertIn(f"qemu={q} qemu_v=QEMU-WERKZEUG", fertig[0], "eigenes QEMU vorn im PATH und ausführbar")
-        self.assertIn(f"ovmf={os.path.join(self.qemu, 'usr', 'share', 'qemu', 'edk2-x86_64-code.fd')}", fertig[0])
+        self.assertIn(f"qemu={q} qemu_v=QEMU-EIGEN", fertig[0], "eigenes QEMU vorn im PATH und ausführbar")
+        self.assertIn(f"ovmf={os.path.join(self.qemu, 'share', 'qemu', 'edk2-x86_64-code.fd')}", fertig[0])
         self.assertFalse(any("QEMU des Systems" in t for t in texte), texte)
         self.assertNotIn(5, z["kommentare"], "fremdes Issue darf nicht bearbeitet werden")
         self.assertFalse(z["token_am_speicher"], "Token ging an das Umleitungsziel")
@@ -880,18 +879,18 @@ class GanzerAuftrag(unittest.TestCase):
         self.assertTrue(ok, aus)
         return [k["body"] for k in z["kommentare"].get(nr, [])]
 
-    def test_ohne_qemu_werkzeug_ziel(self):
-        """Werkzeug „qemu“ fehlt (ab 1.8 kein System-QEMU): Auftrag für diesen Rechner → rc=qemu mit
-        Grund, kein Test; Ergebnis-Zweig wie bei rc=kvm"""
+    def test_ohne_qemu_ziel(self):
+        """QEMU fehlt im Paket (kein System-QEMU, keine Werkzeug-App): Auftrag für diesen Rechner →
+        rc=qemu mit Grund, kein Test; Ergebnis-Zweig wie bei rc=kvm"""
         self.zustand_rechner("eins")
         texte = self.auftrag_bis_fertig(12, block(abbild_manifest=self.manifest, katalog="nein", rechner="eins"), qemu=False)
-        self.assertTrue(any(vl.MARKE_AN in t and "Werkzeug-App „qemu“ fehlt" in t for t in texte), texte)
+        self.assertTrue(any(vl.MARKE_AN in t and "QEMU fehlt im Paket" in t for t in texte), texte)
         fertig = [t for t in texte if vl.MARKE_FERTIG in t]
-        self.assertTrue(fertig and "rc=qemu" in fertig[0] and "im Store installieren" in fertig[0], texte)
+        self.assertTrue(fertig and "rc=qemu" in fertig[0] and "im Store neu installieren" in fertig[0], texte)
         self.assertNotIn("QEMU des Systems", "\n".join(texte))
 
-    def test_ohne_qemu_werkzeug_ohne_ziel(self):
-        """Werkzeug „qemu“ fehlt: Auftrag ohne Ziel bleibt für andere Läufer liegen (kein Anspruch),
+    def test_ohne_qemu_ohne_ziel(self):
+        """QEMU fehlt im Paket: Auftrag ohne Ziel bleibt für andere Läufer liegen (kein Anspruch),
         die Statuszeile sagt, was fehlt"""
         import time
         z = Github.zustand
@@ -1037,6 +1036,39 @@ class GanzerAuftrag(unittest.TestCase):
         self.assertEqual(Github.zustand["anfragen"], [], "in der Pause keine Abfrage")
         with open(os.path.join(self.home, "laeufer.status")) as f:
             self.assertIn("beendet", f.read())
+
+
+class EigenesQemu(unittest.TestCase):
+    """Ab 1.9 bringt der Läufer QEMU selbst mit (qemu/ im Paket), keine Werkzeug-App"""
+
+    def test_app_conf_ohne_werkzeug(self):
+        conf = open(os.path.join(APP, "app.conf"), encoding="utf-8").read()
+        self.assertNotRegex(conf, r"(?m)^werkzeuge\s*=")
+        self.assertRegex(conf, r"(?m)^kvm\s*=\s*ja$")
+
+    def test_qemu_ins_paket(self):
+        """entpacken.conf legt das QEMU-Archiv nach qemu/; Quellen, Lizenzen, Bauanleitung liegen offen daneben"""
+        ep = open(os.path.join(APP, "entpacken.conf"), encoding="utf-8").read()
+        m = re.search(r"(?m)^entpacken\s*=\s*(laeufer-qemu-\S+\.tar\.xz)\s+sha256=([0-9a-f]{64})\s+nach=qemu$", ep)
+        self.assertTrue(m, ep)
+        archiv = os.path.join(APP, m.group(1))
+        self.assertEqual(hashlib.sha256(open(archiv, "rb").read()).hexdigest(), m.group(2))
+        with tarfile.open(archiv) as t:
+            namen = set(t.getnames())
+        for n in ("bin/qemu-system-x86_64", "bin/qemu-img", "share/qemu/bios-256k.bin",
+                  "share/qemu/edk2-x86_64-code.fd", "share/qemu/edk2-i386-vars.fd", "quellen.json"):
+            self.assertIn(n, namen)
+        for n in ("QUELLEN.txt", "LIESMICH.txt", "bau/bauen.sh", "bau/geraete.mak", "LIZENZEN/qemu/COPYING"):
+            self.assertTrue(os.path.isfile(os.path.join(APP, "qemu", n)), n)
+        self.assertIn("community/qemu/", open(os.path.join(APP, "quelltext.conf"), encoding="utf-8").read())
+
+    def test_umgebung(self):
+        env = vl.qemu_umgebung({"PATH": "/usr/bin", "SAALBURG_WERKZEUG_QEMU": "/alt"}) if vl.qemu_ordner() else None
+        if env is None:
+            self.skipTest("qemu/ nicht entpackt (nur im gebauten Paket)")
+        self.assertTrue(env["PATH"].startswith(os.path.join(vl.QEMU_ORDNER, "bin") + ":"))
+        self.assertEqual(env["SAALBURG_QEMU"], os.path.join(vl.QEMU_ORDNER, "bin", "qemu-system-x86_64"))
+        self.assertNotIn("SAALBURG_WERKZEUG_QEMU", env)
 
 
 if __name__ == "__main__":

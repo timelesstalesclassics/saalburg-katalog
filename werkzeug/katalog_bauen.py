@@ -42,7 +42,9 @@ Große Pakete und Werkzeug-Apps (ab Saalburg mit Paketformat OSAPP2):
   Werkzeug-Apps: Namen im Paket auch mit „@“ (npm), ab saalburg = 202611271230.
   apps/<kennung>/quelltext.conf   datei = <pfad> https://… sha256=<hex> [spiegel=https://…] je Datei – Quell-Archiv
       (fremde Software mit Copyleft-Lizenz), geprüft und als weiterer Anhang ins Release
-      <kennung>-<version> gelegt (<kennung>-<version>-quelltext.tar.xz, mit QUELLEN.md); nur Werkzeug-Apps.
+      <kennung>-<version> gelegt (<kennung>-<version>-quelltext.tar.xz, mit QUELLEN.md). Werkzeug-Apps
+      und Apps, die fremde Software mitbringen (z. B. vm-laeufer mit eigenem QEMU): das Paket einer
+      App mit quelltext.conf liegt immer als Release-Anhang (braucht saalburg ≥ OSAPP2_AB).
 
   python3 werkzeug/katalog_bauen.py <ausgabe-ordner> [--bisher <anhaenge.txt>]
   python3 werkzeug/katalog_bauen.py --paket <app-ordner> <ziel.osapp>   ein Paket (Tests)
@@ -499,15 +501,17 @@ QT_ZEILE = re.compile(r"^datei\s*=\s*(\S+)\s+(https://\S+)\s+sha256=([0-9a-f]{64
 
 def quelltext_lesen(quelle, kennung, werte):
     """apps/<kennung>/quelltext.conf → [(pfad im archiv, adresse, sha256, spiegel)] oder None.
-    Werkzeug-Apps mit fremder Software unter Copyleft-Lizenz: „Katalog bauen“ lädt jede Datei,
-    prüft sie und legt alles als <kennung>-<version>-quelltext.tar.xz neben das Paket in das
-    Release <kennung>-<version> (Quellenliste: QUELLEN.txt im Paket). Je Zeile:
+    Apps mit fremder Software unter Copyleft-Lizenz (Werkzeug-Apps, oder z. B. vm-laeufer mit eigenem
+    QEMU): „Katalog bauen“ lädt jede Datei, prüft sie und legt alles als
+    <kennung>-<version>-quelltext.tar.xz neben das Paket in das Release <kennung>-<version>
+    (Quellenliste: QUELLEN.txt im Paket); das Paket einer solchen App ist immer ein Release-Anhang. Je Zeile:
       datei = <pfad im archiv> <https-adresse> sha256=<hex> [spiegel=<https-adresse>]"""
     pfad = os.path.join(quelle, "quelltext.conf")
     if not os.path.exists(pfad):
         return None
-    if werte.get("werkzeug") != "ja":
-        fehler(f"{kennung}/quelltext.conf: nur für Werkzeug-Apps (werkzeug = ja), deren Paket ein Release-Anhang ist")
+    if saalburg_von(werte) < OSAPP2_AB:
+        # Das Paket wird Release-Anhang (Adresse außerhalb des Zweigs veroeffentlicht)
+        fehler(f"{kennung}/quelltext.conf: braucht saalburg = {OSAPP2_AB} (oder neuer), das Paket wird Release-Anhang")
     liste, gesehen = [], set()
     for nr, z in enumerate(open(pfad, encoding="utf-8").read().splitlines(), 1):
         z = z.strip()
@@ -855,7 +859,8 @@ def main():
             shutil.rmtree(ordner)
         groesse = os.path.getsize(pfad) if pfad else 0
         datei = f"{kennung}-{werte['version']}.osapp"
-        if alt or groesse > GIT_GRENZE or werte.get("werkzeug") == "ja":
+        # Release-Anhang: groß, Werkzeug-App oder mit Quell-Archiv (quelltext.conf, liegt im selben Release)
+        if alt or groesse > GIT_GRENZE or werte.get("werkzeug") == "ja" or os.path.exists(os.path.join(quelle, "quelltext.conf")):
             # Release-Anhang: je Version einmal und unveränderlich
             if groesse > ANHANG_MAX:
                 fehler(f"{kennung}: Paket größer als 2 GB")
