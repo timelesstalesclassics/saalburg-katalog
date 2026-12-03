@@ -26,6 +26,7 @@ import einsperren  # noqa: E402
 import vm_laeufer as vl  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+APP_COMMIT = "fedcba9876543210fedcba9876543210fedcba98"
 
 
 def block(**w):
@@ -65,6 +66,28 @@ class AuftragLesen(unittest.TestCase):
                     vl.auftrag_lesen(bau_block(**falsch))
         with self.assertRaises(vl.AuftragFehler):  # Bau-Angaben in einem Testauftrag
             vl.auftrag_lesen(block(bauabbild_manifest="0" * 64))
+
+    def test_app_bauen(self):
+        a = vl.auftrag_lesen(app_block())
+        self.assertEqual((a["art"], a["app"], a["app_commit"]), ("app-bauen", "probe-app", APP_COMMIT))
+        for falsch in ({"app": "../x"}, {"app": "Gross"}, {"app_commit": "abc"}, {"quelle_release": "vm-bau-1-x"},
+                       {"quelle_sha256": "zz"}, {"quelle_release": None}, {"ziel": "minipc"}, {"tests": "werkzeug/test_a.py"},
+                       {"bauabbild_artefakt": None}):
+            with self.subTest(falsch=falsch):
+                with self.assertRaises(vl.AuftragFehler):
+                    vl.auftrag_lesen(app_block(**falsch))
+        for andere in (bau_block(app="probe-app"), block(quelle_sha256="0" * 64)):  # App-Angaben in anderen Arten
+            with self.assertRaises(vl.AuftragFehler):
+                vl.auftrag_lesen(andere)
+
+
+def app_block(**w):
+    werte = {"art": "app-bauen", "kennung": "app123def0", "ref": "main", "commit": COMMIT, "bauabbild_lauf": "88",
+             "bauabbild_artefakt": "5151", "bauabbild_manifest": "0" * 64, "app": "probe-app", "app_commit": APP_COMMIT,
+             "quelle_release": "app-quelle-probe-app-0123456789", "quelle_sha256": "0" * 64, "zeitlimit": "60"}
+    werte.update(w)
+    werte = {k: v for k, v in werte.items() if v is not None}
+    return "App-Bau\n\n```vm-laeufer\n" + "".join(f"{k} = {v}\n" for k, v in werte.items()) + "```\n"
 
 
 def bau_block(**w):
@@ -299,10 +322,33 @@ BAUVM_PY = r'''
 import argparse, hashlib, os, sys, tarfile
 a = argparse.ArgumentParser()
 for x in ("--bauabbild", "--quelle-tar", "--arbeit", "--cache", "--aus", "--bericht", "--ziel", "--kerne", "--ram",
-          "--zeitlimit", "--commit", "--ref", "--kvm"):
+          "--zeitlimit", "--commit", "--ref", "--kvm", "--app", "--sysroot"):
     a.add_argument(x)
 a.add_argument("--neu", action="store_true")
 g = a.parse_args()
+if g.ziel == "app":
+    # App-Bau: Sysroot und Quelltext lesbar, Tokens nicht; Ausgabe = App-Ordner, Manifest im Bericht
+    try:
+        open("TOKENS_PFAD/token-auftraege").read(); tok = "TOKEN_GELESEN"
+    except OSError:
+        tok = "TOKEN_ZU"
+    sr = open(g.sysroot, "rb").read().decode()
+    with tarfile.open(g.quelle_tar) as t:
+        namen = [m.name.split("/", 1)[-1] for m in t.getmembers() if m.isfile()]
+    open(os.path.join(g.cache, "probe"), "w").write("cache")
+    os.makedirs(g.bericht, exist_ok=True)
+    dateien = {"app.conf": f"kennung = {g.app}\nversion = 1.2\n".encode(), "probe": b"\x7fELF", "LIZENZEN/x.txt": b"MIT"}
+    os.makedirs(g.aus, exist_ok=True)
+    if "link" in namen:
+        os.symlink("/etc/passwd", os.path.join(g.aus, "boese"))
+    for n, v in dateien.items():
+        os.makedirs(os.path.dirname(os.path.join(g.aus, n)) or g.aus, exist_ok=True)
+        open(os.path.join(g.aus, n), "wb").write(v)
+    open(os.path.join(g.bericht, "app.sha256"), "w").write(
+        "".join(f"{hashlib.sha256(v).hexdigest()}  {n}\n" for n, v in sorted(dateien.items())))
+    open(os.path.join(g.bericht, "zusammenfassung.txt"), "w").write(
+        f"bau: ok {tok} sysroot={sr} app={g.app} commit={g.commit} quelle={sorted(namen)} cache={g.cache}\n")
+    sys.exit(0)
 try:
     open("TOKENS_PFAD/token-auftraege").read(); tok = "TOKEN_GELESEN"
 except OSError:
@@ -396,6 +442,18 @@ class Github(http.server.BaseHTTPRequestHandler):
             if auth != "Bearer " + "L" * 30:
                 return self.antwort(401, {})
             return self.antwort(302, roh=b"", kopf={"Location": f"http://127.0.0.1:{z['port']}/speicher/abbild.zip"})
+        if p.startswith("/repos/o/test/releases/tags/app-quelle-"):
+            if auth != "Bearer " + "A" * 30:
+                return self.antwort(401, {})
+            tag = p.rsplit("/", 1)[1]
+            if tag not in z.get("quellen", {}):
+                return self.antwort(404, {"message": "Not Found"})
+            return self.antwort(200, {"tag_name": tag, "assets": [{"id": 77, "name": "quelle.tar.gz",
+                                                                   "size": len(z["quellen"][tag])}]})
+        if p == "/repos/o/test/releases/assets/77":
+            if auth != "Bearer " + "A" * 30 or self.headers.get("Accept") != "application/octet-stream":
+                return self.antwort(401, {})
+            return self.antwort(302, roh=b"", kopf={"Location": f"http://127.0.0.1:{z['port']}/speicher/quelle.tar.gz"})
         if p.startswith("/repos/o/test/git/ref/heads/"):
             return self.antwort(404, {"message": "Not Found"})
         return self.antwort(404, {"message": "?"})
@@ -484,6 +542,17 @@ class GanzerAuftrag(unittest.TestCase):
             zf.writestr("bauabbild.sha256", zeilen)
         self.bau_manifest = hashlib.sha256(zeilen.encode()).hexdigest()
         self.bau_zip = bz.getvalue()
+        # Bau-Abbild mit Sysroot-Zusatz (App-Bau)
+        bauabbild["sysroot.sqfs"] = b"sysroot-probe"
+        bz = io.BytesIO()
+        zeilen = "".join(f"{hashlib.sha256(v).hexdigest()}  {k}\n" for k, v in sorted(bauabbild.items()))
+        with zipfile.ZipFile(bz, "w") as zf:
+            for k, v in bauabbild.items():
+                zf.writestr(k, v)
+            zf.writestr("bauabbild.sha256", zeilen)
+        self.sr_manifest = hashlib.sha256(zeilen.encode()).hexdigest()
+        self.sr_zip = bz.getvalue()
+        self.quelle = github_tarball(APP_COMMIT, [("bauen.sh", b"#!/bin/sh\n"), ("app.conf", b"kennung = probe-app\n")])
         abbild = os.path.join(self.d, "abbild-quelle")
         os.makedirs(abbild)
         self.manifest = abbild_anlegen(abbild)
@@ -498,7 +567,7 @@ class GanzerAuftrag(unittest.TestCase):
         port = self.srv.server_address[1]
         Github.zustand = {"port": port, "anfragen": [], "kommentare": {}, "blobs": [], "token_am_speicher": False,
                           "dateien": {"/speicher/code.tar.gz": code, "/speicher/abbild.zip": self.zip,
-                                      "/speicher/bauabbild.zip": self.bau_zip},
+                                      "/speicher/bauabbild.zip": self.bau_zip, "/speicher/quelle.tar.gz": self.quelle},
                           "issues": []}
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.home = os.path.join(self.d, "home")
@@ -679,6 +748,82 @@ class GanzerAuftrag(unittest.TestCase):
         texte = self.auftrag_bis_fertig(23, bau_block(bauabbild_manifest="1" * 64))
         fertig = [t for t in texte if vl.MARKE_FERTIG in t]
         self.assertTrue(fertig and "rc=fehler" in fertig[0] and "bauabbild.sha256" in fertig[0], texte)
+        self.assertNotIn("release", z)
+
+    def app_auftrag(self, nr, quelle=None, **w):
+        z = Github.zustand
+        quelle = quelle if quelle is not None else self.quelle
+        z["dateien"]["/speicher/quelle.tar.gz"] = quelle
+        z["dateien"]["/speicher/bauabbild.zip"] = self.sr_zip
+        z["quellen"] = {"app-quelle-probe-app-0123456789": quelle}
+        werte = dict(bauabbild_manifest=self.sr_manifest, quelle_sha256=hashlib.sha256(quelle).hexdigest())
+        werte.update(w)
+        return self.auftrag_bis_fertig(nr, app_block(**werte))
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_app_bauen(self):
+        """App-Bau: Quelltext aus dem Release (Auftrags-Token, Umleitung ohne Token), Prüfsumme und Commit
+        geprüft, Bau-Abbild mit sysroot.sqfs, bauvm.py --ziel app eingesperrt mit eigenem Zwischenspeicher
+        je App, Ergebnis gegen app.sha256 geprüft als app.tar im Release vm-app-<issue>-<app>"""
+        z = Github.zustand
+        texte = self.app_auftrag(31)
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=0" in fertig[0] and "art=app-bauen release=vm-app-31-probe-app" in fertig[0], texte)
+        f = fertig[0]
+        self.assertIn("TOKEN_ZU", f)
+        self.assertIn("sysroot=sysroot-probe", f)
+        self.assertIn(f"app=probe-app commit={APP_COMMIT}", f)
+        self.assertIn("quelle=['app.conf', 'bauen.sh']", f)
+        self.assertIn(os.path.join("app-cache", "probe-app"), f, "eigener Zwischenspeicher je App")
+        kopf = dict(t.split("=", 1) for t in f.split("-->")[0].split() if "=" in t)
+        self.assertEqual(kopf.get("version"), "1.2")
+        self.assertEqual(hashlib.sha256(z["anhaenge"]["app.sha256"]).hexdigest(), kopf["manifest"])
+        self.assertEqual(hashlib.sha256(z["anhaenge"]["app.tar"]).hexdigest(), kopf["tar_sha256"])
+        with tarfile.open(fileobj=io.BytesIO(z["anhaenge"]["app.tar"])) as t:
+            namen = sorted(m.name for m in t.getmembers() if m.isfile())
+        self.assertEqual(namen, ["LIZENZEN/x.txt", "app.conf", "probe"])
+        self.assertEqual(z["release"]["tag_name"], "vm-app-31-probe-app")
+        self.assertTrue(os.path.exists(os.path.join(self.home, "app-cache", "probe-app", "probe")))
+        self.assertFalse(os.path.exists(os.path.join(self.home, "bau-cache", "probe")), "Zwischenspeicher des Systembaus unberührt")
+        self.assertFalse(z["token_am_speicher"], "Token ging an das Umleitungsziel")
+        for methode, pfad, auth in z["anfragen"]:
+            if pfad.startswith("/uploads/") or "/issues" in pfad or "/releases" in pfad:
+                self.assertEqual(auth, "Bearer " + "A" * 30, pfad)
+
+    def test_app_bauen_falsche_quelle(self):
+        """Quelltext mit anderer Prüfsumme bzw. von einem anderen Commit: kein Bau, kein Release"""
+        z = Github.zustand
+        texte = self.app_auftrag(32, quelle_sha256="1" * 64)
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fehler" in fertig[0] and "Prüfsumme" in fertig[0], texte)
+        self.assertNotIn("release", z)
+
+    def test_app_bauen_anderer_commit(self):
+        z = Github.zustand
+        anders = github_tarball("1" * 40, [("app.conf", b"kennung = probe-app\n")])
+        texte = self.app_auftrag(33, quelle=anders)
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fehler" in fertig[0] and "passt nicht zum Commit" in fertig[0], texte)
+        self.assertNotIn("release", z)
+
+    def test_app_bauen_ohne_sysroot(self):
+        """Bau-Abbild ohne sysroot.sqfs: kein App-Bau"""
+        z = Github.zustand
+        z["quellen"] = {"app-quelle-probe-app-0123456789": self.quelle}
+        texte = self.auftrag_bis_fertig(34, app_block(bauabbild_manifest=self.bau_manifest,
+                                                      quelle_sha256=hashlib.sha256(self.quelle).hexdigest()))
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fehler" in fertig[0] and "sysroot.sqfs" in fertig[0], texte)
+        self.assertNotIn("release", z)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_app_bauen_link_im_ergebnis(self):
+        """Ein Link im App-Ordner (bauvm.py-Attrappe legt ihn an): nicht abgelegt"""
+        z = Github.zustand
+        quelle = github_tarball(APP_COMMIT, [("app.conf", b"kennung = probe-app\n"), ("link", b"")])
+        texte = self.app_auftrag(35, quelle=quelle)
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fehler" in fertig[0] and "App nicht abgelegt" in fertig[0], texte)
         self.assertNotIn("release", z)
 
     def test_falsches_abbild_kein_test(self):
