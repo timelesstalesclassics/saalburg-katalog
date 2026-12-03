@@ -310,7 +310,16 @@ try:
 except OSError:
     tok = "TOKEN_ZU"
 kernel = open(os.path.join(g.wurzel, "bau", "minipc", "bzImage"), "rb").read().decode()
-open(os.path.join(erg, "zusammenfassung.txt"), "w").write(f"ok    {g.tests} raum={g.raum} {tok} kernel={kernel} parallel={g.parallel}\n")
+# eigenes QEMU (Werkzeug-App): vorn im PATH, lesbar und ausführbar trotz Landlock
+import shutil, subprocess
+q = shutil.which("qemu-system-x86_64") or "-"
+try:
+    qv = subprocess.run([q, "--version"], capture_output=True, text=True).stdout.strip()
+except OSError:
+    qv = "nicht ausführbar"
+open(os.path.join(erg, "zusammenfassung.txt"), "w").write(
+    f"ok    {g.tests} raum={g.raum} {tok} kernel={kernel} parallel={g.parallel} qemu={q} qemu_v={qv} "
+    f"ovmf={os.environ.get('SAALBURG_OVMF_CODE', '-')}\n")
 json.dump({"tests": [{"status": "ok"}]}, open(os.path.join(erg, "ergebnis.json"), "w"))
 os.makedirs(os.path.join(erg, "01-test_a"))
 open(os.path.join(erg, "01-test_a", "bild.png"), "wb").write(b"\x89PNG-test")
@@ -572,6 +581,15 @@ class GanzerAuftrag(unittest.TestCase):
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.home = os.path.join(self.d, "home")
         os.makedirs(self.home)
+        # Werkzeug-App „qemu“ (Attrappe): bin/qemu-system-x86_64, Firmware
+        self.qemu = os.path.join(self.d, "werkzeug-qemu")
+        os.makedirs(os.path.join(self.qemu, "bin"))
+        os.makedirs(os.path.join(self.qemu, "usr", "share", "qemu"))
+        with open(os.path.join(self.qemu, "bin", "qemu-system-x86_64"), "w") as f:
+            f.write("#!/bin/sh\necho QEMU-WERKZEUG\n")
+        os.chmod(os.path.join(self.qemu, "bin", "qemu-system-x86_64"), 0o755)
+        for n in ("edk2-x86_64-code.fd", "edk2-i386-vars.fd"):
+            open(os.path.join(self.qemu, "usr", "share", "qemu", n), "w").close()
         os.makedirs(self.tokens)
         for n, w in (("lesen", "L" * 30), ("auftraege", "A" * 30)):
             with open(os.path.join(self.tokens, f"token-{n}"), "w") as f:
@@ -588,7 +606,7 @@ class GanzerAuftrag(unittest.TestCase):
         subprocess.run(["chmod", "-R", "u+w", self.d])
         subprocess.run(["rm", "-rf", self.d])
 
-    def laeufer(self, sekunden=60, kvm="tcg", home=None):
+    def laeufer(self, sekunden=60, kvm="tcg", home=None, qemu=True):
         # kvm="tcg": ohne KVM in TCG erlaubt (Testrechner haben oft kein /dev/kvm);
         # kvm="fehlt": /dev/kvm gibt es nicht, TCG nicht erlaubt (wie ein Rechner mit VT-x aus)
         extra = {"VM_LAEUFER_TCG": "ja"} if kvm == "tcg" else {"VM_LAEUFER_KVM_GERAET": "/gibt/es/nicht/kvm"}
@@ -598,6 +616,10 @@ class GanzerAuftrag(unittest.TestCase):
                    VM_LAEUFER_API=f"http://127.0.0.1:{Github.zustand['port']}",
                    VM_LAEUFER_UPLOADS=f"http://127.0.0.1:{Github.zustand['port']}/uploads",
                    VM_LAEUFER_CODE_REPO="o/code", VM_LAEUFER_AUFTRAG_REPO="o/test")
+        if qemu:
+            env["SAALBURG_WERKZEUG_QEMU"] = self.qemu
+        else:
+            env.pop("SAALBURG_WERKZEUG_QEMU", None)
         p = subprocess.Popen([sys.executable, "-I", os.path.join(APP, "vm_laeufer.py")], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         return p
@@ -688,6 +710,10 @@ class GanzerAuftrag(unittest.TestCase):
         self.assertIn("TOKEN_ZU", fertig[0])
         self.assertIn("kernel=kernel", fertig[0])
         self.assertIn("parallel=2", fertig[0])
+        q = os.path.join(self.qemu, "bin", "qemu-system-x86_64")
+        self.assertIn(f"qemu={q} qemu_v=QEMU-WERKZEUG", fertig[0], "eigenes QEMU vorn im PATH und ausführbar")
+        self.assertIn(f"ovmf={os.path.join(self.qemu, 'usr', 'share', 'qemu', 'edk2-x86_64-code.fd')}", fertig[0])
+        self.assertFalse(any("QEMU des Systems" in t for t in texte), texte)
         self.assertNotIn(5, z["kommentare"], "fremdes Issue darf nicht bearbeitet werden")
         self.assertFalse(z["token_am_speicher"], "Token ging an das Umleitungsziel")
         pfade = [e["path"] for e in z["baum"]["tree"]]
@@ -841,10 +867,10 @@ class GanzerAuftrag(unittest.TestCase):
         texte = [k["body"] for k in z["kommentare"].get(9, [])]
         self.assertTrue(any("rc=fehler" in t and "Prüfsumme" in t for t in texte), texte)
 
-    def auftrag_bis_fertig(self, nr, body, kvm="tcg"):
+    def auftrag_bis_fertig(self, nr, body, kvm="tcg", qemu=True):
         z = Github.zustand
         z["issues"] = [{"number": nr, "title": "x", "state": "open", "user": {"login": "besitzer"}, "body": body}]
-        p = self.laeufer(kvm=kvm)
+        p = self.laeufer(kvm=kvm, qemu=qemu)
         try:
             ok = self.warte(lambda: z["issues"][0]["state"] == "closed", 90)
         finally:
@@ -853,6 +879,14 @@ class GanzerAuftrag(unittest.TestCase):
             aus = p.communicate(timeout=30)[0]
         self.assertTrue(ok, aus)
         return [k["body"] for k in z["kommentare"].get(nr, [])]
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_ohne_qemu_werkzeug(self):
+        """Werkzeug „qemu“ fehlt: Läufer nimmt das QEMU des Systems und sagt es im Anspruch"""
+        texte = self.auftrag_bis_fertig(12, block(abbild_manifest=self.manifest, katalog="nein"), qemu=False)
+        self.assertTrue(any(vl.MARKE_AN in t and "QEMU des Systems" in t for t in texte), texte)
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=0" in fertig[0] and "QEMU-WERKZEUG" not in fertig[0], texte)
 
     def test_ohne_kvm_kein_test(self):
         """VT-x aus (kein /dev/kvm): nicht still TCG, sondern rc=kvm mit Grund; Ergebnis-Zweig wird

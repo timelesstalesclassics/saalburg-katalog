@@ -1,0 +1,5 @@
+QEMU ist ein Werkzeug für andere Apps – keine App mit eigenem Fenster. Apps, die es brauchen (app.conf: werkzeuge = qemu), bekommen es bei der Installation mit und nutzen es nur lesend; Claude kann es nach Freigabe unter Einstellungen → Claude → Werkzeuge ebenfalls nutzen (Befehle qemu-img, qemu-system-x86_64).
+
+Virtuelle Maschinen für Apps: QEMU 11.0.5 aus Alpine 3.24 (nur x86_64 mit KVM, qemu-img), ohne Oberflächen- und Ton-Module. Genutzt vom VM-Läufer.
+
+Eigenständig gebaut aus Paketen von Alpine Linux: bringt alle Bibliotheken selbst mit (außer musl) und braucht deshalb kein Update, wenn sich Saalburg ändert. Lizenzen und Quellenliste liegen im Paket (LIZENZEN/, QUELLEN.txt); den Quelltext der Teile unter Copyleft-Lizenz gibt es neben dem Paket im Release des Katalogs.
