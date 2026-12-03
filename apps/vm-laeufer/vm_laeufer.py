@@ -45,6 +45,19 @@ Auftragsart „bauen“ (art = bauen, ab 1.3): Saalburg in einer Bau-VM bauen st
      „fertig“ mit release=, manifest= (SHA-256 von abbild.sha256) und tar_sha256=.
   Fräsen-Sperre („sperre=ja“ im Zustand) bricht den Bau ab: rc=fraese – die Fräse hat Vorrang.
 
+Auftragsart „app-bauen“ (art = app-bauen, ab 1.6): eine App aus ihrem eigenen Repo in der Bau-VM
+bauen. Ohne weiteres Token: Den Quelltext legt der Auftraggeber als Anhang quelle.tar.gz eines
+Releases im Auftrags-Repo ab (quelle_release, Prüfsumme quelle_sha256 im Auftrag); der Läufer lädt
+ihn mit dem Auftrags-Token und prüft Prüfsumme und Commit (app_commit, pax-Kopf des Archivs).
+  1. Werkzeuge der Bau-VM aus dem Saalburg-Commit (wie beim Bau), Bau-Abbild mit Sysroot-Zusatz
+     (sysroot.sqfs: Bibliotheken in den Versionen des veröffentlichten Saalburg).
+  2. bauvm.py --ziel app eingesperrt: in der VM ZIG und SYSROOT gesetzt, ./bauen.sh der App;
+     Ergebnis = Inhalt von katalog/apps/<app>/ (nur Dateien und Ordner, erlaubte Namen).
+     Zwischenspeicher je App getrennt ($HOME/app-cache/<app>).
+  3. Ergebnis gegen app.sha256 prüfen, als app.tar mit app.sha256 an ein Release im Auftrags-Repo
+     (Tag vm-app-<issue>-<app>), Kommentar „fertig“ mit release=, manifest= (SHA-256 von app.sha256),
+     tar_sha256=, app= und version=.
+
 Aufträge auch ohne Issue-Liste (ab 1.4): GitHubs Liste der Issues kann bei Störungen
 hinterherhinken, während einzelne Issues abrufbar sind. Der Läufer fragt deshalb in jeder
 Runde zusätzlich die Nummern oberhalb der höchsten bekannten einzeln ab (GET /issues/<n>,
@@ -87,6 +100,8 @@ ERGEBNIS_ZWEIG = "vm-laeufer-ergebnisse"
 ARBEIT = os.path.join(HOME, "arbeit")
 ABBILDER = os.path.join(HOME, "abbilder")
 BAU_CACHE = os.path.join(HOME, "bau-cache")
+APP_CACHE = os.path.join(HOME, "app-cache")
+QUELLE_MAX = 1 << 30
 TAGEBUCH = os.path.join(HOME, "auftraege.json")
 SUCHE = os.path.join(HOME, "suche.json")
 SUCHE_MAX = 6
@@ -168,14 +183,15 @@ def kontingent_merken(kopf):
         pass
 
 
-def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60, datei=None):
-    """datei: Inhalt aus dieser Datei senden (Release-Anhang, nur an UPLOADS)"""
+def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60, datei=None, accept=None, max_bytes=None):
+    """datei: Inhalt aus dieser Datei senden (Release-Anhang, nur an UPLOADS); accept: anderer
+    Accept-Kopf (Release-Anhang laden: application/octet-stream); max_bytes: Grenze beim Laden nach ziel"""
     url = pfad if pfad.startswith("http") else API + pfad
     body = json.dumps(daten).encode() if daten is not None else None
     if datei is not None:
         body = open(datei, "rb")
     req = urllib.request.Request(url, data=body, method=methode)
-    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("Accept", accept or "application/vnd.github+json")
     req.add_header("X-GitHub-Api-Version", "2022-11-28")
     req.add_header("User-Agent", "saalburg-vm-laeufer")
     if datei is not None:
@@ -192,11 +208,15 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60,
                 kontingent_merken(r.headers)
             if ziel is not None:
                 h = hashlib.sha256()
+                n = 0
                 with open(ziel, "wb") as f:
                     while True:
                         stueck = r.read(1 << 20)
                         if not stueck:
                             break
+                        n += len(stueck)
+                        if max_bytes is not None and n > max_bytes:
+                            raise GhFehler(f"{pfad}: größer als {max_bytes >> 20} MB")
                         h.update(stueck)
                         f.write(stueck)
                 return h.hexdigest()
@@ -223,9 +243,15 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60,
 BLOCK_RE = re.compile(r"```vm-laeufer[ \t]*\r?\n(.*?)```", re.S)
 ERLAUBT = {"kennung", "ref", "commit", "abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256",
            "tests", "parallel", "kerne", "ram", "zeitlimit", "ohne_ssd", "katalog", "rechner",
-           "art", "bauabbild_lauf", "bauabbild_artefakt", "bauabbild_manifest", "bauabbild_zip_sha256", "ziel", "neu"}
+           "art", "bauabbild_lauf", "bauabbild_artefakt", "bauabbild_manifest", "bauabbild_zip_sha256", "ziel", "neu",
+           "app", "app_commit", "quelle_release", "quelle_sha256"}
 NUR_BAUEN = {"bauabbild_lauf", "bauabbild_artefakt", "bauabbild_manifest", "bauabbild_zip_sha256", "ziel", "neu"}
 NUR_TESTEN = {"abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256", "tests", "parallel", "ohne_ssd", "katalog"}
+NUR_APP = {"app", "app_commit", "quelle_release", "quelle_sha256"}
+ARTEN = ("testen", "bauen", "app-bauen")
+APP_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
+APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$")
+QUELLE_RE = re.compile(r"^app-quelle-[a-z0-9-]{1,80}$")
 RECHNER_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
 
@@ -250,13 +276,17 @@ def auftrag_lesen(text):
             raise AuftragFehler(f"unbekannt: {k}")
         a[k] = w
     art = a.setdefault("art", "testen")
-    if art not in ("testen", "bauen"):
-        raise AuftragFehler("art: testen oder bauen")
-    falsch = sorted(set(a) & (NUR_TESTEN if art == "bauen" else NUR_BAUEN))
+    if art not in ARTEN:
+        raise AuftragFehler("art: testen, bauen oder app-bauen")
+    verboten = {"testen": NUR_BAUEN | NUR_APP, "bauen": NUR_TESTEN | NUR_APP,
+                "app-bauen": NUR_TESTEN | {"ziel"}}[art]
+    falsch = sorted(set(a) & verboten)
     if falsch:
         raise AuftragFehler(f"passt nicht zu art = {art}: {', '.join(falsch)}")
-    pflicht_art = (("bauabbild_artefakt", "bauabbild_manifest") if art == "bauen"
-                   else ("abbild_artefakt", "abbild_manifest", "tests"))
+    pflicht_art = {"bauen": ("bauabbild_artefakt", "bauabbild_manifest"),
+                   "app-bauen": ("bauabbild_artefakt", "bauabbild_manifest", "app", "app_commit", "quelle_release",
+                                 "quelle_sha256"),
+                   "testen": ("abbild_artefakt", "abbild_manifest", "tests")}[art]
     for pflicht in ("kennung", "ref", "commit") + pflicht_art:
         if not a.get(pflicht):
             raise AuftragFehler(f"fehlt: {pflicht}")
@@ -266,7 +296,16 @@ def auftrag_lesen(text):
         raise AuftragFehler("ref ungültig")
     if not HEX40.match(a["commit"]):
         raise AuftragFehler("commit: 40 Hex-Ziffern")
-    v = "bauabbild" if art == "bauen" else "abbild"
+    v = "abbild" if art == "testen" else "bauabbild"
+    if art == "app-bauen":
+        if not APP_RE.match(a["app"]):
+            raise AuftragFehler("app: Kennung der App (a-z, 0-9, -)")
+        if not HEX40.match(a["app_commit"]):
+            raise AuftragFehler("app_commit: 40 Hex-Ziffern")
+        if not QUELLE_RE.match(a["quelle_release"]):
+            raise AuftragFehler("quelle_release: Tag app-quelle-…")
+        if not HEX64.match(a["quelle_sha256"]):
+            raise AuftragFehler("quelle_sha256: SHA-256")
     if not a[f"{v}_artefakt"].isdigit() or not a.get(f"{v}_lauf", "0").isdigit():
         raise AuftragFehler(f"{v}_artefakt/{v}_lauf: Zahl")
     if not HEX64.match(a[f"{v}_manifest"]):
@@ -277,7 +316,7 @@ def auftrag_lesen(text):
         raise AuftragFehler("tests: nur werkzeug/<name>.py [argumente], mit ; getrennt")
     if a.get("ziel", "minipc") not in ("minipc", "qemu"):
         raise AuftragFehler("ziel: minipc oder qemu")
-    for k, lo, hi in (("parallel", 1, 3), ("kerne", 0, 8), ("zeitlimit", 1, 480 if art == "bauen" else 240)):
+    for k, lo, hi in (("parallel", 1, 3), ("kerne", 0, 8), ("zeitlimit", 1, 240 if art == "testen" else 480)):
         if k in a:
             if not a[k].isdigit() or not lo <= int(a[k]) <= hi:
                 raise AuftragFehler(f"{k}: {lo}–{hi}")
@@ -449,11 +488,15 @@ def manifest_pruefen(ordner, manifest_sha, name="abbild.sha256", noetig=ABBILD_N
             raise AuftragFehler(f"Abbild ohne {n}")
 
 
-def abbild_holen(a, tok, v="abbild"):
+def abbild_holen(a, tok, v="abbild", noetig=None):
     """Ordner mit geprüftem Abbild (aus dem Zwischenspeicher oder neu geladen); v="bauabbild":
-    das Bau-Abbild eines Bau-Auftrags (bauabbild.sha256, bzImage und rootfs.sqfs)"""
+    das Bau-Abbild eines Bau-Auftrags (bauabbild.sha256, bzImage und rootfs.sqfs); noetig: Dateien,
+    die darin sein müssen (App-Bau: dazu sysroot.sqfs)"""
     ziel = os.path.join(ABBILDER, ("bau-" if v == "bauabbild" else "") + a[f"{v}_manifest"])
     if os.path.exists(os.path.join(ziel, ".geprueft")):
+        for n in noetig or ():
+            if not os.path.isfile(os.path.join(ziel, n)):
+                raise AuftragFehler(f"Bau-Abbild ohne {n}")
         return ziel
     os.makedirs(ABBILDER, exist_ok=True)
     # Platz: höchstens zwei Abbilder behalten
@@ -475,7 +518,7 @@ def abbild_holen(a, tok, v="abbild"):
                     raise AuftragFehler(f"unsicherer Eintrag im Artefakt: {name}")
             z.extractall(teil)
         if v == "bauabbild":
-            manifest_pruefen(teil, a["bauabbild_manifest"], "bauabbild.sha256", BAUABBILD_NOETIG)
+            manifest_pruefen(teil, a["bauabbild_manifest"], "bauabbild.sha256", tuple(noetig or BAUABBILD_NOETIG))
         else:
             manifest_pruefen(teil, a["abbild_manifest"])
         if a.get("commit") and v == "abbild":
@@ -582,9 +625,12 @@ def befehl_bauen(a, z, repo, erg, abbild, tmp):
     return sperre + ["--"] + lauf
 
 
-def bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp):
+def bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp, quelle=None):
     """bauvm.py aus dem Commit, eingesperrt: lesen System, Bau-Abbild, Zustand; schreiben nur
-    Auftragsordner und Zwischenspeicher der Bau-VM"""
+    Auftragsordner und Zwischenspeicher der Bau-VM (App-Bau: der Zwischenspeicher dieser App;
+    quelle: Archiv der App)"""
+    app = a.get("app") if a.get("art") == "app-bauen" else None
+    cache = os.path.join(APP_CACHE, app) if app else BAU_CACHE
     vms = int(z.get("vms", "1") or 1)
     kerne = int(z.get("kerne_gesamt") or z.get("kerne", "2") or 2)
     if int(a.get("kerne", "0")):
@@ -595,18 +641,20 @@ def bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp):
         w = a["ram"]
         ram = min(ram, int(w[:-1]) * (1024 if w.endswith("G") else 1))
     bauvm = [sys.executable, "-I", os.path.join(repo, "werkzeug", "bauvm", "bauvm.py"), "--bauabbild", bauabbild,
-             "--quelle-tar", repo + ".tar.gz", "--arbeit", os.path.join(auftrag_ordner, "arbeit"), "--cache", BAU_CACHE,
-             "--aus", os.path.join(auftrag_ordner, "abbild"), "--bericht", os.path.join(auftrag_ordner, "ergebnis"),
-             "--ziel", a.get("ziel", "minipc"), "--kerne", str(max(1, kerne)), "--ram", str(max(1024, ram)),
-             "--zeitlimit", a.get("zeitlimit", "240"), "--commit", a["commit"], "--ref", a["ref"],
-             "--kvm", "1" if kvm_nutzbar() else "auto"]
+             "--quelle-tar", quelle or repo + ".tar.gz", "--arbeit", os.path.join(auftrag_ordner, "arbeit"), "--cache", cache,
+             "--aus", os.path.join(auftrag_ordner, "app" if app else "abbild"), "--bericht", os.path.join(auftrag_ordner, "ergebnis"),
+             "--ziel", "app" if app else a.get("ziel", "minipc"), "--kerne", str(max(1, kerne)), "--ram", str(max(1024, ram)),
+             "--zeitlimit", a.get("zeitlimit", "240"), "--commit", a["app_commit"] if app else a["commit"],
+             "--ref", f"{app}@{a['app_commit'][:10]}" if app else a["ref"], "--kvm", "1" if kvm_nutzbar() else "auto"]
+    if app:
+        bauvm += ["--app", app, "--sysroot", os.path.join(bauabbild, "sysroot.sqfs")]
     if a.get("neu") == "ja":
         bauvm.append("--neu")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
     for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), bauabbild, HIER):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
-    for p in (auftrag_ordner, BAU_CACHE, tmp, "/dev/shm", "/dev/pts"):
+    for p in (auftrag_ordner, cache, tmp, "/dev/shm", "/dev/pts"):
         sperre += ["--schreiben", p]
     for p in ("/dev/kvm", "/dev/null", "/dev/zero", "/dev/full", "/dev/random", "/dev/urandom", "/dev/tty", "/dev/ptmx"):
         sperre += ["--geraet", p]
@@ -624,7 +672,29 @@ def bau_fortschritt(erg):
         return "Bau-VM startet …"
 
 
-def lauf_ausfuehren(a, z, tok_lesen, auftrag_ordner):
+def quelle_holen(a, tok, datei):
+    """Quelltext einer App (art = app-bauen): Anhang quelle.tar.gz des Releases quelle_release im
+    Auftrags-Repo (Auftrags-Token, Umleitung ohne Token), höchstens 1 GB; SHA-256 wie im Auftrag,
+    Archiv vom Commit app_commit (pax-Kopf bzw. oberster Ordner wie bei GitHub-Archiven)"""
+    rel = anfrage(f"/repos/{AUFTRAG_REPO}/releases/tags/{a['quelle_release']}", tok)
+    asset = next((x for x in rel.get("assets", []) if x.get("name") == "quelle.tar.gz"), None)
+    if not asset or not str(asset.get("id", "")).isdigit():
+        raise AuftragFehler(f"Release {a['quelle_release']} ohne Anhang quelle.tar.gz")
+    if (asset.get("size") or 0) > QUELLE_MAX:
+        raise AuftragFehler("quelle.tar.gz größer als 1 GB")
+    status(f"App-Bau {a['kennung']}: Quelltext {a['app']} ({a['app_commit'][:10]}) …")
+    summe = anfrage(f"/repos/{AUFTRAG_REPO}/releases/assets/{asset['id']}", tok, ziel=datei, zeit=1800,
+                    accept="application/octet-stream", max_bytes=QUELLE_MAX)
+    if summe != a["quelle_sha256"]:
+        raise AuftragFehler("quelle.tar.gz hat nicht die Prüfsumme aus dem Auftrag")
+    with tarfile.open(datei, "r:gz") as t:
+        erster = t.next()
+        if erster is None or not archiv_passt(t, erster.name.split("/", 1)[0], a["app_commit"]):
+            raise AuftragFehler(f"Quelltext passt nicht zum Commit {a['app_commit'][:10]}")
+    return datei
+
+
+def lauf_ausfuehren(a, z, tok_lesen, auftrag_ordner, tok_auftraege=None):
     """Code und Abbild holen, lauf.py eingesperrt ausführen. (Rückgabe, Ergebnisordner)"""
     global laufend
     shutil.rmtree(auftrag_ordner, ignore_errors=True)
@@ -635,18 +705,29 @@ def lauf_ausfuehren(a, z, tok_lesen, auftrag_ordner):
     os.makedirs(erg)
     os.makedirs(tmp)
     status(f"Auftrag {a['kennung']}: Quelltext {a['ref']} ({a['commit'][:10]}) …")
-    bauen = a.get("art") == "bauen"
-    code_holen(a, tok_lesen, repo, archiv_behalten=bauen)
+    app_bau = a.get("art") == "app-bauen"
+    bauen = a.get("art") in ("bauen", "app-bauen")
+    code_holen(a, tok_lesen, repo, archiv_behalten=a.get("art") == "bauen")
     env = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8", "TZ": "Europe/Berlin",
            "HOME": auftrag_ordner, "TMPDIR": tmp, "SAALBURG_LAEUFER_ZUSTAND": ZUSTAND}
     if bauen:
-        if not os.path.exists(os.path.join(repo, "werkzeug", "bauvm", "bauvm.py")):
+        bauvm_py = os.path.join(repo, "werkzeug", "bauvm", "bauvm.py")
+        if not os.path.exists(bauvm_py):
             raise AuftragFehler("werkzeug/bauvm/bauvm.py fehlt in diesem Stand (Zweig auf main bringen)")
-        bauabbild = abbild_holen(a, tok_lesen, "bauabbild")
+        quelle = None
+        if app_bau:
+            with open(bauvm_py, encoding="utf-8") as f:
+                if '"--sysroot"' not in f.read():
+                    raise AuftragFehler("bauvm.py dieses Stands baut keine Apps (Zweig auf main bringen)")
+            quelle = quelle_holen(a, tok_auftraege, os.path.join(auftrag_ordner, "quelle.tar.gz"))
+            os.makedirs(os.path.join(APP_CACHE, a["app"]), exist_ok=True)
+        bauabbild = abbild_holen(a, tok_lesen, "bauabbild",
+                                 BAUABBILD_NOETIG + ("sysroot.sqfs",) if app_bau else None)
         os.makedirs(BAU_CACHE, exist_ok=True)
-        befehl = bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp)
+        befehl = bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp, quelle)
         fortschritt_fn = bau_fortschritt
-        status(f"Bau {a['kennung']}: Bau-VM startet …", a["ref"][:180])
+        status(f"{'App-Bau' if app_bau else 'Bau'} {a['kennung']}: Bau-VM startet …",
+               (a["app"] if app_bau else a["ref"])[:180])
     else:
         befehl, fortschritt_fn = None, fortschritt
     if not bauen and (not os.path.exists(os.path.join(repo, "werkzeug", "laeufer", "lauf.py")) or
@@ -897,6 +978,78 @@ def bau_veroeffentlichen(nr, a, ordner, tok):
     return tag, manifest, tar_sha
 
 
+def app_pruefen(app, manifest, kennung):
+    """Ergebnis eines App-Baus gegen app.sha256: jede Datei mit ihrer Prüfsumme, keine weiteren,
+    keine Links, erlaubte Namen, app.conf mit dieser Kennung. Rückgabe Version; Fehler: AuftragFehler"""
+    erwartet = {}
+    with open(manifest, encoding="utf-8") as f:
+        for zeile in f.read().splitlines():
+            summe, _, datei = zeile.partition("  ")
+            if not HEX64.match(summe) or not datei or datei.startswith("/") or ".." in datei.split("/"):
+                raise AuftragFehler(f"app.sha256: Zeile ungültig: {zeile[:80]}")
+            erwartet[datei] = summe
+    gefunden = set()
+    for wurzel, ordner, dateien in os.walk(app):
+        for d in ordner + dateien:
+            p = os.path.join(wurzel, d)
+            if os.path.islink(p) or not (os.path.isfile(p) or os.path.isdir(p)):
+                raise AuftragFehler(f"im App-Ordner nur Dateien und Ordner: {os.path.relpath(p, app)}")
+            if not APP_NAME_RE.match(d):
+                raise AuftragFehler(f"Name nicht erlaubt: {os.path.relpath(p, app)}")
+        for d in dateien:
+            rel = os.path.relpath(os.path.join(wurzel, d), app)
+            if erwartet.get(rel) != sha256_datei(os.path.join(wurzel, d)):
+                raise AuftragFehler(f"Datei passt nicht zu app.sha256: {rel}")
+            gefunden.add(rel)
+    if set(erwartet) - gefunden:
+        raise AuftragFehler(f"fehlt im App-Ordner: {sorted(set(erwartet) - gefunden)[:3]}")
+    werte = {}
+    try:
+        with open(os.path.join(app, "app.conf"), encoding="utf-8") as f:
+            for z in f:
+                k, _, w = z.partition("=")
+                werte.setdefault(k.strip(), w.strip())
+    except OSError:
+        raise AuftragFehler("app.conf fehlt") from None
+    if werte.get("kennung") != kennung:
+        raise AuftragFehler(f"app.conf nennt nicht die Kennung {kennung}")
+    return werte.get("version", "")
+
+
+def app_veroeffentlichen(nr, a, ordner, erg, tok):
+    """Gebaute App prüfen (app.sha256), als app.tar packen und mit app.sha256 als Anhang eines
+    Releases im Auftrags-Repo ablegen. Rückgabe (tag, manifest, tar_sha256, version)"""
+    app = os.path.join(ordner, "app")
+    man = os.path.join(erg, "app.sha256")
+    manifest = sha256_datei(man)
+    version = app_pruefen(app, man, a["app"])
+    tar = os.path.join(ordner, "app.tar")
+
+    def neutral(info):
+        info.uid = info.gid = 0
+        info.uname = info.gname = "root"
+        info.mtime = 0
+        info.mode = 0o755 if info.mode & 0o111 or info.isdir() else 0o644
+        return info
+    eintraege = sorted(os.path.relpath(os.path.join(w, d), app) for w, ds, fs in os.walk(app) for d in ds + fs)
+    with tarfile.open(tar, "w", format=tarfile.PAX_FORMAT) as t:
+        for rel in eintraege:
+            t.add(os.path.join(app, rel), arcname=rel, recursive=False, filter=neutral)
+    tar_sha = sha256_datei(tar)
+    tag = f"vm-app-{nr}-{a['app']}"
+    status(f"App-Bau {a['kennung']}: lade {a['app']} hoch ({os.path.getsize(tar) // 2**20} MB) …")
+    rel = anfrage(f"/repos/{AUFTRAG_REPO}/releases", tok, "POST",
+                  {"tag_name": tag, "name": f"App-Bau {a['app']} {version} ({a['app_commit'][:10]})", "prerelease": True,
+                   "body": f"App-Bau-Auftrag #{nr} (VM-Läufer): app.tar (Inhalt von apps/{a['app']}/), Manifest "
+                           f"app.sha256 {manifest}, SHA-256 von app.tar {tar_sha}."})
+    ziel = (rel.get("upload_url") or "").split("{", 1)[0]
+    if not ziel.startswith(UPLOADS + f"/repos/{AUFTRAG_REPO}/releases/"):
+        raise GhFehler(f"unerwartete Adresse zum Hochladen: {ziel[:120]}")
+    for name, pfad in (("app.sha256", man), ("app.tar", tar)):
+        anfrage(f"{ziel}?name={name}", tok, "POST", datei=pfad, zeit=3600)
+    return tag, manifest, tar_sha, version
+
+
 def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
     nr = issue["number"]
     z = zustand()
@@ -911,8 +1064,12 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
     pfad = f"{nr}-{a['kennung']}"
     kvm, grund = kvm_pruefen()
     kvm_text = "ja" if kvm else ("NEIN (TCG, langsam – nur Test)" if ohne_kvm_erlaubt() else f"NEIN: {grund}")
-    bauen = a.get("art") == "bauen"
-    if bauen:
+    bauen = a.get("art") in ("bauen", "app-bauen")
+    app_bau = a.get("art") == "app-bauen"
+    if app_bau:
+        was = (f"App-Bau {a['app']} ({a['app_commit'][:10]}) mit Saalburg {a['ref']} ({a['commit'][:10]}), KVM {kvm_text}, "
+               f"eine Bau-VM mit bis zu {z.get('kerne_gesamt') or z.get('kerne', '?')} Kern(en)")
+    elif bauen:
         was = (f"Bau {a['ref']} ({a['commit'][:10]}), KVM {kvm_text}, eine Bau-VM mit bis zu "
                f"{z.get('kerne_gesamt') or z.get('kerne', '?')} Kern(en)")
     else:
@@ -927,7 +1084,7 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
         return
     ordner = os.path.join(ARBEIT, "auftrag")
     try:
-        rc, erg = lauf_ausfuehren(a, z, tok_lesen, ordner)
+        rc, erg = lauf_ausfuehren(a, z, tok_lesen, ordner, tok_auftraege)
     except (AuftragFehler, GhFehler, OSError, tarfile.TarError, zipfile.BadZipFile) as fehler:
         shutil.rmtree(ordner, ignore_errors=True)
         kein_test(nr, a, "fehler", f"Kein {'Bau' if bauen else 'Test'}: {fehler}", pfad, tok_auftraege)
@@ -945,7 +1102,17 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
     else:
         text = "```\n" + zusammenfassung(erg) + "\n```"
         rc_t = str(rc)
-    if bauen and rc_t == "0":
+    if app_bau and rc_t == "0":
+        try:
+            tag, manifest, tar_sha, version = app_veroeffentlichen(nr, a, ordner, erg, tok_auftraege)
+            kopf = (f"art=app-bauen release={tag} manifest={manifest} tar_sha256={tar_sha} app={a['app']}"
+                    + (f" version={version}" if re.fullmatch(r"[A-Za-z0-9._+-]{1,40}", version or "") else ""))
+            text += (f"\nApp: Release `{tag}` (app.tar, app.sha256), Manifest {manifest}, "
+                     f"SHA-256 von app.tar {tar_sha}")
+        except (AuftragFehler, GhFehler, OSError, tarfile.TarError) as fehler:
+            rc_t = "fehler"
+            text += f"\nApp nicht abgelegt: {fehler}"
+    elif bauen and rc_t == "0":
         try:
             tag, manifest, tar_sha = bau_veroeffentlichen(nr, a, ordner, tok_auftraege)
             kopf = f"art=bauen release={tag} manifest={manifest} tar_sha256={tar_sha}"
