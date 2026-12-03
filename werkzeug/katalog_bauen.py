@@ -14,8 +14,13 @@ Formate wie apps/app/paket.zig und apps/app/store.zig im OS:
 Das tar enthält nur Dateien und Ordner (ustar, Besitzer 0, Zeit 0, sortiert):
 gleicher Inhalt ergibt dasselbe Paket.
 
+Kategorie (Pflicht im Katalog, prüfen auch --pruefen): app.conf „kategorie“ mit genau einem
+Namen aus KATEGORIEN – Saalburg ordnet danach Übersicht, Einstellungen und App-Store (fehlt sie
+auf dem Gerät oder ist sie unbekannt, steht die App unter „Sonstiges“). „Claude-Werkzeuge“ nur
+mit werkzeug = ja (keine Kachel in der Übersicht).
+
 Für die Store-Seite (nicht im Paket) aus store/<kennung>/:
-  info.conf   kategorie = Büro, empfohlen = ja
+  info.conf   kategorie = Büro (wie in app.conf, sonst Fehler), empfohlen = ja
   text.txt    lange Beschreibung (höchstens 1200 Zeichen)
   *.png       Bildschirmfotos (höchstens 4, je höchstens 2 MB), alphabetisch
 Dazu kommt die app.conf als Base64 in den Katalog (Symbol, Farbe, Rechte, Mindestversion).
@@ -82,6 +87,8 @@ BEKANNT |= {"werkzeug", "werkzeuge"}
 # Abschnitte 4 und 8
 BEKANNT |= {"ram_mindestens", "ram_empfehlung", "ram_hoechstens", "unterbrechung_sperren", "unterbrechung_datei"}
 RAM_AB = 202611270915
+# Feste Kategorien (Saalburg: Übersicht, Einstellungen → Apps & Rechte, App-Store; PLATTFORM.md)
+KATEGORIEN = ("Büro", "Kommunikation", "Medien", "Spiele", "Werkstatt", "Entwicklung", "System", "Claude-Werkzeuge")
 UNTERBRECHUNG_AB = 202611301537
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 
@@ -280,6 +287,23 @@ def conf_lesen(text, ordnername):
     if ("werkzeuge" in werte or werte.get("werkzeug") == "ja") and saalburg_von(werte) < OSAPP2_AB:
         fehler(f"{ordnername}: werkzeug/werkzeuge brauchen saalburg = {OSAPP2_AB} (oder neuer)")
     return werte
+
+
+def kategorie_pruefen(kennung, werte):
+    """Kategorie im Katalog: Pflicht, eine der festen; store/<kennung>/info.conf gleich oder ohne"""
+    k = werte.get("kategorie", "")
+    if k not in KATEGORIEN:
+        fehler(f"{kennung}: kategorie {'fehlt' if not k else f'„{k}“ unbekannt'} – eine von: {', '.join(KATEGORIEN)}")
+    if k == "Claude-Werkzeuge" and werte.get("werkzeug") != "ja":
+        fehler(f"{kennung}: kategorie = Claude-Werkzeuge nur mit werkzeug = ja")
+    info = os.path.join(WURZEL, "store", kennung, "info.conf")
+    if os.path.exists(info):
+        for roh in open(info, encoding="utf-8").read().splitlines():
+            z = roh.strip()
+            if "=" in z and not z.startswith("#"):
+                s, w = (t.strip() for t in z.split("=", 1))
+                if s == "kategorie" and w != k:
+                    fehler(f"store/{kennung}/info.conf: kategorie „{w}“ weicht von app.conf („{k}“) ab")
 
 
 def pfad_muster(werte):
@@ -697,8 +721,8 @@ def store_zusatz(kennung, aus):
                 fehler(f"store/{kennung}/info.conf Zeile {nr}: ohne „=“")
             k, w = (t.strip() for t in z.split("=", 1))
             if k == "kategorie":
-                if not w or len(w.encode()) > 23 or "|" in w or "\t" in w:
-                    fehler(f"store/{kennung}: kategorie leer, zu lang oder mit |")
+                if w not in KATEGORIEN:
+                    fehler(f"store/{kennung}: kategorie „{w}“ unbekannt – eine von: {', '.join(KATEGORIEN)}")
                 zeilen.append(f"kategorie = {kennung}|{w}")
             elif k == "empfohlen":
                 if w not in ("ja", "nein"):
@@ -757,13 +781,14 @@ def werkzeuge_pruefen(alle):
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == "--pruefen":
         # Nur prüfen (ohne Schlüssel), z. B. vor einem Pull Request: app.conf aller Apps
-        # (bricht mit FEHLER ab), entpacken.conf, werkzeuge und aussehen.css
+        # (bricht mit FEHLER ab), Kategorie, entpacken.conf, werkzeuge und aussehen.css
         apps = os.path.join(WURZEL, "apps")
         alle = {}
         for kennung in sorted(os.listdir(apps)):
             conf = os.path.join(apps, kennung, "app.conf")
             if os.path.isfile(conf):
                 alle[kennung] = conf_lesen(open(conf, encoding="utf-8").read(), kennung)
+                kategorie_pruefen(kennung, alle[kennung])
                 entpacken_lesen(os.path.join(apps, kennung), kennung)
                 quelltext_lesen(os.path.join(apps, kennung), kennung, alle[kennung])
         werkzeuge_pruefen(alle)
@@ -819,6 +844,7 @@ def main():
     for kennung in sorted(os.listdir(apps)):
         if os.path.isdir(os.path.join(apps, kennung)):
             alle[kennung] = conf_lesen(open(os.path.join(apps, kennung, "app.conf"), encoding="utf-8").read(), kennung)
+            kategorie_pruefen(kennung, alle[kennung])
     werkzeuge_pruefen(alle)
     for kennung, werte in alle.items():
         quelle = os.path.join(apps, kennung)

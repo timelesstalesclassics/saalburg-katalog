@@ -1,7 +1,7 @@
 name: Katalog prüfen
 on:
   pull_request:
-    paths: ["apps/**", "werkzeug/**"]
+    paths: ["apps/**", "store/**", "werkzeug/**"]
 permissions:
   contents: read
 jobs:
@@ -10,5 +10,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet cryptography
-      - name: aussehen.css nach den Saalburg-Regeln
+      - name: app.conf, Kategorie und aussehen.css nach den Saalburg-Regeln
         run: python3 werkzeug/katalog_bauen.py --pruefen
