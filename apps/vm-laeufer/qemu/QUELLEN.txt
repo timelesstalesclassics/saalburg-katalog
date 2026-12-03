@@ -1,0 +1,44 @@
+# Quellen des QEMU im VM-Läufer
+
+Fremde Software im QEMU des VM-Läufers (Ordner qemu/ des Pakets). QEMU 11.0.5 ist aus dem Quelltext gebaut – Original-Archiv und Patches wie beim Alpine-Paket qemu 11.0.5-r0 (Alpine v3.24), Aufruf und Geräteauswahl in bau/ (bauen.sh, geraete.mak, eigene Patches) – nur x86_64 mit KVM und TCG, ohne Oberflächen, Audio-Treiber und Module. Firmware (SeaBIOS, edk2/OVMF, VGA-BIOS, iPXE) stammt aus demselben Archiv (Quelltext unter roms/, siehe LIZENZEN/qemu/pc-bios-README). Die Bibliotheken sind unveränderte Alpine-Pakete (alle außer musl im Paket, RUNPATH $ORIGIN per patchelf). Lizenztexte: LIZENZEN/.
+
+7 Alpine-Pakete, davon 3 mit Copyleft-Lizenz.
+
+## Alpine-Pakete
+
+Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports zum angegebenen Commit, dort auch die Original-Archive (source=, mit SHA-512 in quellen.json). Kopien aller Original-Archive hält Alpine unter https://distfiles.alpinelinux.org/distfiles/v3.24/<Dateiname>. Copyleft-Lizenzen sind mit * markiert.
+
+| Paket | Version | Lizenz | aports (Commit) | Quell-Archive |
+|---|---|---|---|---|
+| glib | 2.88.4-r0 | LGPL-2.1-or-later * | [main/glib@d76eb1f554](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d76eb1f5547d1294ea66305d592337d246c5a62e/main/glib) | https://download.gnome.org/sources/glib/2.88/glib-2.88.4.tar.xz<br>https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz |
+| libintl | 1.0-r0 | LGPL-2.1-or-later * | [main/gettext@a0b12dbf67](https://gitlab.alpinelinux.org/alpine/aports/-/tree/a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391/main/gettext) | https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz |
+| libslirp | 4.9.7-r0 | BSD-3-Clause | [community/libslirp@c3bed28e2f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c3bed28e2fd779bdcad3a19aa9ac082910da387c/community/libslirp) | https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.7/libslirp-v4.9.7.tar.gz |
+| pcre2 | 10.49-r0 | BSD-3-Clause | [main/pcre2@3d497cbb32](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3d497cbb3217749c4fb85f90f3b6f7908b0c1f95/main/pcre2) | https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2 |
+| pixman | 0.46.4-r0 | MIT | [main/pixman@9337ac809a](https://gitlab.alpinelinux.org/alpine/aports/-/tree/9337ac809a431f004386ea3e279e3d55f770e7d3/main/pixman) | https://xorg.freedesktop.org/releases/individual/lib/pixman-0.46.4.tar.xz |
+| qemu | 11.0.5-r0 | GPL-2.0-only AND LGPL-2.1-only * | [community/qemu@3614ae84de](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3614ae84de5c96cee8470cc11640ee1b208c1bf1/community/qemu) | https://download.qemu.org/qemu-11.0.5.tar.xz<br>Hinweis: eigener Bau aus diesen Quellen (Original-Archiv und Patches von Alpine), dazu bau/ im Paket: bauen.sh (configure, Firmware), geraete.mak, eigene Patches |
+| zlib | 1.4-r0 | Zlib | [main/zlib@bdf501c870](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bdf501c870a92a05c097857401f69c48c4810384/main/zlib) | https://zlib.net/fossils/zlib-1.4.tar.gz |
+
+## Schriftliches Angebot zum Quelltext
+
+Einige der hier aufgeführten Programme stehen unter Lizenzen, die verlangen, dass der
+vollständige, zugehörige Quelltext erhältlich ist (z. B. GNU GPL, GNU LGPL, MPL). Der Quelltext
+ist über die oben genannten Bezugsquellen öffentlich abrufbar (Alpine Linux aports mit
+Bauanleitung und Änderungen zum angegebenen Commit sowie die Original-Archive der Projekte).
+
+Darüber hinaus bieten wir an, jedem Dritten für mindestens drei Jahre nach der letzten
+Verteilung dieser Version den vollständigen, zugehörigen Quelltext (in maschinenlesbarer Form,
+einschließlich der Bauanleitungen und Änderungen) zu den in dieser Liste genannten Programmen
+zum Selbstkostenpreis der Bereitstellung auf einem üblichen Datenträger oder kostenlos zum
+Herunterladen bereitzustellen. Anfragen bitte als Issue im öffentlichen Katalog-Repository:
+https://github.com/timelesstalesclassics/saalburg-katalog/issues (Titel „Quelltext: <Paket> <Version>“, Angabe dieser Liste).
+
+## Written offer for source code
+
+Some programs listed here are licensed under terms that require the complete corresponding
+source code to be available (e.g. GNU GPL, GNU LGPL, MPL). It is publicly available from the
+sources named above (Alpine Linux aports at the stated commit and the original project
+archives). In addition, for at least three years after the last distribution of this version,
+we offer to provide any third party with the complete corresponding source code for the
+programs listed here, for the cost of physically performing the distribution or free of charge
+as a download. Please request it by opening an issue at https://github.com/timelesstalesclassics/saalburg-katalog/issues.
+

@@ -58,13 +58,14 @@ ihn mit dem Auftrags-Token und prüft Prüfsumme und Commit (app_commit, pax-Kop
      (Tag vm-app-<issue>-<app>), Kommentar „fertig“ mit release=, manifest= (SHA-256 von app.sha256),
      tar_sha256=, app= und version=.
 
-Eigenes QEMU (ab 1.7): Der Läufer nutzt die Werkzeug-App „qemu“ (app.conf werkzeuge = qemu): ein
-schlankes QEMU (nur x86_64, KVM, virtio, ohne Oberflächen- und Ton-Module). Saalburg gibt ihren
-Ordner als $SAALBURG_WERKZEUG_QEMU (nur lesen und ausführen); lauf.py, die Tests und bauvm.py finden
-es über PATH, SAALBURG_QEMU und SAALBURG_OVMF_CODE/_VARS. Ab 1.8 gibt es keinen Rückfall aufs QEMU des
-Systems mehr (Saalburg bringt keines mehr mit): Fehlt das Werkzeug, sagt es die Statuszeile; Aufträge
-für diesen Rechner (rechner = <name>) lehnt der Läufer mit rc=qemu ab, Aufträge ohne Ziel lässt er
-für andere Läufer liegen.
+Eigenes QEMU (ab 1.9 im Paket): Saalburg stellt Apps kein QEMU bereit (weder im System noch als
+Werkzeug-App). Der Läufer bringt in qemu/ ein schlankes, aus dem Quelltext gebautes QEMU mit (nur
+x86_64 mit KVM und TCG, Maschine q35, nur die Geräte der Saalburg-Tests und der Bau-VM, ohne
+Oberflächen, Audio-Treiber und Module; Bauanleitung, Quellen und Lizenzen in qemu/). lauf.py, die
+Tests und bauvm.py finden es über PATH, SAALBURG_QEMU und SAALBURG_OVMF_CODE/_VARS. Fehlt es (Paket
+beschädigt), sagt es die Statuszeile; Aufträge für diesen Rechner (rechner = <name>) lehnt der
+Läufer mit rc=qemu ab, Aufträge ohne Ziel lässt er für andere Läufer liegen. (1.7–1.8 nutzten die
+Werkzeug-App „qemu“, die es nicht mehr gibt.)
 
 Aufträge auch ohne Issue-Liste (ab 1.4): GitHubs Liste der Issues kann bei Störungen
 hinterherhinken, während einzelne Issues abrufbar sind. Der Läufer fragt deshalb in jeder
@@ -611,33 +612,35 @@ def ohne_kvm_erlaubt():
     return os.environ.get("VM_LAEUFER_TCG") == "ja"
 
 
-QEMU_FEHLT = "Werkzeug-App „qemu“ fehlt – im Store installieren (Saalburg bringt kein QEMU mehr mit)"
+QEMU_FEHLT = "QEMU fehlt im Paket des VM-Läufers – VM-Läufer im Store neu installieren"
+# QEMU im eigenen Paket (qemu/bin, qemu/share/qemu); Umgebung VM_LAEUFER_QEMU: nur Tests
+QEMU_ORDNER = os.environ.get("VM_LAEUFER_QEMU") or os.path.join(HIER, "qemu")
 
 
-def qemu_werkzeug():
-    """Ordner der Werkzeug-App „qemu“ ($SAALBURG_WERKZEUG_QEMU) oder None (dann kein QEMU)"""
-    w = os.environ.get("SAALBURG_WERKZEUG_QEMU") or ""
-    if w and os.path.isabs(w) and os.access(os.path.join(w, "bin", "qemu-system-x86_64"), os.X_OK):
+def qemu_ordner():
+    """Ordner des mitgebrachten QEMU oder None (dann kein QEMU)"""
+    w = QEMU_ORDNER
+    if os.path.isabs(w) and os.access(os.path.join(w, "bin", "qemu-system-x86_64"), os.X_OK):
         return w
     return None
 
 
 def qemu_umgebung(env):
     """Umgebung für lauf.py/bauvm.py: eigenes QEMU vorn im PATH, Programm und UEFI-Firmware daraus"""
-    w = qemu_werkzeug()
+    w = qemu_ordner()
     if w:
         env["PATH"] = os.path.join(w, "bin") + ":" + env["PATH"]
-        env["SAALBURG_WERKZEUG_QEMU"] = w
         env["SAALBURG_QEMU"] = os.path.join(w, "bin", "qemu-system-x86_64")
-        fw = os.path.join(w, "usr", "share", "qemu")
+        fw = os.path.join(w, "share", "qemu")
         if os.path.isfile(os.path.join(fw, "edk2-x86_64-code.fd")):
             env["SAALBURG_OVMF_CODE"] = os.path.join(fw, "edk2-x86_64-code.fd")
             env["SAALBURG_OVMF_VARS"] = os.path.join(fw, "edk2-i386-vars.fd")
+    env.pop("SAALBURG_WERKZEUG_QEMU", None)
     return env
 
 
 def qemu_text():
-    return "QEMU: Werkzeug qemu" if qemu_werkzeug() else "QEMU: FEHLT (Werkzeug qemu nicht installiert)"
+    return "QEMU: eigenes (Paket)" if qemu_ordner() else "QEMU: FEHLT (Paket ohne qemu/)"
 
 
 def befehl_bauen(a, z, repo, erg, abbild, tmp):
@@ -653,7 +656,7 @@ def befehl_bauen(a, z, repo, erg, abbild, tmp):
         lauf.append("--ohne-ssd")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
     for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), abbild, HIER,
-              qemu_werkzeug()):
+              qemu_ordner()):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
     for p in (os.path.dirname(repo), tmp, "/dev/shm", "/dev/pts"):
@@ -690,7 +693,7 @@ def bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp, quelle=None):
         bauvm.append("--neu")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
     for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), bauabbild, HIER,
-              qemu_werkzeug()):
+              qemu_ordner()):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
     for p in (auftrag_ordner, cache, tmp, "/dev/shm", "/dev/pts"):
@@ -1102,7 +1105,7 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
             fertig_melden(nr, None, "auftrag", f"Auftrag nicht lesbar: {fehler}", tok_auftraege)
         return
     pfad = f"{nr}-{a['kennung']}"
-    if not qemu_werkzeug():
+    if not qemu_ordner():
         # Kein QEMU (ab 1.8 kein Rückfall aufs System): Aufträge für diesen Rechner mit Grund
         # ablehnen, Aufträge ohne Ziel einem anderen Läufer lassen
         if rechner and ziel_lesen(issue.get("body") or "") == rechner and \
@@ -1376,7 +1379,7 @@ def main():
                 owner = anfrage("/user", tok_auftraege)["login"]
             gefunden = False
             for issue in offene_auftraege(owner, tok_auftraege, z.get("rechner", "")):
-                if not qemu_werkzeug() and not (z.get("rechner") and ziel_lesen(issue.get("body") or "") == z.get("rechner")):
+                if not qemu_ordner() and not (z.get("rechner") and ziel_lesen(issue.get("body") or "") == z.get("rechner")):
                     continue  # ohne QEMU: Aufträge ohne Ziel anderen Läufern lassen
                 gefunden = True
                 sag(f"Auftrag #{issue['number']}: {issue.get('title', '')[:80]}")
@@ -1390,7 +1393,7 @@ def main():
                 elif suche_stand["direkt"]:
                     hinweis.append("GitHub: Issue-Liste hinkt hinterher – einzeln gefunden: "
                                    + ", ".join(f"#{n}" for n in suche_stand["direkt"][:5]))
-                if not qemu_werkzeug():
+                if not qemu_ordner():
                     status(f"OHNE QEMU – nimmt keine Aufträge an: {QEMU_FEHLT}",
                            f"zuletzt nach Aufträgen gesehen {time.strftime('%H:%M')}", *hinweis)
                 elif kvm:

@@ -913,7 +913,7 @@ Im System sind unter anderem diese Pakete (Alpine 3.24, Stand des Images):
 | Medien | gstreamer 1.28 (Grundpaket), ffmpeg-Teile über Chromium |
 | Sonstiges | sqlite, zlib, libpng, libjpeg-turbo, libgomp (OpenMP), ca-certificates |
 | Packen | `zstd` (ab Saalburg 202611261611, für `app packen --zstd`) |
-| Virtuelle Maschinen | KVM im Kernel (`/dev/kvm`, Recht `kvm`). QEMU selbst ist ab Saalburg 202612031701 **nicht** im System, sondern Werkzeug-App `qemu` (`werkzeuge = qemu`, Abschnitt 17); von 202611260908 bis dahin lag QEMU 11.0 unter `/usr/bin` und `/usr/share/qemu` |
+| Virtuelle Maschinen | KVM im Kernel (`/dev/kvm`, Recht `kvm`). QEMU selbst ist ab Saalburg 202612031701 **nicht** im System und auch keine Werkzeug-App: eine App mit `kvm = ja` bringt es selbst mit (Abschnitt 17, Beispiel VM-Läufer); von 202611260908 bis dahin lag QEMU 11.0 unter `/usr/bin` und `/usr/share/qemu` |
 | Schriften | DejaVu, Open Sans, Terminess (Nerd Font Mono, `monospace`); `fc-match monospace`/`sans-serif` folgt der Nutzerwahl; ab Saalburg 202611271230 Liberation Sans/Serif/Mono (metrisch gleich zu Arial, Times New Roman, Courier New; `/usr/share/fonts/liberation`, auch unter `/usr/share/fonts/truetype/liberation`) |
 
 Prüfen lässt sich das auf Saalburg:
@@ -1035,7 +1035,7 @@ nach dem Update.
 | 202612021217 | Rechnername (Abschnitt 18): Zustandszeile `rechner` für Läufer-Apps; Testplatz (Abschnitt 15): Zeile `rechner: <name>` wählt den Rechner |
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
 | 202612031216 | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
-| 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU. Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
+| 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU (die Werkzeug-App ist inzwischen aus dem Katalog genommen: Apps bringen QEMU selbst mit, Abschnitt 17). Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
 
 ---
 
@@ -1369,24 +1369,31 @@ Bildschirm ein, sie sind für Apps und Claude unsichtbar.
 
 ## 17. Virtuelle Maschinen (QEMU, KVM)
 
-QEMU kommt als **Werkzeug-App `qemu`** aus dem Katalog (Abschnitt 19), nicht aus dem System: Eine
-App, die virtuelle Maschinen startet, schreibt `werkzeuge = qemu` in ihre app.conf (dazu
-`saalburg = 202611271230` oder neuer – die Werkzeug-App `qemu` selbst verlangt diese Version); der
-Store installiert das Werkzeug mit. In ihrer Sandbox
-liegt es dann nur lesbar und ausführbar unter `$SAALBURG_WERKZEUG_QEMU`:
-`$SAALBURG_WERKZEUG_QEMU/bin/qemu-system-x86_64` (nur x86_64, KVM und TCG, virtio, Usernet),
-`$SAALBURG_WERKZEUG_QEMU/bin/qemu-img`, Firmware SeaBIOS und OVMF für UEFI unter
-`$SAALBURG_WERKZEUG_QEMU/usr/share/qemu` (`edk2-x86_64-code.fd`, Vorlage für die Variablen
-`edk2-i386-vars.fd`; eine beschreibbare Kopie gehört nach `$HOME`). QEMU findet seine Firmware
-selbst (relativ zum Programm), `-L` ist nicht nötig. Ohne Oberflächen- und Ton-Module (kein GTK/SDL,
-kein PulseAudio). Fehlt die Variable (Werkzeug entfernt), bitte verständlich melden („Werkzeug QEMU
-fehlt – im Store installieren“).
+**Saalburg stellt Apps kein QEMU bereit** – weder im System noch als Werkzeug-App. Eine App, die
+virtuelle Maschinen startet (`kvm = ja`), **bringt ihr QEMU selbst mit**: Programme, Bibliotheken
+(außer musl) und Firmware im eigenen Paket, gebaut so, dass sie aus dem schreibgeschützten
+Paketordner laufen und ihren Ort selbst finden (Bibliotheken über `RUNPATH` `$ORIGIN/…`; QEMU
+findet seine Firmware relativ zum Programm, wenn sie unter `../share/qemu` neben `bin/` liegt).
+Archive gehören nicht entpackt in Git, sondern in `entpacken.conf` (Abschnitt 19, z. B. mit
+`nach=qemu`). QEMU steht unter der GPL: Quellenliste, Lizenztexte und die Bauanleitung (configure-
+Aufruf, Geräteauswahl, eigene Patches) gehören ins Paket, die Quell-Archive über `quelltext.conf`
+neben das Paket (README des Katalogs).
 
-**Ab Saalburg 202612031701 gibt es kein QEMU im System** (`qemu-system-x86_64`, `qemu-img`,
-`/usr/share/qemu` fehlen). Von 202611260908 bis dahin lag es dort; Apps, die es fest unter
-`/usr/bin` oder `/usr/share/qemu` aufrufen, laufen ab 202612031701 nicht mehr – auf
-`werkzeuge = qemu` umstellen (geht schon auf älteren Systemen, ab 202611271230). Jede App mit
-`werkzeuge = qemu` darf QEMU starten – ohne KVM aber nur emuliert (TCG, langsam).
+**Beispiel: der VM-Läufer** (ab 1.9) bringt ein schlankes, aus dem Quelltext gebautes QEMU unter
+`qemu/` mit: `qemu/bin/qemu-system-x86_64` und `qemu/bin/qemu-img`, nur x86_64 mit KVM (TCG nur
+für Tests ohne KVM), nur die Maschine `q35` und die Geräte, die er braucht (Liste in
+`qemu/bau/geraete.mak`), Usernet (libslirp), ohne Oberflächen, Audio-Treiber und Module;
+Firmware SeaBIOS und OVMF unter `qemu/share/qemu` (`edk2-x86_64-code.fd`, Vorlage für die
+Variablen `edk2-i386-vars.fd`; eine beschreibbare Kopie gehört nach `$HOME`). Quellen, Lizenzen
+und Bauanleitung: `qemu/QUELLEN.txt`, `qemu/LIZENZEN/`, `qemu/bau/`. Andere Apps nutzen dieses
+QEMU nicht mit (fremde Pakete sind gesperrt), sondern bringen ihr eigenes mit – gern nach
+demselben Muster.
+
+**Geschichte:** Von Saalburg 202611260908 bis 202612031701 lag QEMU im System (`/usr/bin`,
+`/usr/share/qemu`); ab 202612031701 fehlt es dort. Danach gab es kurz eine Werkzeug-App `qemu`
+(`werkzeuge = qemu`); sie ist aus dem Katalog genommen. Apps mit `werkzeuge = qemu` oder festen
+Pfaden unter `/usr/bin` bzw. `/usr/share/qemu` auf ein eigenes QEMU im Paket umstellen. Jede App
+mit eigenem QEMU darf es starten – ohne Recht `kvm` aber nur emuliert (TCG, langsam).
 
 **Recht `kvm`** (app.conf `kvm = ja`):
 - Erst wirksam, wenn der Nutzer in den Einstellungen → Apps & Rechte den Schalter „Virtuelle
@@ -1438,18 +1445,23 @@ art      = terminal
 start    = exec /daten/apps/vmlabor/aktuell/start.sh
 kvm      = ja
 netzwerk = ja
-werkzeuge = qemu
 ram_max  = 6144M
 hintergrund = ja
 saalburg = 202611271230
 ```
 
+`apps/vmlabor/entpacken.conf` legt das eigene QEMU-Archiv (bin/, lib/, share/qemu/) nach `qemu/`:
+
 ```
-Q=$SAALBURG_WERKZEUG_QEMU
-[ -x "$Q/bin/qemu-system-x86_64" ] || { echo "Werkzeug QEMU fehlt – im Store installieren"; exit 1; }
-[ -f "$HOME/vars.fd" ] || cp "$Q/usr/share/qemu/edk2-i386-vars.fd" "$HOME/vars.fd"
+entpacken = vmlabor-qemu-1.tar.xz sha256=<hex> nach=qemu
+```
+
+```
+Q=/daten/apps/vmlabor/aktuell/qemu
+[ -x "$Q/bin/qemu-system-x86_64" ] || { echo "QEMU fehlt im Paket – App neu installieren"; exit 1; }
+[ -f "$HOME/vars.fd" ] || cp "$Q/share/qemu/edk2-i386-vars.fd" "$HOME/vars.fd"
 "$Q/bin/qemu-system-x86_64" -accel kvm -accel tcg -cpu host -m 4G -smp 4 -machine q35 \
-  -drive if=pflash,format=raw,readonly=on,file=$Q/usr/share/qemu/edk2-x86_64-code.fd \
+  -drive if=pflash,format=raw,readonly=on,file=$Q/share/qemu/edk2-x86_64-code.fd \
   -drive if=pflash,format=raw,file=$HOME/vars.fd \
   -drive file=$HOME/platte.qcow2,if=virtio -nic user,model=virtio-net-pci \
   -display none -serial unix:$XDG_RUNTIME_DIR/seriell.sock,server,nowait
@@ -1528,8 +1540,9 @@ Einstellungsseite zeigt sie auf der Karte der App, solange sie freigegeben ist.
 
 ## 19. Große Pakete und Werkzeug-Apps (ab Saalburg 202611261611)
 
-Für Werkzeuge wie Zig, Wine, QEMU (Abschnitt 17) oder später eine Bau-App: Hunderte MB, Zehntausende Dateien, und
-mehrere Apps sollen dasselbe Werkzeug nutzen, ohne es doppelt mitzubringen.
+Für Werkzeuge wie Zig, Wine oder später eine Bau-App: Hunderte MB, Zehntausende Dateien, und
+mehrere Apps sollen dasselbe Werkzeug nutzen, ohne es doppelt mitzubringen. (QEMU ist keine
+Werkzeug-App: Apps mit `kvm = ja` bringen es selbst mit, Abschnitt 17.)
 
 **Große Pakete**
 - Archive (das offizielle Zig-Archiv, Alpine-Pakete …) legt die App nicht entpackt in Git ab und

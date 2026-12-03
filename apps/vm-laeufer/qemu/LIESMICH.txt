@@ -1,0 +1,13 @@
+QEMU 11.0.5 für den VM-Läufer (Bau 11.0.5.0)
+
+Schlankes QEMU, das der VM-Läufer selbst mitbringt (Saalburg stellt Apps kein QEMU bereit).
+Nur x86_64 mit KVM (TCG nur für Tests ohne KVM), Maschine q35, die Geräte aus bau/geraete.mak,
+Usernet (libslirp), ohne Oberflächen, Audio-Treiber, Module und Hilfsprogramme mit Sonderrechten.
+
+  bin/qemu-system-x86_64, bin/qemu-img   Programme (Bibliotheken in lib/, außer musl)
+  share/qemu/                             Firmware: SeaBIOS, OVMF (edk2-x86_64-code.fd,
+                                          Vorlage der Variablen edk2-i386-vars.fd), VGA-BIOS, iPXE
+  bau/                                    Bauanleitung (bauen.sh, geraete.mak, eigene Patches)
+  QUELLEN.txt, quellen.json, LIZENZEN/    Herkunft, Lizenzen, Angebot zum Quelltext
+
+QEMU findet seine Firmware selbst (share/qemu relativ zum Programm).

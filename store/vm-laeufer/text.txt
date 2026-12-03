@@ -1,4 +1,4 @@
-Der VM-Läufer führt Saalburg-Tests in virtuellen Maschinen aus (QEMU mit KVM), ohne dass jemand daneben sitzen muss.
+Der VM-Läufer führt Saalburg-Tests in virtuellen Maschinen aus (QEMU mit KVM), ohne dass jemand daneben sitzen muss. Sein QEMU bringt er selbst mit.
 
 Er läuft nur, solange du ihn freigibst: Einstellungen → Apps & Rechte → VM-Läufer, für 1, 4 oder 8 Stunden, bis zu einem Zeitpunkt oder unbegrenzt. „Beenden“ hält ihn jederzeit an.
 
