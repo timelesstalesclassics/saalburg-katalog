@@ -293,3 +293,20 @@ License: GPL-2+
  On Debian systems, the complete text of the GNU General
  Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
 
+
+
+==== Twemoji Mozilla (farbige Emoji) ====
+Twemoji Mozilla (TwemojiMozilla.ttf, Version 0.7.0)
+Quelle: https://github.com/mozilla/twemoji-colr
+
+Emoji-Grafiken: Twemoji, Copyright Twitter, Inc. und weitere Mitwirkende
+(https://github.com/twitter/twemoji), lizenziert unter Creative Commons
+Namensnennung 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Schrift (Bauwerkzeug twemoji-colr): Copyright 2016-2018 Mozilla Foundation,
+lizenziert unter der Apache License 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Die Schrift ist unverändert eingebettet. Stilus zeichnet ihre Farbschichten
+(COLR/CPAL) selbst; im PDF wird eine Teilmenge der benutzten Glyphen eingebettet.
