@@ -60,7 +60,9 @@ Angaben in `app.conf`: `kennung`, `version`, `name`, `beschreibung`, `symbol`, `
 ab Saalburg 202611230126, also mit `saalburg = 202611230126`),
 `saalburg = JJJJMMTTHHMM` (Mindestversion von Saalburg in UTC, z. B. `202611211629`; ältere
 Systeme zeigen „Braucht Saalburg vom …“ und installieren erst nach dem System-Update),
-`kategorie` (wie in `store/`),
+`kategorie` (**Pflicht**, genau eine von `Büro`, `Kommunikation`, `Medien`, `Spiele`,
+`Werkstatt`, `Entwicklung`, `System`, `Claude-Werkzeuge` – letztere nur mit `werkzeug = ja`;
+danach ordnet Saalburg Übersicht, Einstellungen und Store, siehe `PLATTFORM.md` Abschnitt 2),
 `schliessen_frist = 20` (Sekunden 1–120, die die App beim Beenden nach der Bitte zu schließen
 bekommt, bevor `SIGTERM` kommt – z. B. für Windows-Programme unter Wine; erst ab Saalburg
 202611261611, siehe PLATTFORM.md Abschnitt 8),
@@ -80,7 +82,7 @@ das installierte Paket der Werkzeug-App nur lesbar und ausführbar ein, Pfad in
 beides erst ab Saalburg 202611261611, siehe `PLATTFORM.md` Abschnitt 19).
 
 Für die Store-Seite (nicht im Paket) optional `store/<kennung>/`:
-`info.conf` (`kategorie = Büro`, `empfohlen = ja`), `text.txt` (lange Beschreibung, höchstens
+`info.conf` (`kategorie` – wenn angegeben, wie in der `app.conf` –, `empfohlen = ja`), `text.txt` (lange Beschreibung, höchstens
 1200 Zeichen) und bis zu 4 Bildschirmfotos `*.png` (je höchstens 2 MB, alphabetisch). Sie
 kommen mit Prüfsumme in den signierten Katalog; ältere Saalburg-Versionen überspringen diese
 Zeilen.

@@ -57,7 +57,8 @@ Wayland, GPU, Ton, Lebenszyklus, Claude-Anbindung, Bibliotheken, Mindestversion)
 
 ## Store-Seite
 
-`store/<kennung>/`: `info.conf` (`kategorie`, `empfohlen` nur nach Absprache), `text.txt`
+`store/<kennung>/`: `info.conf` (`kategorie` wie in der `app.conf`, dort Pflicht – feste Liste in
+`PLATTFORM.md` Abschnitt 2; `empfohlen` nur nach Absprache), `text.txt`
 (≤ 1200 Zeichen, ohne `|`), bis zu 4 PNG in 16:9 (≤ 2 MB, alphabetisch = Reihenfolge).
 Nur echte Ansichten der App mit Beispielinhalten; Bilder nicht aus dem Netz holen.
 

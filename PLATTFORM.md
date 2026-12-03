@@ -46,6 +46,35 @@ Kennung `browser` ist für ihn reserviert, Pakete damit lehnt die App-Verwaltung
 `start` und `verbindung` dürfen höchstens 255 Zeichen lang sein. Programmdateien adressiert
 man absolut: `exec /daten/apps/<kennung>/aktuell/<datei>`.
 
+### Kategorie (`kategorie`, ab Saalburg NEUE_VERSION)
+
+Saalburg ordnet die Apps nach festen Kategorien – in der Übersicht (Windows-Taste), in
+Einstellungen → Apps & Rechte und im App-Store gleich:
+
+| `kategorie` | Für |
+|---|---|
+| `Büro` | Texte, Tabellen, Notizen, Rechnen, Buchhaltung |
+| `Kommunikation` | Mail, Messenger |
+| `Medien` | Video, Musik, Bilder, Sprachausgabe |
+| `Spiele` | Spiele |
+| `Werkstatt` | Maschinensteuerung, CAD/CAM, Bauwesen |
+| `Entwicklung` | Programmieren, Code-Plattformen, KI-Werkzeuge mit Fenster |
+| `System` | Werkzeuge für den Rechner selbst (z. B. Läufer) |
+| `Claude-Werkzeuge` | Programme für Claude (nur mit `werkzeug = ja`, Abschnitt 19): keine Kachel in der Übersicht, freigegeben unter Einstellungen → Claude |
+
+- Im öffentlichen Katalog ist `kategorie` in der `app.conf` **Pflicht** und muss genau einer
+  dieser Namen sein (Schreibweise wie in der Tabelle); `katalog_bauen.py --pruefen` lehnt eine
+  fehlende oder unbekannte Kategorie ab. `store/<kennung>/info.conf` darf sie wiederholen, nur
+  gleich.
+- Fehlt sie oder ist sie unbekannt (ältere oder private Apps), steht die App unter
+  „Sonstiges“. Die mit Saalburg gelieferten Apps stehen unter „System“.
+- Übersicht: Abschnitte „Offen“, „System“, dann Büro bis Entwicklung, „Sonstiges“ und
+  „Aufteilung“ – nur Abschnitte mit Apps. Innerhalb sortiert `reihe` (kleiner zuerst, sonst
+  50), dann der Name wie ein Mensch liest: Groß/klein egal, Ä wie A, Ö wie O, Ü wie U, ß wie
+  ss. Tippen filtert sofort nach Name und Kennung. Kacheln fallen nicht mehr still weg; wären es
+  mehr Apps, als Saalburg führt, nennt die Hinweiszeile die Zahl.
+- Ältere Saalburg-Versionen lesen `kategorie` nur für die Store-Seite.
+
 ### Kennung, Gruppen, Umgebung
 
 - **Eigene Linux-Kennung je App**: Die UID wird beim ersten Start vergeben (ab 20000) und
@@ -1005,6 +1034,7 @@ nach dem Update.
 | 202612020824 | Ton (Abschnitt 6): Abbrechen oder Pausieren einer App (ohne `snd_pcm_drain`) verwirft den Ton, der hinter `default` noch unterwegs ist, wenn keine andere App spielt – auch bei Bluetooth nur noch der Kopfhörer-Puffer |
 | 202612021217 | Rechnername (Abschnitt 18): Zustandszeile `rechner` für Läufer-Apps; Testplatz (Abschnitt 15): Zeile `rechner: <name>` wählt den Rechner |
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
+| NEUE_VERSION | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
 
 ---
 
