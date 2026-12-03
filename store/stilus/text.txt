@@ -1,9 +1,9 @@
 Stilus ist die Textverarbeitung für Saalburg. Sie öffnet Word-Dateien (.docx), lässt sie bearbeiten und speichert sie so, dass Word sie ohne Rückfrage öffnet. Textdateien (.txt) gehen ebenfalls.
 
-Die Seitenansicht zeigt das Dokument wie gedruckt, mit Zoom und Seitenumbrüchen. Formatvorlagen aus Word werden übernommen, ebenso Aufzählungen, Nummerierungen, Tabellen und eingebettete Bilder (PNG und JPEG).
+Die Seitenansicht zeigt das Dokument wie gedruckt, mit Zoom. Formatvorlagen aus Word werden übernommen, ebenso Kopf- und Fußzeilen mit Seitenzahlen, Listen, Tabellen mit Schattierung und farbigen Rahmen, hinterlegte Absätze und Bilder.
 
-Formatieren geht wie gewohnt: fett, kursiv, unterstrichen, hoch- und tiefgestellt, Schriftart, Größe, Farbe und Hervorhebung, dazu Überschriften, Blocksatz, Listen mit Ebenen, Tabellen und Seitenumbrüche. Suchen und Ersetzen, Rückgängig, Kopieren mit anderen Apps, Drucken und Sichern als PDF sind dabei. Auf Wunsch schreibt, liest und formatiert Claude Dokumente in Stilus mit. Die Tastenkürzel entsprechen dem deutschen Word, F1 zeigt sie alle.
+Formatieren geht wie gewohnt: fett, kursiv, unterstrichen, hoch- und tiefgestellt, Schriftart, Größe, Farbe und Hervorhebung, dazu Überschriften, Blocksatz, Listen mit Ebenen, Tabellen und Seitenumbrüche. Suchen und Ersetzen, Rückgängig, Kopieren mit anderen Apps, Drucken und Sichern als PDF sind dabei. Auf Wunsch schreibt, liest und formatiert Claude Dokumente in Stilus mit. F1 zeigt die Tastenkürzel, wie im deutschen Word.
 
-Kopf- und Fußzeilen, Fußnoten oder Kommentare zeigt Stilus nicht an, sie bleiben beim Speichern aber erhalten. Ungespeicherte Änderungen werden beim Ausschalten gesichert. Die Bedienoberfläche folgt dem Saalburg-Aussehen.
+Fußnoten, Kommentare und Textfelder zeigt Stilus nicht an, sie bleiben beim Speichern aber erhalten. Ungespeicherte Änderungen werden beim Ausschalten gesichert. Die Bedienoberfläche folgt dem Saalburg-Aussehen.
 
 Die Dateien liegen in den Dokumenten der App. Stilus braucht kein Internet. Alte .doc-Dateien kann es nicht öffnen.
