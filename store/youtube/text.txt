@@ -1,7 +1,9 @@
-YouTube in Saalburg: die offizielle YouTube-Seite in einem eigenen Fenster ohne Browserleiste. Suchen, Videos ansehen, Kanäle und Playlists durchstöbern, Kommentare lesen und schreiben; mit Ihrem Google-Konto auch Abos, Verlauf und „Später ansehen“. Die Anmeldung bleibt nach einem Neustart erhalten.
+YouTube in Saalburg: die offizielle YouTube-Seite in einem eigenen Fenster ohne Browserleiste. Suchen, Videos ansehen, Kanäle und Playlists durchstöbern, Kommentare lesen; mit Ihrem Google-Konto auch Abos, Verlauf und „Später ansehen“. Die Anmeldung bleibt nach einem Neustart erhalten.
 
-Saalburg-Aussehen: YouTube erscheint in Saalburgs eigenen Farben und Schrift, mit dem dunklen Grund, den Karten und dem Akzentblau der Saalburg-Seiten; YouTube wird dafür auf sein dunkles Design gestellt. Wer YouTube lieber im Original sieht, schaltet in den Einstellungen „An Saalburg angleichen“ aus.
+Saalburg-Aussehen: YouTube erscheint in Saalburgs Farben und Schrift (dazu im dunklen YouTube-Design). Wer das Original möchte, schaltet in den Einstellungen „An Saalburg angleichen“ aus.
 
-Bedienung wie gewohnt: Leertaste oder k für Pause, f für Vollbild, Pfeiltasten zum Spulen und für die Lautstärke, Strg+Plus und Strg+Minus für die Größe der Seite.
+Steuerung durch Claude: Claude kann YouTube auf Wunsch bedienen, etwa ein Video suchen und öffnen. Claude fordert die Steuerung jedes Mal mit Begründung an, Sie bestätigen am Bildschirm; sie endet, wenn Claude sie zurückgibt, nach 10 Minuten ohne Befehl oder per Klick auf „Claude steuert YouTube“ in der Leiste. Abschalten in den Einstellungen.
 
-Die App läuft wie jede Saalburg-App in ihrer eigenen Sandbox mit eigenem Browserprofil. Andere Apps und Claude sehen nicht, was Sie ansehen. Videos herunterladen geht nicht, Kommentare mit Sprachaufnahme auch nicht, weil Apps kein Mikrofon bekommen.
+Bedienung: Leertaste oder k für Pause, f für Vollbild, Pfeiltasten zum Spulen und für die Lautstärke, Strg+Plus/Minus für die Größe.
+
+Eigene Sandbox und eigenes Browserprofil; Herunterladen von Videos und Sprachkommentare gehen nicht.
