@@ -880,13 +880,39 @@ class GanzerAuftrag(unittest.TestCase):
         self.assertTrue(ok, aus)
         return [k["body"] for k in z["kommentare"].get(nr, [])]
 
-    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
-    def test_ohne_qemu_werkzeug(self):
-        """Werkzeug „qemu“ fehlt: Läufer nimmt das QEMU des Systems und sagt es im Anspruch"""
-        texte = self.auftrag_bis_fertig(12, block(abbild_manifest=self.manifest, katalog="nein"), qemu=False)
-        self.assertTrue(any(vl.MARKE_AN in t and "QEMU des Systems" in t for t in texte), texte)
+    def test_ohne_qemu_werkzeug_ziel(self):
+        """Werkzeug „qemu“ fehlt (ab 1.8 kein System-QEMU): Auftrag für diesen Rechner → rc=qemu mit
+        Grund, kein Test; Ergebnis-Zweig wie bei rc=kvm"""
+        self.zustand_rechner("eins")
+        texte = self.auftrag_bis_fertig(12, block(abbild_manifest=self.manifest, katalog="nein", rechner="eins"), qemu=False)
+        self.assertTrue(any(vl.MARKE_AN in t and "Werkzeug-App „qemu“ fehlt" in t for t in texte), texte)
         fertig = [t for t in texte if vl.MARKE_FERTIG in t]
-        self.assertTrue(fertig and "rc=0" in fertig[0] and "QEMU-WERKZEUG" not in fertig[0], texte)
+        self.assertTrue(fertig and "rc=qemu" in fertig[0] and "im Store installieren" in fertig[0], texte)
+        self.assertNotIn("QEMU des Systems", "\n".join(texte))
+
+    def test_ohne_qemu_werkzeug_ohne_ziel(self):
+        """Werkzeug „qemu“ fehlt: Auftrag ohne Ziel bleibt für andere Läufer liegen (kein Anspruch),
+        die Statuszeile sagt, was fehlt"""
+        import time
+        z = Github.zustand
+        z["issues"] = [{"number": 16, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": block(abbild_manifest=self.manifest, katalog="nein")}]
+        p = self.laeufer(qemu=False)
+        def status_ohne_qemu():
+            try:
+                with open(os.path.join(self.home, "laeufer.status")) as f:
+                    return "OHNE QEMU" in f.read()
+            except OSError:
+                return False
+        ok = self.warte(status_ohne_qemu, 30)
+        time.sleep(2)
+        with open(self.zustand_datei, "w") as f:
+            f.write("freigabe=nein\n")
+        aus = p.communicate(timeout=30)[0]
+        self.assertTrue(ok, aus)
+        self.assertIn("QEMU: FEHLT", aus)
+        self.assertEqual(z["kommentare"].get(16, []), [], aus)
+        self.assertEqual(z["issues"][0]["state"], "open")
 
     def test_ohne_kvm_kein_test(self):
         """VT-x aus (kein /dev/kvm): nicht still TCG, sondern rc=kvm mit Grund; Ergebnis-Zweig wird
