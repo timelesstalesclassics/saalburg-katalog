@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612021906.**
+**Stand: Saalburg 202612031216.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -46,7 +46,7 @@ Kennung `browser` ist für ihn reserviert, Pakete damit lehnt die App-Verwaltung
 `start` und `verbindung` dürfen höchstens 255 Zeichen lang sein. Programmdateien adressiert
 man absolut: `exec /daten/apps/<kennung>/aktuell/<datei>`.
 
-### Kategorie (`kategorie`, ab Saalburg NEUE_VERSION)
+### Kategorie (`kategorie`, ab Saalburg 202612031216)
 
 Saalburg ordnet die Apps nach festen Kategorien – in der Übersicht (Windows-Taste), in
 Einstellungen → Apps & Rechte und im App-Store gleich:
@@ -1034,7 +1034,7 @@ nach dem Update.
 | 202612020824 | Ton (Abschnitt 6): Abbrechen oder Pausieren einer App (ohne `snd_pcm_drain`) verwirft den Ton, der hinter `default` noch unterwegs ist, wenn keine andere App spielt – auch bei Bluetooth nur noch der Kopfhörer-Puffer |
 | 202612021217 | Rechnername (Abschnitt 18): Zustandszeile `rechner` für Läufer-Apps; Testplatz (Abschnitt 15): Zeile `rechner: <name>` wählt den Rechner |
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
-| NEUE_VERSION | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
+| 202612031216 | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
 
 ---
 
