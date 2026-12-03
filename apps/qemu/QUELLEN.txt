@@ -1,0 +1,88 @@
+# Quellen der Werkzeug-App qemu
+
+Fremde Software in der Werkzeug-App qemu, gebaut mit werkzeug/werkzeug_aus_alpine.py aus Alpine Linux v3.24 (x86_64, musl), eigenständig: alle Bibliotheken außer musl sind enthalten. Die Pakete sind unverändert, bis auf: RUNPATH ($ORIGIN) in 71 ELF-Datei(en), damit sie ihre mitgebrachten Bibliotheken finden, und Links als Kopien (Pakete enthalten keine Links). Vom System genutzt: werkzeug/SYSTEM.txt. Lizenztexte: LIZENZEN/. Ohne SPDX-Text (Lizenz siehe Projektseite): GPL, Public-Domain.
+
+51 Alpine-Pakete, davon 34 mit Copyleft-Lizenz.
+
+## Alpine-Pakete
+
+Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports zum angegebenen Commit, dort auch die Original-Archive (source=, mit SHA-512 in quellen.json). Kopien aller Original-Archive hält Alpine unter https://distfiles.alpinelinux.org/distfiles/v3.24/<Dateiname>. Copyleft-Lizenzen sind mit * markiert.
+
+| Paket | Version | Lizenz | aports (Commit) | Quell-Archive |
+|---|---|---|---|---|
+| brotli-libs | 1.2.1-r0 | MIT | [main/brotli@8313352127](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8313352127992a9d82e2c2024494f6c38a4dffb4/main/brotli) | https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz |
+| capstone | 5.0.9-r0 | BSD-3-Clause-Clear | [community/capstone@c9594a68fc](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c9594a68fc477caf63d30d99855239233d7dcbbe/community/capstone) | https://github.com/capstone-engine/capstone/archive/5.0.9.tar.gz |
+| e2fsprogs-libs | 1.47.4-r0 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT * | [main/e2fsprogs@8683a6972c](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8683a6972cb245fbbdb535dad6435a9930bb9374/main/e2fsprogs) | https://github.com/tytso/e2fsprogs/archive/v1.47.4.tar.gz |
+| gdbm | 1.26-r0 | GPL-3.0-or-later * | [main/gdbm@1ea0399039](https://gitlab.alpinelinux.org/alpine/aports/-/tree/1ea03990396db618edfcc8a9a0bc6b72662bac8f/main/gdbm) | https://ftp.gnu.org/gnu/gdbm/gdbm-1.26.tar.gz |
+| glib | 2.88.4-r0 | LGPL-2.1-or-later * | [main/glib@d76eb1f554](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d76eb1f5547d1294ea66305d592337d246c5a62e/main/glib) | https://download.gnome.org/sources/glib/2.88/glib-2.88.4.tar.xz<br>https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz |
+| gmp | 6.3.0-r4 | LGPL-3.0-or-later OR GPL-2.0-or-later * | [main/gmp@206e7b39f7](https://gitlab.alpinelinux.org/alpine/aports/-/tree/206e7b39f7884d62a174aba4d33a42454518c1c2/main/gmp) | https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz |
+| gnutls | 3.8.14-r0 | LGPL-2.1-or-later * | [main/gnutls@2ddf7f7a12](https://gitlab.alpinelinux.org/alpine/aports/-/tree/2ddf7f7a12d7c11b6ced9c174508b9cce9879e32/main/gnutls) | https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.14.tar.xz |
+| libaio | 0.3.113-r2 | LGPL-2.1-or-later * | [main/libaio@4efcc59469](https://gitlab.alpinelinux.org/alpine/aports/-/tree/4efcc59469af67dcd537e43b9a410a019803d643/main/libaio) | https://pagure.io/libaio/archive/libaio-0.3.113/libaio-libaio-0.3.113.tar.gz |
+| libblkid | 2.42.3-r1 | LGPL-2.1-or-later * | [main/util-linux@d98c55af59](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965/main/util-linux) | https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.3.tar.xz |
+| libbpf | 1.7.0-r1 | LGPL-2.1-only OR BSD-2-Clause * | [main/libbpf@4e52d88ee6](https://gitlab.alpinelinux.org/alpine/aports/-/tree/4e52d88ee66dfb8d4fa39818b4dc9c3325bbfe06/main/libbpf) | https://github.com/libbpf/libbpf/archive/v1.7.0/libbpf-1.7.0.tar.gz |
+| libbz2 | 1.0.8-r6 | bzip2-1.0.6 | [main/bzip2@3328384803](https://gitlab.alpinelinux.org/alpine/aports/-/tree/33283848034c9885d984c8e8697c645c57324938/main/bzip2) | https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz |
+| libcap-ng | 0.8.5-r2 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/libcap-ng@5218322ff9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5218322ff9abeee315a9a19f9be7a1440f89d042/main/libcap-ng) | https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-0.8.5.tar.gz |
+| libcom_err | 1.47.4-r0 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT * | [main/e2fsprogs@8683a6972c](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8683a6972cb245fbbdb535dad6435a9930bb9374/main/e2fsprogs) | https://github.com/tytso/e2fsprogs/archive/v1.47.4.tar.gz |
+| libdw | 0.195-r0 | GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later ) * | [main/elfutils@8f13294206](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils) | https://sourceware.org/elfutils/ftp/0.195/elfutils-0.195.tar.bz2 |
+| libeconf | 0.8.3-r0 | MIT | [main/libeconf@62db330497](https://gitlab.alpinelinux.org/alpine/aports/-/tree/62db33049768522f381410614d59c7d732f72c3a/main/libeconf) | https://github.com/openSUSE/libeconf/archive/refs/tags/v0.8.3.tar.gz |
+| libelf | 0.195-r0 | GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later ) * | [main/elfutils@8f13294206](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils) | https://sourceware.org/elfutils/ftp/0.195/elfutils-0.195.tar.bz2 |
+| libfdt | 1.7.2-r1 | GPL-2.0-or-later OR BSD-2-Clause * | [main/dtc@d7c24c471a](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d7c24c471a34de95ae5f74bc3c16077a37b6ca59/main/dtc) | https://kernel.org/pub/software/utils/dtc/dtc-1.7.2.tar.xz |
+| libffi | 3.8.2-r0 | MIT | [main/libffi@984e08e9a2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/984e08e9a209a4782964e2d926a3b76cf3b11908/main/libffi) | https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz |
+| libgcc | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
+| libidn2 | 2.3.8-r0 | GPL-2.0-or-later OR LGPL-3.0-or-later * | [main/libidn2@8240e09aa2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8240e09aa2fdd8f9979b2016be082273965aff0c/main/libidn2) | https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz |
+| libintl | 1.0-r0 | LGPL-2.1-or-later * | [main/gettext@a0b12dbf67](https://gitlab.alpinelinux.org/alpine/aports/-/tree/a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391/main/gettext) | https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz |
+| libjpeg-turbo | 3.1.3-r0 | BSD-3-Clause AND IJG AND Zlib | [main/libjpeg-turbo@5fe6bebf85](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5fe6bebf850fc964a8525c81548397c39cb6f7cd/main/libjpeg-turbo) | https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.3/libjpeg-turbo-3.1.3.tar.gz |
+| libmount | 2.42.3-r1 | LGPL-2.1-or-later * | [main/util-linux@d98c55af59](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965/main/util-linux) | https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.3.tar.xz |
+| libnl3 | 3.11.0-r0 | LGPL-2.1-or-later * | [main/libnl3@4084996615](https://gitlab.alpinelinux.org/alpine/aports/-/tree/4084996615c2a6601e26eedde99e3ae66e7d6ab7/main/libnl3) | https://github.com/thom311/libnl/releases/download/libnl3_11_0/libnl-3.11.0.tar.gz |
+| libpng | 1.6.59-r0 | Libpng | [main/libpng@8f222b50cd](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f222b50cd6e31c83f7dd69ab7c00e7471e11d4b/main/libpng) | https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz<br>https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.58-apng.patch.gz |
+| libsasl | 2.1.28-r9 | BSD-3-Clause-Attribution AND BSD-4-Clause | [main/cyrus-sasl@fac808c0fd](https://gitlab.alpinelinux.org/alpine/aports/-/tree/fac808c0fddf93e8980ec1f55972e6f69b78ba6f/main/cyrus-sasl) | https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.28/cyrus-sasl-2.1.28.tar.gz |
+| libseccomp | 2.6.1-r0 | LGPL-2.1-or-later * | [main/libseccomp@3e05bdc04e](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3e05bdc04e1cd023978e0671150ac6190076169b/main/libseccomp) | https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz |
+| libslirp | 4.9.7-r0 | BSD-3-Clause | [community/libslirp@c3bed28e2f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/c3bed28e2fd779bdcad3a19aa9ac082910da387c/community/libslirp) | https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.7/libslirp-v4.9.7.tar.gz |
+| libstdc++ | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
+| libtasn1 | 4.21.0-r0 | LGPL-2.1-or-later * | [main/libtasn1@771f180774](https://gitlab.alpinelinux.org/alpine/aports/-/tree/771f180774aa0d9d3783d7f4eb9e3788c615658b/main/libtasn1) | https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz |
+| libunistring | 1.4.2-r0 | GPL-2.0-or-later OR LGPL-3.0-or-later * | [main/libunistring@30d9f19340](https://gitlab.alpinelinux.org/alpine/aports/-/tree/30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c/main/libunistring) | https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.xz |
+| liburing | 2.14-r0 | LGPL-2.1-or-later OR MIT * | [main/liburing@b2acc93a60](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b2acc93a60ed96de5b6e3043c505744957cc7d00/main/liburing) | https://github.com/axboe/liburing/archive/refs/tags/liburing-2.14.tar.gz |
+| libuuid | 2.42.3-r1 | BSD-3-Clause | [main/util-linux@d98c55af59](https://gitlab.alpinelinux.org/alpine/aports/-/tree/d98c55af59055e6ca60fbe36e171546918709965/main/util-linux) | https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.3.tar.xz |
+| lzo | 2.10-r5 | GPL-2.0-or-later * | [main/lzo@03fe9a0a61](https://gitlab.alpinelinux.org/alpine/aports/-/tree/03fe9a0a61940d07592e897e7a5983e2c7d91fff/main/lzo) | https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz |
+| musl-fts | 1.2.7-r7 | BSD-3-Clause | [main/musl-fts@4e8cdf57b4](https://gitlab.alpinelinux.org/alpine/aports/-/tree/4e8cdf57b4b8e4d2ce691447ea0dc2fcf7c4e281/main/musl-fts) | https://github.com/void-linux/musl-fts/archive/refs/tags/v1.2.7.tar.gz |
+| nettle | 3.10.2-r0 | GPL-2.0-or-later OR LGPL-3.0-or-later * | [main/nettle@bf898e6d06](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bf898e6d067c1c0ecc0f5ff39c79fc893399acd8/main/nettle) | https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz |
+| numactl | 2.0.19-r0 | LGPL-2.1-only * | [main/numactl@ac972e48bf](https://gitlab.alpinelinux.org/alpine/aports/-/tree/ac972e48bfad3673dd72e92890f04ffd879215be/main/numactl) | https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz |
+| p11-kit | 0.26.2-r0 | BSD-3-Clause | [main/p11-kit@922ca1ffc9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/922ca1ffc9cc326f7d95b093b365e31da5cba1a9/main/p11-kit) | https://github.com/p11-glue/p11-kit/releases/download/0.26.2/p11-kit-0.26.2.tar.xz |
+| pcre2 | 10.49-r0 | BSD-3-Clause | [main/pcre2@3d497cbb32](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3d497cbb3217749c4fb85f90f3b6f7908b0c1f95/main/pcre2) | https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2 |
+| pixman | 0.46.4-r0 | MIT | [main/pixman@9337ac809a](https://gitlab.alpinelinux.org/alpine/aports/-/tree/9337ac809a431f004386ea3e279e3d55f770e7d3/main/pixman) | https://xorg.freedesktop.org/releases/individual/lib/pixman-0.46.4.tar.xz |
+| qemu | 11.0.5-r0 | GPL-2.0-only AND LGPL-2.1-only * | [community/qemu@3614ae84de](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3614ae84de5c96cee8470cc11640ee1b208c1bf1/community/qemu) | https://download.qemu.org/qemu-11.0.5.tar.xz |
+| qemu-edk2-i386-vars | 11.0.5-r0 | GPL-2.0-only AND LGPL-2.1-only * | [community/qemu@3614ae84de](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3614ae84de5c96cee8470cc11640ee1b208c1bf1/community/qemu) | https://download.qemu.org/qemu-11.0.5.tar.xz |
+| qemu-img | 11.0.5-r0 | GPL-2.0-only AND LGPL-2.1-only * | [community/qemu@3614ae84de](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3614ae84de5c96cee8470cc11640ee1b208c1bf1/community/qemu) | https://download.qemu.org/qemu-11.0.5.tar.xz |
+| qemu-system-x86_64 | 11.0.5-r0 | GPL-2.0-only AND LGPL-2.1-only * | [community/qemu@3614ae84de](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3614ae84de5c96cee8470cc11640ee1b208c1bf1/community/qemu) | https://download.qemu.org/qemu-11.0.5.tar.xz |
+| snappy | 1.2.2-r0 | BSD-3-Clause | [main/snappy@80871bcad6](https://gitlab.alpinelinux.org/alpine/aports/-/tree/80871bcad6fe1a49274344d6c8ab140ce1bab014/main/snappy) | https://github.com/google/snappy/archive/1.2.2.tar.gz<br>https://github.com/google/googletest/archive/b796f7d44681514f58a683a3a71ff17c94edb0c1.tar.gz |
+| vde2-libs | 2.3.3-r7 | GPL * | [community/vde2@85f4170a8c](https://gitlab.alpinelinux.org/alpine/aports/-/tree/85f4170a8cef6ad5b209fbac5449971784fc9811/community/vde2) | https://github.com/virtualsquare/vde-2/archive/refs/tags/v2.3.3.tar.gz |
+| xen-libs | 4.21.3-r0 | GPL-2.0-only * | [main/xen@b9f5a3e2b3](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b9f5a3e2b37177d8105ec07818f49f8ce008edd0/main/xen) | https://downloads.xenproject.org/release/xen/4.21.3/xen-4.21.3.tar.gz<br>https://download.qemu.org/qemu-10.2.4.tar.xz |
+| xz-libs | 5.8.4-r0 | GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later * | [main/xz@0c088d609f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0c088d609f9fe69eedd6b4c7f4b99cdad847c20a/main/xz) | https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.4/xz-5.8.4.tar.gz |
+| yajl | 2.1.0-r9 | MIT | [main/yajl@1c89c94632](https://gitlab.alpinelinux.org/alpine/aports/-/tree/1c89c94632dd77d4ceaa967e685350a2fcc3d301/main/yajl) | https://github.com/lloyd/yajl/archive/refs/tags/2.1.0.tar.gz |
+| zlib | 1.4-r0 | Zlib | [main/zlib@bdf501c870](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bdf501c870a92a05c097857401f69c48c4810384/main/zlib) | https://zlib.net/fossils/zlib-1.4.tar.gz |
+| zstd-libs | 1.6.0-r1 | BSD-3-Clause OR GPL-2.0-or-later * | [main/zstd@8875de0237](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8875de0237da8c118a74218f07ab60adf722e419/main/zstd) | https://github.com/facebook/zstd/archive/v1.6.0.tar.gz |
+
+## Schriftliches Angebot zum Quelltext
+
+Einige der hier aufgeführten Programme stehen unter Lizenzen, die verlangen, dass der
+vollständige, zugehörige Quelltext erhältlich ist (z. B. GNU GPL, GNU LGPL, MPL). Der Quelltext
+ist über die oben genannten Bezugsquellen öffentlich abrufbar (Alpine Linux aports mit
+Bauanleitung und Änderungen zum angegebenen Commit sowie die Original-Archive der Projekte).
+
+Darüber hinaus bieten wir an, jedem Dritten für mindestens drei Jahre nach der letzten
+Verteilung dieser Version den vollständigen, zugehörigen Quelltext (in maschinenlesbarer Form,
+einschließlich der Bauanleitungen und Änderungen) zu den in dieser Liste genannten Programmen
+zum Selbstkostenpreis der Bereitstellung auf einem üblichen Datenträger oder kostenlos zum
+Herunterladen bereitzustellen. Anfragen bitte als Issue im öffentlichen Katalog-Repository:
+https://github.com/timelesstalesclassics/saalburg-katalog/issues (Titel „Quelltext: <Paket> <Version>“, Angabe dieser Liste).
+
+## Written offer for source code
+
+Some programs listed here are licensed under terms that require the complete corresponding
+source code to be available (e.g. GNU GPL, GNU LGPL, MPL). It is publicly available from the
+sources named above (Alpine Linux aports at the stated commit and the original project
+archives). In addition, for at least three years after the last distribution of this version,
+we offer to provide any third party with the complete corresponding source code for the
+programs listed here, for the cost of physically performing the distribution or free of charge
+as a download. Please request it by opening an issue at https://github.com/timelesstalesclassics/saalburg-katalog/issues.
+

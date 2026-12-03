@@ -58,6 +58,12 @@ ihn mit dem Auftrags-Token und prüft Prüfsumme und Commit (app_commit, pax-Kop
      (Tag vm-app-<issue>-<app>), Kommentar „fertig“ mit release=, manifest= (SHA-256 von app.sha256),
      tar_sha256=, app= und version=.
 
+Eigenes QEMU (ab 1.7): Der Läufer nutzt die Werkzeug-App „qemu“ (app.conf werkzeuge = qemu): ein
+schlankes QEMU (nur x86_64, KVM, virtio, ohne Oberflächen- und Ton-Module). Saalburg gibt ihren
+Ordner als $SAALBURG_WERKZEUG_QEMU (nur lesen und ausführen); lauf.py, die Tests und bauvm.py finden
+es über PATH, SAALBURG_QEMU und SAALBURG_OVMF_CODE/_VARS. Fehlt das Werkzeug, nimmt der Läufer das
+QEMU des Systems (solange es eines gibt) und sagt es in der Statuszeile.
+
 Aufträge auch ohne Issue-Liste (ab 1.4): GitHubs Liste der Issues kann bei Störungen
 hinterherhinken, während einzelne Issues abrufbar sind. Der Läufer fragt deshalb in jeder
 Runde zusätzlich die Nummern oberhalb der höchsten bekannten einzeln ab (GET /issues/<n>,
@@ -603,6 +609,32 @@ def ohne_kvm_erlaubt():
     return os.environ.get("VM_LAEUFER_TCG") == "ja"
 
 
+def qemu_werkzeug():
+    """Ordner der Werkzeug-App „qemu“ ($SAALBURG_WERKZEUG_QEMU) oder None (dann das QEMU des Systems)"""
+    w = os.environ.get("SAALBURG_WERKZEUG_QEMU") or ""
+    if w and os.path.isabs(w) and os.access(os.path.join(w, "bin", "qemu-system-x86_64"), os.X_OK):
+        return w
+    return None
+
+
+def qemu_umgebung(env):
+    """Umgebung für lauf.py/bauvm.py: eigenes QEMU vorn im PATH, Programm und UEFI-Firmware daraus"""
+    w = qemu_werkzeug()
+    if w:
+        env["PATH"] = os.path.join(w, "bin") + ":" + env["PATH"]
+        env["SAALBURG_WERKZEUG_QEMU"] = w
+        env["SAALBURG_QEMU"] = os.path.join(w, "bin", "qemu-system-x86_64")
+        fw = os.path.join(w, "usr", "share", "qemu")
+        if os.path.isfile(os.path.join(fw, "edk2-x86_64-code.fd")):
+            env["SAALBURG_OVMF_CODE"] = os.path.join(fw, "edk2-x86_64-code.fd")
+            env["SAALBURG_OVMF_VARS"] = os.path.join(fw, "edk2-i386-vars.fd")
+    return env
+
+
+def qemu_text():
+    return "QEMU: eigenes (Werkzeug qemu)" if qemu_werkzeug() else "QEMU: des Systems (Werkzeug qemu fehlt)"
+
+
 def befehl_bauen(a, z, repo, erg, abbild, tmp):
     parallel = min(int(a.get("parallel", "1")), int(z.get("vms", "1") or 1))
     kerne = int(a.get("kerne", "0")) or int(z.get("kerne", "2") or 2)
@@ -615,7 +647,8 @@ def befehl_bauen(a, z, repo, erg, abbild, tmp):
     if a.get("ohne_ssd") == "ja":
         lauf.append("--ohne-ssd")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
-    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), abbild, HIER):
+    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), abbild, HIER) \
+            + ((qemu_werkzeug(),) if qemu_werkzeug() else ()):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
     for p in (os.path.dirname(repo), tmp, "/dev/shm", "/dev/pts"):
@@ -651,7 +684,8 @@ def bau_befehl(a, z, repo, auftrag_ordner, bauabbild, tmp, quelle=None):
     if a.get("neu") == "ja":
         bauvm.append("--neu")
     sperre = [sys.executable, "-I", os.path.join(HIER, "einsperren.py")]
-    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), bauabbild, HIER):
+    for p in ("/usr", "/lib", "/bin", "/sbin", "/etc", "/sys", "/run/netz", os.path.dirname(ZUSTAND), bauabbild, HIER) \
+            + ((qemu_werkzeug(),) if qemu_werkzeug() else ()):
         sperre += ["--lesen", p]
     sperre += ["--lesen", "/proc"]
     for p in (auftrag_ordner, cache, tmp, "/dev/shm", "/dev/pts"):
@@ -710,6 +744,7 @@ def lauf_ausfuehren(a, z, tok_lesen, auftrag_ordner, tok_auftraege=None):
     code_holen(a, tok_lesen, repo, archiv_behalten=a.get("art") == "bauen")
     env = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8", "TZ": "Europe/Berlin",
            "HOME": auftrag_ordner, "TMPDIR": tmp, "SAALBURG_LAEUFER_ZUSTAND": ZUSTAND}
+    qemu_umgebung(env)
     if bauen:
         bauvm_py = os.path.join(repo, "werkzeug", "bauvm", "bauvm.py")
         if not os.path.exists(bauvm_py):
@@ -1063,7 +1098,8 @@ def auftrag_bearbeiten(issue, owner, tok_lesen, tok_auftraege):
         return
     pfad = f"{nr}-{a['kennung']}"
     kvm, grund = kvm_pruefen()
-    kvm_text = "ja" if kvm else ("NEIN (TCG, langsam – nur Test)" if ohne_kvm_erlaubt() else f"NEIN: {grund}")
+    kvm_text = ("ja" if kvm else ("NEIN (TCG, langsam – nur Test)" if ohne_kvm_erlaubt() else f"NEIN: {grund}")) \
+        + ("" if qemu_werkzeug() else ", QEMU des Systems")
     bauen = a.get("art") in ("bauen", "app-bauen")
     app_bau = a.get("art") == "app-bauen"
     if app_bau:
@@ -1293,7 +1329,7 @@ def main():
     signal.signal(signal.SIGINT, signal_term)
     os.makedirs(ARBEIT, exist_ok=True)
     kvm, grund = kvm_pruefen()
-    sag(f"VM-Läufer startet (Aufträge: {AUFTRAG_REPO}, Code: {CODE_REPO}, KVM {'ja' if kvm else 'nein: ' + grund})")
+    sag(f"VM-Läufer startet (Aufträge: {AUFTRAG_REPO}, Code: {CODE_REPO}, KVM {'ja' if kvm else 'nein: ' + grund}, {qemu_text()})")
     owner = None
     naechste = 0.0
     while not beenden:
