@@ -64,6 +64,18 @@ Wayland, GPU, Ton, Lebenszyklus, Claude-Anbindung, Bibliotheken, Mindestversion)
 (≤ 1200 Zeichen, ohne `|`), bis zu 4 PNG in 16:9 (≤ 2 MB, alphabetisch = Reihenfolge).
 Nur echte Ansichten der App mit Beispielinhalten; Bilder nicht aus dem Netz holen.
 
+## Auf Saalburg selbst entwickeln
+
+Arbeitest du lokal auf einem Saalburg-Rechner (Claude Code dort, Zig aus der Werkzeug-App „Zig“):
+Lange Rechnungen – Bauen großer Projekte, Prüfskripte über viele Varianten, Bildberechnungen –
+kannst du mit `app auslagern` an einen anderen gekoppelten Saalburg-Rechner im Heimnetz geben und
+bekommst nur Ausgabe und Ergebnisdateien zurück. Vorher `app auslagern --info --rechner <name>`,
+für alles über ein paar Minuten `--hintergrund` (dann `status`, `abholen`, `abbrechen`). Skripte
+dafür in sich geschlossen schreiben (Eingaben und Ergebnisse im Arbeitsordner, keine festen
+Pfade, keine Fenster), Arbeit auf alle erlaubten Kerne verteilen (`SAALBURG_KERNE` bzw.
+`os.sched_getaffinity(0)`). Alles Weitere (Grenzen, Pakete, Datenschutz, Rückgabewerte) steht in
+der Claude-Anleitung des Systems (`/etc/claude-code/CLAUDE.md`). Aus der Cloud geht das nicht.
+
 ## Testen
 
 Getestet wird mit der privaten Testumgebung `timelesstalesclassics/saalburg-test`
