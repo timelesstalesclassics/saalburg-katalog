@@ -22,6 +22,16 @@ Rückmeldung an Saalburg: $XDG_RUNTIME_DIR/laeufer.status (zeigt die Einstellung
 Pause (jemand arbeitet am Rechner, „Drosseln“/„Anhalten“): keine neuen Aufträge; lauf.py
 startet keine neuen Tests. Bei „Weiterarbeiten“ (prioritaet=niedrig) geht es nachrangig weiter.
 
+Fräsen-Sperre (ab 1.10, „sperre=ja“ im Zustand: eine App meldet „nicht unterbrechen“, z. B.
+PlanetCNC während eines Programmlaufs): Die Fräse hat Vorrang. Der Läufer nimmt keine neuen
+Aufträge an, ein angenommener Auftrag startet erst nach der Sperre, und laufende Tests hält er an:
+SIGSTOP an den ganzen Lauf (lauf.py, Test-Skripte, QEMU – auch Nachkommen in eigenen
+Prozessgruppen). Statuszeile „Fräse läuft – pausiert“. Endet die Sperre, setzt er selbst fort
+(SIGCONT) und schreibt vorher Zahl und Dauer der Pausen nach $SAALBURG_LAEUFER_PAUSEN
+(„anzahl=…“, „sekunden=…“, im Auftragsordner): lauf.py verlängert damit das Zeitlimit des
+laufenden Tests und wiederholt einen Test einmal, der nach einer Pause fehlschlug (Zeitgrenzen
+in den Tests liefen während der Pause weiter). Bau-Aufträge bricht die Sperre ab (siehe unten).
+
 Mehrere Rechner: Saalburg nennt im Zustand den Rechnernamen (rechner=<name>, leer = beliebig).
 Ein Auftrag mit „rechner = <name>“ gehört nur dem Läufer dieses Rechners; Aufträge ohne
 Ziel nimmt genau ein freier Läufer. Zuteilung: Der Kommentar „angenommen“ ist der
@@ -554,6 +564,104 @@ def abbild_holen(a, tok, v="abbild", noetig=None):
 # ---------------------------------------------------------------------------
 
 laufend = None  # subprocess.Popen des Laufs
+FRAESE_TEXT = "Fräse läuft – pausiert"
+# Angehaltene Prozesse des Laufs (Fräsen-Sperre), für Fortsetzen und Beenden
+angehalten = set()
+
+
+def fraese(z=None):
+    """Fräsen-Sperre: eine App meldet „nicht unterbrechen“ (Saalburg schreibt sperre=ja)"""
+    return (zustand() if z is None else z).get("sperre") == "ja"
+
+
+def nachkommen(wurzel):
+    """PIDs aller Nachkommen von wurzel (aus /proc/<pid>/stat), ohne wurzel selbst"""
+    kinder = {}
+    try:
+        namen = os.listdir("/proc")
+    except OSError:
+        return []
+    for name in namen:
+        if not name.isdigit():
+            continue
+        try:
+            with open(f"/proc/{name}/stat") as f:
+                s = f.read()
+            ppid = int(s[s.rfind(")") + 2:].split()[1])
+        except (OSError, ValueError, IndexError):
+            continue
+        kinder.setdefault(ppid, []).append(int(name))
+    aus, offen = [], [wurzel]
+    while offen:
+        for k in kinder.get(offen.pop(), []):
+            if k not in aus:
+                aus.append(k)
+                offen.append(k)
+    return aus
+
+
+def _signal(pid, sig):
+    try:
+        os.kill(pid, sig)
+        return True
+    except (ProcessLookupError, PermissionError):
+        return False
+
+
+def lauf_anhalten(p):
+    """Ganzen Lauf anhalten (SIGSTOP): erst die Sitzung, dann jeden Nachkommen (QEMU und Tests
+    können eigene Prozessgruppen haben); wiederholt, bis kein neuer mehr dazukommt"""
+    for _ in range(5):
+        try:
+            os.killpg(p.pid, signal.SIGSTOP)
+        except (ProcessLookupError, PermissionError):
+            pass
+        neu = [x for x in [p.pid] + nachkommen(p.pid) if x not in angehalten]
+        for pid in neu:
+            if _signal(pid, signal.SIGSTOP):
+                angehalten.add(pid)
+        if not neu:
+            break
+        time.sleep(0.1)
+    return len(angehalten)
+
+
+def lauf_fortsetzen(p=None):
+    """Angehaltene Prozesse fortsetzen (SIGCONT)"""
+    if p is not None:
+        try:
+            os.killpg(p.pid, signal.SIGCONT)
+        except (ProcessLookupError, PermissionError):
+            pass
+    for pid in sorted(angehalten):
+        _signal(pid, signal.SIGCONT)
+    angehalten.clear()
+
+
+def pausen_schreiben(pfad, anzahl, sekunden):
+    """Für lauf.py: wie oft und wie lange der Lauf angehalten war (atomar ersetzt)"""
+    try:
+        with open(pfad + ".neu", "w") as f:
+            f.write(f"anzahl={anzahl}\nsekunden={sekunden:.0f}\n")
+        os.replace(pfad + ".neu", pfad)
+    except OSError:
+        pass
+
+
+def fraese_abwarten(text):
+    """Vor dem Start eines Laufs: solange die Fräse läuft, warten. False, wenn die Freigabe endet"""
+    gemeldet = False
+    while True:
+        z = zustand()
+        if z.get("freigabe") != "ja" or beenden:
+            return False
+        if not fraese(z):
+            return True
+        if not gemeldet:
+            sag(f"Fräse läuft – {text} wartet")
+            gemeldet = True
+        status(f"{FRAESE_TEXT}: {text} wartet", "Startet von selbst, sobald die Fräse fertig ist")
+        time.sleep(2)
 
 
 KVM_GET_API_VERSION = 0xAE00  # _IO(0xAE, 0x00)
@@ -751,7 +859,8 @@ def lauf_ausfuehren(a, z, tok_lesen, auftrag_ordner, tok_auftraege=None):
     bauen = a.get("art") in ("bauen", "app-bauen")
     code_holen(a, tok_lesen, repo, archiv_behalten=a.get("art") == "bauen")
     env = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8", "TZ": "Europe/Berlin",
-           "HOME": auftrag_ordner, "TMPDIR": tmp, "SAALBURG_LAEUFER_ZUSTAND": ZUSTAND}
+           "HOME": auftrag_ordner, "TMPDIR": tmp, "SAALBURG_LAEUFER_ZUSTAND": ZUSTAND,
+           "SAALBURG_LAEUFER_PAUSEN": os.path.join(auftrag_ordner, "pausen")}
     qemu_umgebung(env)
     if bauen:
         bauvm_py = os.path.join(repo, "werkzeug", "bauvm", "bauvm.py")
@@ -778,14 +887,46 @@ def lauf_ausfuehren(a, z, tok_lesen, auftrag_ordner, tok_auftraege=None):
         raise AuftragFehler("lauf.py dieses Stands kennt --raum sandbox nicht (Zweig auf main bringen)")
     if not bauen:
         befehl = test_vorbereiten(a, z, tok_lesen, repo, erg, tmp, env, auftrag_ordner)
+    # Fräse läuft schon: erst danach starten (Code und Abbild sind geholt)
+    if not fraese_abwarten(f"{'Bau' if bauen else 'Auftrag'} {a['kennung']}"):
+        return 130, erg
+    pausen_pfad = env["SAALBURG_LAEUFER_PAUSEN"]
+    pausen_n, pausen_s, pause_seit = 0, 0.0, None
     with open(os.path.join(erg, "lauf.log"), "wb") as log:
         laufend = subprocess.Popen(befehl, cwd=repo, env=env, stdout=log, stderr=subprocess.STDOUT,
                                    stdin=subprocess.DEVNULL, start_new_session=True)
+        takt = 0
         while laufend.poll() is None:
-            time.sleep(5)
+            time.sleep(1)
+            takt += 1
             z2 = zustand()
             if z2.get("freigabe") != "ja":
                 break
+            # Fräsen-Sperre: Tests anhalten (Bau-VM bricht selbst ab, rc 10 – die Fräse hat Vorrang)
+            if not bauen and fraese(z2):
+                if pause_seit is None:
+                    pause_seit = time.monotonic()
+                    pause_uhr = time.strftime("%H:%M")
+                    n = lauf_anhalten(laufend)
+                    sag(f"Fräse läuft – Auftrag {a['kennung']} angehalten ({n} Prozesse)")
+                    takt = 0
+                if takt % 5 == 0:
+                    status(f"{FRAESE_TEXT}: Auftrag {a['kennung']} angehalten seit {pause_uhr}",
+                           "Test-VMs eingefroren, keine neuen Aufträge – geht nach der Fräse von selbst weiter")
+                continue
+            if pause_seit is not None:
+                pausen_n += 1
+                pausen_s += time.monotonic() - pause_seit
+                pausen_schreiben(pausen_pfad, pausen_n, pausen_s)
+                lauf_fortsetzen(laufend)
+                sag(f"Fräse fertig – Auftrag {a['kennung']} läuft weiter (Pause {(time.monotonic() - pause_seit) / 60:.1f} min)")
+                pause_seit = None
+                takt = 0
+            if bauen and fraese(z2):
+                status(f"{FRAESE_TEXT}: Bau {a['kennung']} wird abgebrochen (die Fräse hat Vorrang)")
+                continue
+            if takt % 5:
+                continue
             stand = fortschritt_fn(erg)
             zusatz = " · Pause" if z2.get("pause") == "ja" else " · niedrige Priorität" if z2.get("prioritaet") == "niedrig" else ""
             status(f"{'Bau' if bauen else 'Auftrag'} {a['kennung']}: {stand}{zusatz}", (a["ref"] if bauen else a["tests"])[:180])
@@ -832,18 +973,30 @@ def fortschritt(erg):
 
 
 def lauf_beenden():
+    """Lauf beenden: SIGTERM an die Sitzung und alle Nachkommen (auch in eigenen Sitzungen wie
+    QEMU), angehaltene fortsetzen, nach 10 s SIGKILL an alles, was noch lebt"""
     global laufend
     if laufend is None or laufend.poll() is not None:
         return
+    baum = nachkommen(laufend.pid)
     try:
         os.killpg(laufend.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    for pid in baum:
+        _signal(pid, signal.SIGTERM)
+    # Angehalten (Fräse): erst fortsetzen, sonst kommt SIGTERM nicht an
+    lauf_fortsetzen(laufend)
+    try:
         laufend.wait(10)
-    except (ProcessLookupError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
         try:
             os.killpg(laufend.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
         laufend.wait()
+    for pid in baum + nachkommen(laufend.pid):
+        _signal(pid, signal.SIGKILL)
 
 
 # ---------------------------------------------------------------------------
@@ -1353,6 +1506,10 @@ def main():
         if z.get("freigabe") != "ja":
             sag("Freigabe beendet")
             break
+        if fraese(z):
+            status(FRAESE_TEXT, "Eine App meldet „nicht unterbrechen“ – keine neuen Aufträge; geht danach von selbst weiter")
+            time.sleep(2)
+            continue
         if z.get("pause") == "ja":
             status("Pause: jemand arbeitet am Rechner – keine neuen Aufträge")
             time.sleep(3)
@@ -1379,6 +1536,8 @@ def main():
                 owner = anfrage("/user", tok_auftraege)["login"]
             gefunden = False
             for issue in offene_auftraege(owner, tok_auftraege, z.get("rechner", "")):
+                if fraese():
+                    break  # Sperre kam während der Suche: nichts annehmen
                 if not qemu_ordner() and not (z.get("rechner") and ziel_lesen(issue.get("body") or "") == z.get("rechner")):
                     continue  # ohne QEMU: Aufträge ohne Ziel anderen Läufern lassen
                 gefunden = True
