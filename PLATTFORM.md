@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612031701.**
+**Stand: Saalburg 202612041014.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -695,6 +695,10 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   werden nicht eingespielt und nicht neu gestartet; der Einschaltknopf fragt „<App> läuft –
   wirklich ausschalten?“ (der zweite Druck schaltet nicht sofort aus); die Befehle
   `neustart`/`ausschalten` lehnen ab; geplante Claude-Aufträge warten, Läufer-Apps machen Pause.
+  Ab Saalburg 202612041014 hält die Sperre auch externe Arbeit an: Läufer-Apps bekommen
+  `sperre=ja` (Abschnitt 18), der Testplatz nimmt keine Aufträge an und beendet laufende
+  Test-Apps (Abschnitt 15), Rechenaufträge anderer Rechner werden angehalten; die Leiste zeigt
+  dazu „Fräse läuft – Läufer, Testplatz, Rechenaufträge pausiert“ (nur, was gerade an ist).
   Schaltet der Nutzer trotzdem aus (oder fällt der Strom aus), gilt wie immer `schliessen_frist`.
 - **Lesbar für alle**: `/run/sperre/stand` (eine Zeile je App:
   `<kennung>\t<bis ms>\t<seit ms>\t<datei|unklar|befehl>\t<Name>\t<Grund>`, leer = frei; ohne
@@ -1036,6 +1040,7 @@ nach dem Update.
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
 | 202612031216 | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
 | 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU (die Werkzeug-App ist inzwischen aus dem Katalog genommen: Apps bringen QEMU selbst mit, Abschnitt 17). Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
+| 202612041014 | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
 
 ---
 
@@ -1101,6 +1106,13 @@ beginnen Blöcke mit `starten`, `neu-laden`, `warten-auf-fenster`, `foto`, `klic
 ohne Ton einer App); andere Blöcke laufen sofort. Ein wartender Block bekommt einmal den Kommentar
 „wartet, bis der Rechner frei ist“ und startet dann von selbst – nicht neu stellen. Ein Block, der
 schon läuft, läuft weiter (tippt der Eigentümer dann ins Testfenster, greift der Sichtschutz).
+
+**Fräse läuft** (ab Saalburg 202612041014): Meldet eine App auf dem Rechner „nicht unterbrechen“
+(Abschnitt 8), nimmt der Testplatz keine Blöcke an und beendet laufende Test-Apps; ein Block, der
+gerade läuft, bricht vor dem nächsten Befehl ab („Fräse läuft – Rest übersprungen“). Das Issue
+bekommt einmal den Kommentar „wartet: Fräse läuft“; die Freischaltung bleibt, und nach der Fräse
+starten die offenen Blöcke von selbst – nicht neu stellen. Eine Test-App muss danach mit
+`starten` neu gestartet werden (ihr Zustand ist weg).
 
 **Aufräumen.** Sind alle Blöcke eines Issues beantwortet und kam 24 Stunden lang nichts Neues
 dazu, schließt der Testplatz das Issue mit dem Kommentar „alle Aufträge beantwortet …
@@ -1510,6 +1522,7 @@ alle paar Sekunden reicht), Zeilen `schlüssel=wert`:
 | `kvm` | `ja`: Recht „Virtuelle Maschinen“ ist jetzt an. Fehlt der App trotzdem der Zugriff auf `/dev/kvm` (Recht erst nach ihrem Start eingeschaltet), soll sie sich zwischen zwei Aufträgen beenden – Saalburg startet sie nach 30 s mit dem Recht neu (ab 202611262215) |
 | `vms`, `kerne`, `ram_mb` | VMs gleichzeitig, Kerne je VM, RAM je VM (MB) – vom Nutzer gewählt |
 | `kerne_gesamt`, `ram_gesamt_mb` | Grenzen der ganzen App: `cpu.max` (höchstens N−1 Kerne) und `memory.max` (VMs × (RAM + 512 MB) + 768 MB) |
+| `sperre` | `ja`: eine App meldet „nicht unterbrechen“ (Abschnitt 8); dann steht auch `pause=ja`, und Saalburg drosselt mindestens (`cpu.idle`, ein Kern). Die App soll keine Aufträge annehmen und laufende Arbeit anhalten, bis `sperre=nein` (der VM-Läufer hält seine VMs mit SIGSTOP an und setzt danach fort); Zeitgrenzen der laufenden Arbeit um die Pause verlängern |
 | `rechner` | Name dieses Rechners, den der Nutzer in Einstellungen → System & Updates wählt (sonst von Saalburg aus der Hardware abgeleitet); leer = ohne Namen. Für Apps, die Arbeit unter mehreren Rechnern aufteilen: Aufträge mit Ziel nur annehmen, wenn es dieser Name ist (ab 202612021217; fehlt die Zeile, wie leer) |
 
 **Ressourcen und Nutzung**: `memory.max` setzt Saalburg aus der Einstellung (das `ram_max` der
