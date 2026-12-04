@@ -92,6 +92,11 @@ RAM_AB = 202611270915
 # Feste Kategorien (Saalburg: Übersicht, Einstellungen → Apps & Rechte, App-Store; PLATTFORM.md)
 KATEGORIEN = ("Büro", "Kommunikation", "Medien", "Spiele", "Werkstatt", "Entwicklung", "System", "Claude-Werkzeuge")
 UNTERBRECHUNG_AB = 202611301537
+# Rechenaufträge für Apps (PLATTFORM.md Abschnitt 20): app.conf auslagern = ja.
+# NEUE_VERSION: beim Veröffentlichen des System-Updates die Nummer aus PLATTFORM.md Abschnitt 13
+# eintragen; bis dahin lehnt der Bau Apps mit auslagern = ja ab (kein System kennt es)
+AUSLAGERN_AB = 999999999999
+BEKANNT |= {"auslagern"}
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 
 # Saalburg-Version, ab der OSAPP2 (komprimierte Pakete) und werkzeug/werkzeuge gelten
@@ -244,6 +249,12 @@ def conf_lesen(text, ordnername):
         fehler(f"{ordnername}: kvm = ja oder nein")
     if werte.get("kamera", "nein") not in ("ja", "nein"):
         fehler(f"{ordnername}: kamera = ja oder nein")
+    # Rechenaufträge für Apps: ja/nein, erst ab der Version, die es kennt (ältere lehnen die Angabe ab)
+    if werte.get("auslagern", "nein") not in ("ja", "nein"):
+        fehler(f"{ordnername}: auslagern = ja oder nein")
+    if werte.get("auslagern") == "ja" and saalburg_von(werte) < AUSLAGERN_AB:
+        fehler(f"{ordnername}: auslagern = ja braucht saalburg = {AUSLAGERN_AB} (oder neuer, PLATTFORM.md Abschnitt 20)"
+               if AUSLAGERN_AB < 999999999999 else f"{ordnername}: auslagern = ja: das System-Update dafür ist noch nicht veröffentlicht")
     if werte.get("kvm") == "ja" and (werte.get("netzwerk", "").startswith("lan:") or "netz_ziele" in werte):
         fehler(f"{ordnername}: kvm = ja geht nicht mit LAN-Zielen (netzwerk = lan:…, netz_ziele)")
     # Schließ-Frist: Sekunden 1–120 (wie Saalburg beim Installieren prüft)

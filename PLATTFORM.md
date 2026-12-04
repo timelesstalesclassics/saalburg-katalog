@@ -206,6 +206,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `OEFFNEN [Titel]` | Die Dateien-Seite geht auf; der Nutzer wählt eine Datei (Enter). Der Dateidienst kopiert sie nach `$HOME/Dokumente/<Name>` (eine gleichnamige alte Kopie wandert in deren `.Papierkorb`). Wählt er eine Datei aus den eigenen Dokumenten, wird nichts kopiert. | `OK <Pfad>` oder `ABBRUCH` |
 | `SPEICHERN <Datei>[\t<Titel>]` | `<Datei>` ist ein Pfad relativ zu `Dokumente` und muss dort liegen. Der Nutzer öffnet den Zielordner und drückt F5. Gibt es das Ziel schon, bleibt die Auswahl offen (nie überschreiben). | `OK <Ort>/<Name>` oder `ABBRUCH` |
 | `MELDEN <Titel>\t<Text>` | Meldung kurz in der Leiste (8 s, ohne Ton, höchstens eine je Sekunde und App) | `OK` |
+| `RECHNEN_RECHNER`, `RECHNEN_STARTEN <json>`, `RECHNEN_STATUS [nr]`, `RECHNEN_ABHOLEN <nr>`, `RECHNEN_ABBRECHEN <nr>` (Mindestversion: Abschnitt 13) | Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – nur mit `auslagern = ja` und eingeschaltetem Recht (Abschnitt 20) | `OK <json>`, `NICHT_VERFUEGBAR <Grund>` oder `FEHLER …` |
 | `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
@@ -315,8 +316,8 @@ Eine App liest ihre aktuelle Grenze aus `/sys/fs/cgroup/apps/<kennung>/memory.ma
 Caches danach richten (z. B. 70 % davon).
 
 Der Nutzer kann jedes Recht in den Einstellungen abschalten (Netzwerk, GPU, Ton, Drucken,
-Hintergrund, Aussehen) und die Steuerung durch Claude sowie virtuelle Maschinen (`kvm`) und die
-Kamera (`kamera`) einschalten. Eine App muss damit leben, dass ein
+Hintergrund, Aussehen) und die Steuerung durch Claude sowie virtuelle Maschinen (`kvm`), die
+Kamera (`kamera`) und Rechenaufträge an gekoppelte Rechner (`auslagern`, Abschnitt 20) einschalten. Eine App muss damit leben, dass ein
 Recht fehlt.
 
 ---
@@ -972,7 +973,7 @@ Diese Befehle laufen als claude (oder ein anderer Benutzer), ohne root:
 | `app store liste` bzw. `app store daten` | Kataloge lesen (lesbar bzw. maschinenlesbar) |
 | `app installieren <paket.osapp> [<werkzeug.osapp> …]`, `app store installieren <k>` | installieren; **der Nutzer bestätigt am Bildschirm**. Fehlende Werkzeuge der App kommen im selben Dialog mit (der Store holt sie aus dem Katalog) |
 | `app liste`, `app zurueck <k>`, `app entfernen <k> [--daten]` | installierte Apps; Änderungen nur mit Bestätigung (`--daten` löscht auch `$HOME` der App) |
-| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `steuerung`) |
+| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `auslagern`, `steuerung`) |
 | `app einstellung <k> claude ja\|=<version> <N>h` bzw. `… claude nein`, `app werkzeuge [beenden <k>\|alle]` | Werkzeug-App für Claude freigeben (auf Zeit) – nur mit Bestätigung; Werkzeug-Apps, Freigaben, laufende Werkzeug-Bereiche (Abschnitt 19, ab Saalburg 202611271230) |
 | `app verbindungen`, `app verbinden <k>` | MCP-Verbindungen zu Apps |
 | `app steuerung anfordern <k> "<Begründung>"`, `app steuerung zurueckgeben <k>`, `app steuerung stand [k]` | Steuerung bei Bedarf (der Nutzer bestätigt am Bildschirm) |
@@ -1040,6 +1041,7 @@ nach dem Update.
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
 | 202612031216 | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
 | 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU (die Werkzeug-App ist inzwischen aus dem Katalog genommen: Apps bringen QEMU selbst mit, Abschnitt 17). Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
+| NEUE_VERSION | Rechenaufträge für Apps (Abschnitt 20): app.conf `auslagern = ja` (aus, bis der Nutzer es einschaltet; nur installierte Apps), Dienst der Oberfläche `RECHNEN_RECHNER`, `RECHNEN_STARTEN`, `RECHNEN_STATUS`, `RECHNEN_ABHOLEN`, `RECHNEN_ABBRECHEN` (Antwort `NICHT_VERFUEGBAR`, wenn es gerade nicht geht – dann rechnet die App selbst), Ergebnis nach `$HOME/auslagern/<nr>/`; Zeilen an den Dienst bis 8 KB; Python: `saalburg_dienst.rechner()`, `rechnen_starten()` …; Zig: `beispiele/saalburg_rechnen.zig` |
 | 202612041014 | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
 
 ---
@@ -1680,3 +1682,101 @@ saalburg  = 202611261611
 
 **Noch nicht**: ein Sysroot mit Kopfdateien des Systems (Wayland, EGL, GLES, ALSA) für native
 Apps auf dem Gerät. Bis dahin baut man native Apps mit `saalburg-test sysroot` auf dem Rechner.
+
+---
+
+## 20. Rechenaufträge für Apps (`auslagern = ja`)
+
+Saalburg-Rechner im Heimnetz lassen sich am Bildschirm miteinander koppeln (Einstellungen →
+Rechenaufträge, auf beiden Rechnern). Ein gekoppelter Rechner kann dann Rechenarbeit übernehmen:
+er bekommt ein Programm und Dateien, rechnet in einer eigenen Sandbox und schickt Ausgabe,
+Rückgabewert und neue Dateien zurück. Eine **rechenintensive App** kann das selbst nutzen, wenn
+sie es anfordert und der Nutzer es erlaubt. Mindestversion: Abschnitt 13, Zeile
+„Rechenaufträge für Apps“.
+
+### Recht
+
+- app.conf: `auslagern = ja`. Im Installationsdialog steht „Rechnen auf gekoppelten Rechnern:
+  möglich (aus, bis du es in den Einstellungen einschaltest)“.
+- Der Nutzer schaltet es unter Einstellungen → Apps & Rechte („Auslagern“) ein oder bestätigt
+  `app einstellung <kennung> auslagern ja` am Bildschirm. Es gilt sofort und lässt sich jederzeit
+  wieder abschalten. Nur installierte Apps; Test-Apps auf dem Testplatz nie.
+- Koppeln, „Aufträge annehmen“ und die Grenzen (RAM, Kerne, Dauer, Plattenplatz, gleichzeitig,
+  Priorität „hoch“) stellt der Nutzer auf jedem Rechner selbst ein. Eine App kann daran nichts
+  ändern.
+
+### Schnittstelle
+
+Über den Dienst der Oberfläche (`$SAALBURG_DIENST`, Abschnitt 3): eine Verbindung je Anfrage,
+eine Zeile hin (bis 8 KB), eine Zeile zurück. Antworten:
+
+- `OK <json>`: erledigt (Inhalt siehe unten).
+- `NICHT_VERFUEGBAR <Grund>`: geht gerade nicht – kein Recht, Recht aus, kein Rechner gekoppelt,
+  kein gekoppelter Rechner erreichbar oder bereit („Aufträge annehmen“ aus, dort läuft etwas,
+  das nicht unterbrochen werden darf). **Die App rechnet dann selbst.**
+- `FEHLER <Grund>`: die Anfrage ist falsch (Datei nicht erlaubt, Grenze überschritten, Nummer
+  unbekannt …). Ältere Saalburg-Versionen antworten auf `RECHNEN_*` mit „FEHLER unbekannter
+  Befehl“ – auch dann selbst rechnen.
+
+| Anfrage | Antwort (`OK …`) |
+|---|---|
+| `RECHNEN_RECHNER` | `{version, schnittstelle, name, rechner: [{name, erreichbar, annehmen, version, fraese, nutzung, laufend, warteschlange, kerne_rechner, ram_rechner_mb, grenzen: {ram_mb, kerne, dauer_min, platz_mb, gleichzeitig, hoch}, grund}]}` – fragt jeden gekoppelten Rechner (bis etwa 30 s, wenn einer aus ist) |
+| `RECHNEN_STARTEN {"programm": …, "args": […], "dateien": […], "rechner": "", "prio": "niedrig", "ram_mb": …, "kerne": …, "dauer_s": …}` | `{nr, eingabe_bytes, dateien}` – Auftrag im Hintergrund übergeben; `rechner` leer: der erste, der annimmt; ohne `ram_mb`/`kerne`/`dauer_s` gelten die Grenzen des Ziels |
+| `RECHNEN_STATUS [nr]` | `{auftraege: [{nr, rechner, stand, zustand, start, ausgabe, ergebnis}]}` – `stand`: `wartet`, `laeuft`, `angehalten`, `fertig`, `abgelehnt`, `verloren` |
+| `RECHNEN_ABHOLEN <nr>` | `{nr, fertig, stand, zustand, ordner, ausgabe_neu, fehler_neu}`, fertig zusätzlich `code`, `signal`, `grund`, `dateien` |
+| `RECHNEN_ABBRECHEN <nr>` | `{nr, text}` – drüben beendet; danach liefert `RECHNEN_ABHOLEN` „abgebrochen“ und das Teilergebnis |
+
+**Programm**: eine Datei aus dem eigenen Paket – relativ zum Paket (`bin/rechne`) oder absolut
+(`/daten/apps/<kennung>/aktuell/bin/rechne`). Sie geht mit (im Arbeitsordner als
+`.programm/<name>`, ausführbar) und startet drüben dort mit `args`. Am sichersten ist ein
+**statisch gelinktes** Programm (z. B. Zig mit `-target x86_64-linux-musl`): es läuft unabhängig
+von der Saalburg-Version des anderen Rechners. Ein Skript mit `#!/bin/sh` oder `#!/usr/bin/python3`
+geht auch (System-Python mit numpy, SciPy, Pillow, PyYAML, numba).
+
+**Dateien**: nur aus dem eigenen Paket (`/daten/apps/<kennung>/…`) und dem eigenen Datenordner
+(`$HOME/…`, relative Pfade gelten dort). Keine Links (in keinem Pfadteil), kein „..“, nur
+gewöhnliche Dateien und Ordner; alles andere – auch `/tmp/…` (nimm `$HOME/tmp/…`) und fremde
+Ordner – lehnt Saalburg mit `FEHLER` ab. Im Arbeitsordner liegen sie unter ihrem Namen, ein
+Ordner mit seinem Inhalt; `ordner/` (mit Schrägstrich) legt nur den Inhalt ab.
+
+**Ergebnis**: `RECHNEN_ABHOLEN` hängt neue Ausgabe an `$HOME/auslagern/<nr>/ausgabe.txt` und
+`fehler.txt` an; ist der Auftrag fertig, kommen die neuen und geänderten Dateien des
+Arbeitsordners nach `$HOME/auslagern/<nr>/ergebnis/` (nur gewöhnliche Dateien) und der Auftrag
+ist danach weg. Saalburg schreibt nur dorthin. Aufräumen ist Sache der App. Nicht abgeholte
+Aufträge löscht Saalburg nach 7 Tagen.
+
+### Bibliotheken
+
+- **Zig**: `beispiele/saalburg_rechnen.zig` (eine Datei, Zig 0.16, nur Systemaufrufe, keine
+  Allokation: jede Funktion bekommt einen Puffer des Aufrufers): `rechner()`, `starten(auftrag)`,
+  `status(nr)`, `abholen(nr)`, `abbrechen(nr)`; jede liefert `.ok`, `.nicht_verfuegbar` oder
+  `.fehler`. Beispiel-App: `beispiele/zig-auslagern/` (Mandelbrot in Kacheln, ausgelagert oder
+  selbst; dasselbe statische Programm ist App und Rechenprogramm).
+- **Python**: `saalburg_dienst.rechner()`, `rechnen_starten(programm, args, dateien, …)` → Nummer,
+  `rechnen_status([nr])`, `rechnen_abholen(nr)`, `rechnen_abbrechen(nr)`; nicht verfügbar:
+  Ausnahme `saalburg_dienst.NichtVerfuegbar`.
+
+Jede Anfrage wartet auf ihre Antwort (Starten so lange, wie das Übergeben der Dateien dauert).
+In einer App mit Fenster in einem eigenen Thread aufrufen. Abholen etwa alle paar Sekunden.
+
+### Regeln drüben
+
+- Dieselbe Sandbox wie für Rechenaufträge von Claude: eigene Kennung je Auftrag, nur der
+  Arbeitsordner und ein eigenes `/tmp` sind schreibbar, das System nur lesbar, fremde Prozesse
+  unsichtbar; **kein Netz** (weder LAN noch Internet), kein Bildschirm, kein Ton, keine GPU.
+- Die Grenzen des anderen Rechners gelten (RAM, Kerne, Höchstdauer, Plattenplatz); über der
+  Grenze wird abgelehnt, nicht gekürzt. `SAALBURG_KERNE` nennt die erlaubten Kerne (ebenso
+  `os.sched_getaffinity`, `PYTHON_CPU_COUNT`, `OMP_NUM_THREADS`).
+- Priorität `niedrig` (Vorgabe: rechnet nur, wenn dort sonst nichts will), `normal`, `hoch`
+  (nur, wenn dort erlaubt).
+- Ist der andere Rechner belegt, wartet der Auftrag in einer Reihe (`stand: wartet`). Läuft dort
+  etwas, das nicht unterbrochen werden darf (z. B. eine Maschinensteuerung, Abschnitt 8), nimmt er
+  nichts Neues an und hält laufende Aufträge an (`stand: angehalten`), bis es vorbei ist.
+- Der andere Rechner zeigt „Rechnet für <rechner> (App <Name>)“. Arbeitsordner und Daten werden
+  danach gelöscht.
+- Höchstens 4 offene (nicht abgeholte) Aufträge je App. Nur die App selbst sieht ihre Aufträge;
+  Claude und andere Apps nicht.
+
+**Gut einfügen**: Arbeit in Stücke teilen, die je ein Auftrag sind; nicht mehr Kerne verlangen,
+als die Grenze erlaubt; Ergebnisse in Dateien schreiben (keine riesige Ausgabe); immer einen
+Weg haben, selbst zu rechnen.
