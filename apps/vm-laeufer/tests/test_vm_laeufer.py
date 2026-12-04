@@ -29,6 +29,14 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 APP_COMMIT = "fedcba9876543210fedcba9876543210fedcba98"
 
 
+def vl_lesen(pfad):
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
 def block(**w):
     werte = {"kennung": "abc123def0", "ref": "vm-laeufer", "commit": COMMIT, "abbild_lauf": "77",
              "abbild_artefakt": "4242", "abbild_manifest": "0" * 64, "tests": "werkzeug/test_a.py; werkzeug/test_b.py --x",
@@ -323,6 +331,16 @@ open(os.path.join(erg, "zusammenfassung.txt"), "w").write(
 json.dump({"tests": [{"status": "ok"}]}, open(os.path.join(erg, "ergebnis.json"), "w"))
 os.makedirs(os.path.join(erg, "01-test_a"))
 open(os.path.join(erg, "01-test_a", "bild.png"), "wb").write(b"\x89PNG-test")
+# Fräsen-Sperre: ein „Test“ (eigene Sitzung wie QEMU) zählt, bis die Datei „ende“ da ist
+z = dict(l.split("=", 1) for l in open(os.environ["SAALBURG_LAEUFER_ZUSTAND"]).read().splitlines() if "=" in l)
+if z.get("testpause") == "ja":
+    ordner = os.path.dirname(g.wurzel)
+    kind = subprocess.Popen([sys.executable, "-c",
+        "import os,sys,time\nn=0\nwhile not os.path.exists(sys.argv[1]+'/ende'):\n n+=1\n"
+        " open(sys.argv[1]+'/zaehler','w').write(str(n))\n time.sleep(0.1)\n", ordner], start_new_session=True)
+    kind.wait()
+    pausen = open(os.environ["SAALBURG_LAEUFER_PAUSEN"]).read().split() if os.path.exists(os.environ["SAALBURG_LAEUFER_PAUSEN"]) else []
+    open(os.path.join(erg, "zusammenfassung.txt"), "a").write("pausen=" + ",".join(pausen) + "\n")
 '''
 
 
@@ -369,6 +387,14 @@ rootfs = open(os.path.join(g.bauabbild, "rootfs.sqfs"), "rb").read().decode()
 open(os.path.join(g.cache, "probe"), "w").write("cache")
 os.makedirs(g.bericht, exist_ok=True)
 info = f"{tok} links={links} rootfs={rootfs} kerne={g.kerne} ram={g.ram} neu={g.neu} zeitlimit={g.zeitlimit}"
+if z.get("testwarte") == "ja":
+    # wie bauvm.py: liest den Zustand während des Baus, bricht bei der Fräsen-Sperre ab
+    import time
+    for _ in range(300):
+        z = dict(l.split("=", 1) for l in open(os.environ["SAALBURG_LAEUFER_ZUSTAND"]).read().splitlines() if "=" in l)
+        if z.get("sperre") == "ja":
+            break
+        time.sleep(0.1)
 if z.get("sperre") == "ja":
     open(os.path.join(g.bericht, "zusammenfassung.txt"), "w").write("abgebrochen: Fräse " + info + "\n")
     sys.exit(10)
@@ -762,11 +788,126 @@ class GanzerAuftrag(unittest.TestCase):
         """Fräsen-Sperre während des Baus: rc=fraese, kein Release"""
         z = Github.zustand
         with open(self.zustand_datei, "w") as f:
-            f.write("freigabe=ja\npause=nein\nvms=1\nkerne=2\nram_mb=3072\nsperre=ja\n")
-        texte = self.auftrag_bis_fertig(22, bau_block(bauabbild_manifest=self.bau_manifest, neu="nein"))
+            f.write("freigabe=ja\npause=nein\nvms=1\nkerne=2\nram_mb=3072\ntestwarte=ja\n")
+        z["issues"] = [{"number": 22, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": bau_block(bauabbild_manifest=self.bau_manifest, neu="nein")}]
+        p = self.laeufer()
+        try:
+            # Bau läuft (Statuszeile), dann meldet eine App „nicht unterbrechen“
+            st = os.path.join(self.home, "laeufer.status")
+            self.assertTrue(self.warte(lambda: "Bau-VM" in vl_lesen(st), 60))
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=ja\npause=ja\nvms=1\nkerne=2\nram_mb=3072\ntestwarte=ja\nsperre=ja\n")
+            ok = self.warte(lambda: z["issues"][0]["state"] == "closed", 60)
+        finally:
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            aus = p.communicate(timeout=30)[0]
+        self.assertTrue(ok, aus)
+        texte = [k["body"] for k in z["kommentare"].get(22, [])]
         fertig = [t for t in texte if vl.MARKE_FERTIG in t]
         self.assertTrue(fertig and "rc=fraese" in fertig[0] and "Fräse" in fertig[0], texte)
         self.assertNotIn("release", z)
+
+    def test_fraese_keine_auftraege(self):
+        """Fräsen-Sperre vor dem Auftrag: nichts angenommen, keine Abfrage, Statuszeile; danach
+        nimmt der Läufer den Auftrag von selbst"""
+        import time
+        z = Github.zustand
+        with open(self.zustand_datei, "w") as f:
+            f.write("freigabe=ja\npause=ja\nsperre=ja\nvms=2\nkerne=2\nram_mb=3072\n")
+        z["issues"] = [{"number": 31, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": block(abbild_manifest=self.manifest, katalog="nein")}]
+        p = self.laeufer()
+        try:
+            time.sleep(5)
+            self.assertEqual(z["anfragen"], [], "während der Fräse keine Abfrage")
+            with open(os.path.join(self.home, "laeufer.status")) as f:
+                self.assertIn("Fräse läuft – pausiert", f.read())
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\n")
+            ok = self.warte(lambda: z["issues"][0]["state"] == "closed", 90)
+        finally:
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            aus = p.communicate(timeout=30)[0]
+        self.assertTrue(ok, aus)
+        fertig = [k["body"] for k in z["kommentare"].get(31, []) if vl.MARKE_FERTIG in k["body"]]
+        self.assertTrue(fertig and "rc=0" in fertig[0], fertig)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_fraese_haelt_tests_an(self):
+        """Fräsen-Sperre während der Tests: ganzer Lauf angehalten (auch ein Test in eigener Sitzung),
+        Statuszeile „Fräse läuft – pausiert“; danach fortgesetzt, Pausen für lauf.py, rc=0"""
+        import time
+        z = Github.zustand
+        grund = "freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\ntestpause=ja\n"
+        with open(self.zustand_datei, "w") as f:
+            f.write(grund)
+        z["issues"] = [{"number": 32, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": block(abbild_manifest=self.manifest, katalog="nein")}]
+        ordner = os.path.join(self.home, "arbeit", "auftrag")
+        zaehler = os.path.join(ordner, "zaehler")
+
+        def zahl():
+            try:
+                return int(vl_lesen(zaehler) or 0)
+            except ValueError:
+                return 0
+        p = self.laeufer()
+        try:
+            self.assertTrue(self.warte(lambda: zahl() > 3, 60), "Test zählt nicht")
+            with open(self.zustand_datei, "w") as f:
+                f.write(grund.replace("pause=nein", "pause=ja") + "sperre=ja\n")
+            st = os.path.join(self.home, "laeufer.status")
+            self.assertTrue(self.warte(lambda: "Fräse läuft – pausiert" in vl_lesen(st), 15))
+            time.sleep(1.5)
+            n1 = zahl()
+            time.sleep(3)
+            self.assertEqual(zahl(), n1, "Test läuft trotz Fräse weiter")
+            with open(st) as f:
+                self.assertIn("angehalten", f.read())
+            with open(self.zustand_datei, "w") as f:
+                f.write(grund)
+            self.assertTrue(self.warte(lambda: zahl() > n1 + 3, 20), "nach der Fräse nicht fortgesetzt")
+            open(os.path.join(ordner, "ende"), "w").close()
+            ok = self.warte(lambda: z["issues"][0]["state"] == "closed", 60)
+        finally:
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            aus = p.communicate(timeout=30)[0]
+        self.assertTrue(ok, aus)
+        fertig = [k["body"] for k in z["kommentare"].get(32, []) if vl.MARKE_FERTIG in k["body"]]
+        self.assertTrue(fertig and "rc=0" in fertig[0] and "pausen=anzahl=1,sekunden=" in fertig[0], (fertig, aus))
+        self.assertIn("Fräse läuft – Auftrag", aus)
+        self.assertIn("Fräse fertig", aus)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_fraese_freigabe_endet(self):
+        """Freigabe endet während der Fräsen-Pause: Lauf fortgesetzt und beendet (kein Rest bleibt
+        angehalten), rc=aus"""
+        z = Github.zustand
+        grund = "freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\ntestpause=ja\n"
+        with open(self.zustand_datei, "w") as f:
+            f.write(grund)
+        z["issues"] = [{"number": 33, "title": "x", "state": "open", "user": {"login": "besitzer"},
+                        "body": block(abbild_manifest=self.manifest, katalog="nein")}]
+        zaehler = os.path.join(self.home, "arbeit", "auftrag", "zaehler")
+        p = self.laeufer()
+        try:
+            self.assertTrue(self.warte(lambda: os.path.exists(zaehler), 60))
+            with open(self.zustand_datei, "w") as f:
+                f.write(grund + "sperre=ja\n")
+            st = os.path.join(self.home, "laeufer.status")
+            self.assertTrue(self.warte(lambda: "angehalten" in vl_lesen(st), 15))
+        finally:
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=nein\n")
+            aus = p.communicate(timeout=40)[0]
+        self.assertEqual(p.returncode, 0, aus)
+        # kein Prozess des Laufs bleibt (angehalten) übrig
+        r = subprocess.run(["pgrep", "-f", os.path.join(self.home, "arbeit")], capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "", aus)
 
     def test_bauen_falsches_bauabbild(self):
         z = Github.zustand
