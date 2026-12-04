@@ -93,9 +93,9 @@ RAM_AB = 202611270915
 KATEGORIEN = ("Büro", "Kommunikation", "Medien", "Spiele", "Werkstatt", "Entwicklung", "System", "Claude-Werkzeuge")
 UNTERBRECHUNG_AB = 202611301537
 # Rechenaufträge für Apps (PLATTFORM.md Abschnitt 20): app.conf auslagern = ja.
-# NEUE_VERSION: beim Veröffentlichen des System-Updates die Nummer aus PLATTFORM.md Abschnitt 13
+# Ab dieser Version (gesetzt beim Veröffentlichen des System-Updates die Nummer aus PLATTFORM.md Abschnitt 13
 # eintragen; bis dahin lehnt der Bau Apps mit auslagern = ja ab (kein System kennt es)
-AUSLAGERN_AB = 999999999999
+AUSLAGERN_AB = 202612041146
 BEKANNT |= {"auslagern"}
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 
