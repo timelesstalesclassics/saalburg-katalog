@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612031701.**
+**Stand: Saalburg 202612041014.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -695,7 +695,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   werden nicht eingespielt und nicht neu gestartet; der Einschaltknopf fragt „<App> läuft –
   wirklich ausschalten?“ (der zweite Druck schaltet nicht sofort aus); die Befehle
   `neustart`/`ausschalten` lehnen ab; geplante Claude-Aufträge warten, Läufer-Apps machen Pause.
-  Ab Saalburg NEUE_VERSION hält die Sperre auch externe Arbeit an: Läufer-Apps bekommen
+  Ab Saalburg 202612041014 hält die Sperre auch externe Arbeit an: Läufer-Apps bekommen
   `sperre=ja` (Abschnitt 18), der Testplatz nimmt keine Aufträge an und beendet laufende
   Test-Apps (Abschnitt 15), Rechenaufträge anderer Rechner werden angehalten; die Leiste zeigt
   dazu „Fräse läuft – Läufer, Testplatz, Rechenaufträge pausiert“ (nur, was gerade an ist).
@@ -1040,7 +1040,7 @@ nach dem Update.
 | 202612021906 | Testplatz (Abschnitt 15): Bote findet Aufträge auch, wenn die Issue-Liste von GitHub hinterherhinkt; Zustand des Boten unter Einrichtung; erledigte Issues schließt der Bote nach 24 h; Freischalten bis zu einem Zeitpunkt, unbegrenzt oder nur, wenn niemand am Rechner arbeitet |
 | 202612031216 | Feste Kategorien (Abschnitt 2): app.conf `kategorie` ordnet Übersicht, Einstellungen → Apps & Rechte und App-Store (Büro, Kommunikation, Medien, Spiele, Werkstatt, Entwicklung, System, Claude-Werkzeuge; ohne oder unbekannt: „Sonstiges“); Sortierung wie ein Mensch (Groß/klein egal, Ä = A, ß = ss); Tippen in der Übersicht filtert; Apps & Rechte zeigt jede App als Zeile zum Aufklappen. Eine App braucht dafür keine Mindestversion |
 | 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU (die Werkzeug-App ist inzwischen aus dem Katalog genommen: Apps bringen QEMU selbst mit, Abschnitt 17). Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
-| NEUE_VERSION | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
+| 202612041014 | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
 
 ---
 
@@ -1107,7 +1107,7 @@ ohne Ton einer App); andere Blöcke laufen sofort. Ein wartender Block bekommt e
 „wartet, bis der Rechner frei ist“ und startet dann von selbst – nicht neu stellen. Ein Block, der
 schon läuft, läuft weiter (tippt der Eigentümer dann ins Testfenster, greift der Sichtschutz).
 
-**Fräse läuft** (ab Saalburg NEUE_VERSION): Meldet eine App auf dem Rechner „nicht unterbrechen“
+**Fräse läuft** (ab Saalburg 202612041014): Meldet eine App auf dem Rechner „nicht unterbrechen“
 (Abschnitt 8), nimmt der Testplatz keine Blöcke an und beendet laufende Test-Apps; ein Block, der
 gerade läuft, bricht vor dem nächsten Befehl ab („Fräse läuft – Rest übersprungen“). Das Issue
 bekommt einmal den Kommentar „wartet: Fräse läuft“; die Freischaltung bleibt, und nach der Fräse
