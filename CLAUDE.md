@@ -76,6 +76,13 @@ Pfade, keine Fenster), Arbeit auf alle erlaubten Kerne verteilen (`SAALBURG_KERN
 `os.sched_getaffinity(0)`). Alles Weitere (Grenzen, Pakete, Datenschutz, Rückgabewerte) steht in
 der Claude-Anleitung des Systems (`/etc/claude-code/CLAUDE.md`). Aus der Cloud geht das nicht.
 
+Soll eine **App selbst** rechenintensive Arbeit auslagern (z. B. Simulation, Bildberechnung):
+`auslagern = ja` in der `app.conf` (der Eigentümer schaltet es ein), Programm aus dem eigenen
+Paket, Dateien aus Paket und Datenordner, Ergebnis nach `$HOME/auslagern/<nr>/`; immer auch
+selbst rechnen können („nicht verfügbar“). Schnittstelle, Regeln und Mindestversion:
+`PLATTFORM.md` Abschnitt 20; Zig-Baustein `beispiele/saalburg_rechnen.zig`, Beispiel-App
+`beispiele/zig-auslagern/`.
+
 ## Testen
 
 Getestet wird mit der privaten Testumgebung `timelesstalesclassics/saalburg-test`

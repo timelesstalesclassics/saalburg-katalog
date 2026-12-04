@@ -74,6 +74,10 @@ als Werkzeug-App –, die App bringt es selbst im Paket mit, Beispiel `vm-laeufe
 `kamera = ja` (darf die Kamera nutzen, `/dev/video*`; aus, bis der Nutzer es in den
 Einstellungen einschaltet; kein Mikrofon; erst ab Saalburg 202611302023, siehe `PLATTFORM.md`
 Abschnitt 4),
+`auslagern = ja` (darf Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – ein Programm
+aus dem eigenen Paket, Dateien aus Paket und Datenordner, Ergebnis zurück in den Datenordner;
+aus, bis der Nutzer es in den Einstellungen einschaltet; siehe `PLATTFORM.md` Abschnitt 20,
+Mindestversion dort),
 `laeufer = ja` (Läufer-App: läuft ohne Fenster nur, solange der Nutzer sie in den Einstellungen
 freigibt; nur `art = terminal`, ohne Steuerung, Verbindung, Fernzugriff, Ordner, Netzlaufwerk;
 siehe `PLATTFORM.md` Abschnitt 18),
