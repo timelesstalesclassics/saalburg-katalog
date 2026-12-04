@@ -2,8 +2,8 @@ Stilus ist die Textverarbeitung für Saalburg. Sie öffnet Word-Dateien (.docx),
 
 Die Seitenansicht zeigt das Dokument wie gedruckt. Formatvorlagen aus Word werden übernommen, ebenso Kopf- und Fußzeilen, Fußnoten, Tabellen mit Schattierung und farbigen Rahmen, Bilder mit Textumfluss, Formen, Textfelder und farbige Emoji.
 
-Formatieren geht wie gewohnt: fett, kursiv, unterstrichen, hoch- und tiefgestellt, Schriftart, Größe, Farbe und Hervorhebung, dazu Überschriften, Blocksatz, Listen mit Ebenen, Tabellen und Seitenumbrüche. Suchen und Ersetzen, Rückgängig, Kopieren mit anderen Apps, Drucken und Sichern als PDF sind dabei. Auf Wunsch schreibt, liest und formatiert Claude Dokumente in Stilus mit. F1 zeigt die Tastenkürzel.
+Formatieren geht wie gewohnt: fett, kursiv, unterstrichen, hoch- und tiefgestellt, Schriftart, Größe, Farbe und Hervorhebung, dazu Überschriften, Blocksatz, Listen mit Ebenen, Tabellen, Bilder und Seitenumbrüche. Suchen und Ersetzen, Rückgängig, Kopieren mit anderen Apps, Drucken und Sichern als PDF sind dabei. Auf Wunsch schreibt, liest und formatiert Claude Dokumente in Stilus mit. F1 zeigt die Tastenkürzel.
 
-Kopf- und Fußzeilen bearbeitet ein Doppelklick in den Rand. Kommentare zeigt Stilus nicht, sie bleiben aber erhalten. Ungespeicherte Änderungen werden beim Ausschalten gesichert. Die Bedienoberfläche folgt dem Saalburg-Aussehen.
+Bilder kommen per Knopf oder Strg+V hinein. Kopf- und Fußzeilen bearbeitet ein Doppelklick in den Rand. Kommentare zeigt Stilus nicht, sie bleiben aber erhalten. Ungespeicherte Änderungen werden beim Ausschalten gesichert.
 
-Die Dateien liegen in den Dokumenten der App. Stilus braucht kein Internet. Alte .doc-Dateien kann es nicht öffnen.
+Die Dateien liegen in den Dokumenten der App. Stilus braucht kein Internet.
