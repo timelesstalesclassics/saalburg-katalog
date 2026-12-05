@@ -1163,6 +1163,7 @@ beenden
 | `messwerte` | RAM, Spitze, Prozesse, CPU, Fenstergröße, Bilder je Sekunde |
 | `ton` | spielt die App gerade Ton ab? |
 | `mcp <methode> [json]` | an den MCP-Server der App (`tools/list`, `tools/call`, `resources/…`); Web-Apps: die Browser-Steuerung. Gleiche Schutzregeln wie `foto`/Eingaben/`protokoll` (unten) |
+| `laufzeit` (ab dem System-Update nach 202612051939, siehe „Test-Laufzeit“ unten) | ohne `paket`: je Laufzeit (chromium) aktuelle/vorige Version, Test-Laufzeit, Chromium des Systems, Passung zum System, Prozesse je Version und Nutzer mit Art (`--type=`), Grafik-/Video-Bibliotheken des GPU-Prozesses (Mesa, libva, VA-Treiber; nur Pfade unter `/usr` und `/daten/apps`), Merkmale des Hauptprozesses |
 
 Eingaben gehen nur an das Testfenster, nie an andere Fenster; Systemkürzel (Windows-Taste)
 gibt es nicht.
@@ -1200,6 +1201,19 @@ fand die Test-App solche Pfade nicht („not found“).
 Archive aus `entpacken.conf` packt der Ablauf „Testpaket“ wie der Katalog aus; wird das Testpaket
 dadurch größer als 90 MB (z. B. Apps mit Wine, Compiler, Laufzeit), lehnt er es mit Hinweis ab –
 dann ein privates Testpaket nehmen.
+
+**Test-Laufzeit** (art = laufzeit, Abschnitt 11; ab dem System-Update nach 202612051939): Ein Testpaket
+mit `art = laufzeit` (z. B. `chromium` vor der Aufnahme in den Katalog, als privates Testpaket)
+wird nicht zur Test-App, sondern nach **Bestätigung am Bildschirm** (Dialog „TEST-Laufzeit
+installieren?“, bis 4 min – `installieren` in einen eigenen Block) zur Laufzeit aller Web-Apps,
+des Browsers und von Claude (jeweils beim nächsten Start), auch der Test-Apps. Sie ist überall
+als Test-Laufzeit gekennzeichnet (Leiste, Apps & Rechte, App-Store), bekommt keine Store-Updates
+und lässt sich über die App-Verwaltung weder zurücksetzen noch entfernen. Zurück auf die vorige
+Laufzeit bzw. das Chromium des Systems: `paket kennung=<k>` + `entfernen` (abgelehnt, solange
+etwas aus ihr läuft – erst die Test-Apps `beenden`), Testplatz abschalten oder Neustart (dann
+auch, wenn noch etwas aus ihr läuft; laufende Programme behalten sie bis zum Ende).
+Mit demselben Update starten Test-Apps auch dann, wenn eine Laufzeit oder ein Werkzeug
+(`werkzeuge = …`) installiert ist (vorher brach der Start ab, Web-Test-Apps zeigten kein Fenster).
 
 **Private oder große Testpakete** (keine Katalog-App, private App, Paket über 90 MB): im
 privaten `saalburg-test` einen Zweig `testpaket/<name>` pushen mit `testpaket.conf`
