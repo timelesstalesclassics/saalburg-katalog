@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612041146.**
+**Stand: Saalburg 202612052325.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1043,6 +1043,7 @@ nach dem Update.
 | 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU (die Werkzeug-App ist inzwischen aus dem Katalog genommen: Apps bringen QEMU selbst mit, Abschnitt 17). Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
 | 202612041146 | Rechenaufträge für Apps (Abschnitt 20): app.conf `auslagern = ja` (aus, bis der Nutzer es einschaltet; nur installierte Apps), Dienst der Oberfläche `RECHNEN_RECHNER`, `RECHNEN_STARTEN`, `RECHNEN_STATUS`, `RECHNEN_ABHOLEN`, `RECHNEN_ABBRECHEN` (Antwort `NICHT_VERFUEGBAR`, wenn es gerade nicht geht – dann rechnet die App selbst), Ergebnis nach `$HOME/auslagern/<nr>/`; Zeilen an den Dienst bis 8 KB; Python: `saalburg_dienst.rechner()`, `rechnen_starten()` …; Zig: `beispiele/saalburg_rechnen.zig` |
 | 202612041014 | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
+| 202612052325 | Test-Laufzeit im Testplatz (Abschnitt 15): Testpaket mit `art = laufzeit` wird nach Bestätigung am Bildschirm zur Laufzeit aller Web-Apps, des Browsers und von Claude, gekennzeichnet, ohne Store-Updates; zurück per `entfernen`, Testplatz abschalten oder Neustart. Test-Apps starten auch mit installierter Laufzeit oder Werkzeug. |
 
 ---
 
@@ -1163,7 +1164,7 @@ beenden
 | `messwerte` | RAM, Spitze, Prozesse, CPU, Fenstergröße, Bilder je Sekunde |
 | `ton` | spielt die App gerade Ton ab? |
 | `mcp <methode> [json]` | an den MCP-Server der App (`tools/list`, `tools/call`, `resources/…`); Web-Apps: die Browser-Steuerung. Gleiche Schutzregeln wie `foto`/Eingaben/`protokoll` (unten) |
-| `laufzeit` (ab dem System-Update nach 202612051939, siehe „Test-Laufzeit“ unten) | ohne `paket`: je Laufzeit (chromium) aktuelle/vorige Version, Test-Laufzeit, Chromium des Systems, Passung zum System, Prozesse je Version und Nutzer mit Art (`--type=`), Grafik-/Video-Bibliotheken des GPU-Prozesses (Mesa, libva, VA-Treiber; nur Pfade unter `/usr` und `/daten/apps`), Merkmale des Hauptprozesses |
+| `laufzeit` (ab 202612052325, siehe „Test-Laufzeit“ unten) | ohne `paket`: je Laufzeit (chromium) aktuelle/vorige Version, Test-Laufzeit, Chromium des Systems, Passung zum System, Prozesse je Version und Nutzer mit Art (`--type=`), Grafik-/Video-Bibliotheken des GPU-Prozesses (Mesa, libva, VA-Treiber; nur Pfade unter `/usr` und `/daten/apps`), Merkmale des Hauptprozesses |
 
 Eingaben gehen nur an das Testfenster, nie an andere Fenster; Systemkürzel (Windows-Taste)
 gibt es nicht.
@@ -1202,7 +1203,7 @@ Archive aus `entpacken.conf` packt der Ablauf „Testpaket“ wie der Katalog au
 dadurch größer als 90 MB (z. B. Apps mit Wine, Compiler, Laufzeit), lehnt er es mit Hinweis ab –
 dann ein privates Testpaket nehmen.
 
-**Test-Laufzeit** (art = laufzeit, Abschnitt 11; ab dem System-Update nach 202612051939): Ein Testpaket
+**Test-Laufzeit** (art = laufzeit, Abschnitt 11; ab 202612052325): Ein Testpaket
 mit `art = laufzeit` (z. B. `chromium` vor der Aufnahme in den Katalog, als privates Testpaket)
 wird nicht zur Test-App, sondern nach **Bestätigung am Bildschirm** (Dialog „TEST-Laufzeit
 installieren?“, bis 4 min – `installieren` in einen eigenen Block) zur Laufzeit aller Web-Apps,
