@@ -1,0 +1,5 @@
+Chromium ist eine Laufzeit – keine App mit eigenem Fenster, sondern die Browser-Engine, mit der Web-Apps, der Browser und Claude Seiten anzeigen. Sie kommt bei der ersten Web-App automatisch mit, lässt sich einzeln aktualisieren und nicht entfernen, solange sie jemand nutzt. Eine neue Version gilt für jede App ab ihrem nächsten Start.
+
+Browser-Engine für Web-Apps, den Browser und Claude: Chromium 158.0.8127.36 aus Alpine 3.24, Sprachen Deutsch und Englisch.
+
+Grafik und Video kommen vom System: Grafiktreiber und Hardware-Videodekodierung (VA-API) bringt Saalburg selbst mit, damit sie zum Rechner passen. Die Laufzeit hat keine eigenen Rechte – sie läuft immer mit den Rechten der App, die sie nutzt. Gebaut aus Paketen von Alpine Linux; Lizenzen und Quellenliste liegen im Paket (LIZENZEN/, QUELLEN.txt), den Quelltext der Teile unter Copyleft-Lizenz gibt es neben dem Paket im Release des Katalogs.
