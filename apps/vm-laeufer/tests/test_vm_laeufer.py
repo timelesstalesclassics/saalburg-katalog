@@ -75,6 +75,28 @@ class AuftragLesen(unittest.TestCase):
         with self.assertRaises(vl.AuftragFehler):  # Bau-Angaben in einem Testauftrag
             vl.auftrag_lesen(block(bauabbild_manifest="0" * 64))
 
+    def test_bauabbild_release(self):
+        """Ab 1.11: Bau-Abbild aus einem Release (bauabbild_release + bauabbild_tar_sha256) statt Artefakt"""
+        rel = {"bauabbild_artefakt": None, "bauabbild_release": "bauabbild-88", "bauabbild_tar_sha256": "2" * 64}
+        a = vl.auftrag_lesen(bau_block(**rel))
+        self.assertEqual((a["bauabbild_release"], a["bauabbild_tar_sha256"]), ("bauabbild-88", "2" * 64))
+        self.assertEqual(vl.auftrag_lesen(app_block(**rel))["bauabbild_release"], "bauabbild-88")
+        for falsch in ({"bauabbild_artefakt": "5151"},                 # beides
+                       {"bauabbild_tar_sha256": None},                 # Release ohne Prüfsumme
+                       {"bauabbild_tar_sha256": "zz"},
+                       {"bauabbild_release": "vm-bau-1-x"},            # fremder Tag
+                       {"bauabbild_release": "bauabbild-88/../x"},
+                       {"bauabbild_zip_sha256": "3" * 64}):            # Zip-Prüfsumme gehört zum Artefakt
+            with self.subTest(falsch=falsch):
+                with self.assertRaises(vl.AuftragFehler):
+                    vl.auftrag_lesen(bau_block(**dict(rel, **falsch)))
+        with self.assertRaises(vl.AuftragFehler):  # weder Release noch Artefakt
+            vl.auftrag_lesen(bau_block(bauabbild_artefakt=None))
+        with self.assertRaises(vl.AuftragFehler):  # tar-Prüfsumme ohne Release
+            vl.auftrag_lesen(bau_block(bauabbild_tar_sha256="2" * 64))
+        with self.assertRaises(vl.AuftragFehler):  # Bau-Abbild-Angaben in einem Testauftrag
+            vl.auftrag_lesen(block(bauabbild_release="bauabbild-88"))
+
     def test_app_bauen(self):
         a = vl.auftrag_lesen(app_block())
         self.assertEqual((a["art"], a["app"], a["app_commit"]), ("app-bauen", "probe-app", APP_COMMIT))
@@ -477,6 +499,19 @@ class Github(http.server.BaseHTTPRequestHandler):
             if auth != "Bearer " + "L" * 30:
                 return self.antwort(401, {})
             return self.antwort(302, roh=b"", kopf={"Location": f"http://127.0.0.1:{z['port']}/speicher/abbild.zip"})
+        if p.startswith("/repos/o/code/releases/tags/bauabbild-"):
+            if auth != "Bearer " + "L" * 30:
+                return self.antwort(401, {})
+            tag = p.rsplit("/", 1)[1]
+            if tag not in z.get("bau_releases", {}):
+                return self.antwort(404, {"message": "Not Found"})
+            return self.antwort(200, {"tag_name": tag, "assets": [
+                {"id": 61, "name": "bauabbild.sha256", "size": 10},
+                {"id": 66, "name": "bauabbild.tar", "size": len(z["bau_releases"][tag])}]})
+        if p == "/repos/o/code/releases/assets/66":
+            if auth != "Bearer " + "L" * 30 or self.headers.get("Accept") != "application/octet-stream":
+                return self.antwort(401, {})
+            return self.antwort(302, roh=b"", kopf={"Location": f"http://127.0.0.1:{z['port']}/speicher/bauabbild.tar"})
         if p.startswith("/repos/o/test/releases/tags/app-quelle-"):
             if auth != "Bearer " + "A" * 30:
                 return self.antwort(401, {})
@@ -577,6 +612,14 @@ class GanzerAuftrag(unittest.TestCase):
             zf.writestr("bauabbild.sha256", zeilen)
         self.bau_manifest = hashlib.sha256(zeilen.encode()).hexdigest()
         self.bau_zip = bz.getvalue()
+        # dasselbe Bau-Abbild als bauabbild.tar eines Releases (ab 1.11)
+        bt = io.BytesIO()
+        with tarfile.open(fileobj=bt, mode="w") as t:
+            for k, v in sorted(list(bauabbild.items()) + [("bauabbild.sha256", zeilen.encode())]):
+                info = tarfile.TarInfo(k)
+                info.size = len(v)
+                t.addfile(info, io.BytesIO(v))
+        self.bau_tar = bt.getvalue()
         # Bau-Abbild mit Sysroot-Zusatz (App-Bau)
         bauabbild["sysroot.sqfs"] = b"sysroot-probe"
         bz = io.BytesIO()
@@ -602,7 +645,8 @@ class GanzerAuftrag(unittest.TestCase):
         port = self.srv.server_address[1]
         Github.zustand = {"port": port, "anfragen": [], "kommentare": {}, "blobs": [], "token_am_speicher": False,
                           "dateien": {"/speicher/code.tar.gz": code, "/speicher/abbild.zip": self.zip,
-                                      "/speicher/bauabbild.zip": self.bau_zip, "/speicher/quelle.tar.gz": self.quelle},
+                                      "/speicher/bauabbild.zip": self.bau_zip, "/speicher/quelle.tar.gz": self.quelle,
+                                      "/speicher/bauabbild.tar": self.bau_tar},
                           "issues": []}
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.home = os.path.join(self.d, "home")
@@ -908,6 +952,67 @@ class GanzerAuftrag(unittest.TestCase):
         # kein Prozess des Laufs bleibt (angehalten) übrig
         r = subprocess.run(["pgrep", "-f", os.path.join(self.home, "arbeit")], capture_output=True, text=True)
         self.assertEqual(r.stdout.strip(), "", aus)
+
+    @unittest.skipUnless(einsperren.abi() >= 1, "Landlock fehlt im Kernel")
+    def test_bauen_aus_release(self):
+        """Bau-Auftrag mit Bau-Abbild aus dem Release bauabbild-<lauf> im Code-Repo (ab 1.11): Lese-Token nur
+        an die API, Umleitung zum Speicher ohne Token; tar-Prüfsumme und Manifest geprüft; kein Artefakt geladen"""
+        z = Github.zustand
+        z["bau_releases"] = {"bauabbild-88": self.bau_tar}
+        with open(self.zustand_datei, "w") as f:
+            f.write("freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\nkerne_gesamt=3\n")
+        texte = self.auftrag_bis_fertig(24, bau_block(bauabbild_artefakt=None, bauabbild_release="bauabbild-88",
+                                                      bauabbild_tar_sha256=hashlib.sha256(self.bau_tar).hexdigest(),
+                                                      bauabbild_manifest=self.bau_manifest))
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=0" in fertig[0] and "art=bauen release=vm-bau-24-bau123def0" in fertig[0], texte)
+        self.assertIn("rootfs=wurzel", fertig[0])
+        pfade = [pfad for _, pfad, _ in z["anfragen"]]
+        self.assertIn("/repos/o/code/releases/assets/66", pfade)
+        self.assertFalse([pf for pf in pfade if "/actions/artifacts/" in pf], "kein Artefakt geladen")
+        self.assertFalse(z["token_am_speicher"], "Token ging an das Umleitungsziel")
+        for methode, pfad, auth in z["anfragen"]:
+            if pfad.startswith("/repos/o/code/"):
+                self.assertEqual(auth, "Bearer " + "L" * 30, pfad)
+
+    def test_bauen_release_falsche_pruefsumme(self):
+        """bauabbild.tar mit anderer Prüfsumme als im Auftrag: kein Bau, kein Release"""
+        z = Github.zustand
+        z["bau_releases"] = {"bauabbild-88": self.bau_tar}
+        texte = self.auftrag_bis_fertig(25, bau_block(bauabbild_artefakt=None, bauabbild_release="bauabbild-88",
+                                                      bauabbild_tar_sha256="1" * 64, bauabbild_manifest=self.bau_manifest))
+        fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+        self.assertTrue(fertig and "rc=fehler" in fertig[0] and "bauabbild.tar hat nicht die Prüfsumme" in fertig[0], texte)
+        self.assertNotIn("release", z)
+
+    def test_bauen_release_unsicheres_tar(self):
+        """bauabbild.tar mit Link bzw. Pfad nach außen: abgelehnt, nichts entpackt außerhalb"""
+        z = Github.zustand
+        for nr, art in ((26, "link"), (27, "pfad")):
+            bt = io.BytesIO()
+            with tarfile.open(fileobj=bt, mode="w") as t:
+                info = tarfile.TarInfo("bzImage" if art == "link" else "../ausserhalb")
+                if art == "link":
+                    info.type = tarfile.SYMTYPE
+                    info.linkname = "/etc/passwd"
+                    t.addfile(info)
+                else:
+                    info.size = 1
+                    t.addfile(info, io.BytesIO(b"x"))
+            daten = bt.getvalue()
+            z["bau_releases"] = {"bauabbild-88": daten}
+            z["dateien"]["/speicher/bauabbild.tar"] = daten
+            z["kommentare"] = {}
+            with open(self.zustand_datei, "w") as f:
+                f.write("freigabe=ja\npause=nein\nvms=2\nkerne=2\nram_mb=3072\n")
+            with self.subTest(art=art):
+                texte = self.auftrag_bis_fertig(nr, bau_block(bauabbild_artefakt=None, bauabbild_release="bauabbild-88",
+                                                              bauabbild_tar_sha256=hashlib.sha256(daten).hexdigest(),
+                                                              bauabbild_manifest=self.bau_manifest))
+                fertig = [t for t in texte if vl.MARKE_FERTIG in t]
+                self.assertTrue(fertig and "rc=fehler" in fertig[0] and "unsicherer Eintrag in bauabbild.tar" in fertig[0], texte)
+                self.assertNotIn("release", z)
+                self.assertFalse(os.path.exists(os.path.join(self.home, "ausserhalb")))
 
     def test_bauen_falsches_bauabbild(self):
         z = Github.zustand
