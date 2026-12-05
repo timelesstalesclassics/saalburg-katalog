@@ -102,7 +102,9 @@ Für Werkzeuge wie Zig oder Wine (Hunderte MB, über 20 000 Dateien):
   je Zeile `entpacken = <datei im App-Ordner oder https-Adresse> sha256=<hex> [aus=<ordner im
   archiv>] [nach=<ordner im paket>]`. „Katalog bauen“ prüft die SHA-256 und entpackt den Inhalt
   ins Paket (nur Dateien und Ordner, Namen wie oben; Links lehnt es ab). Ein Archiv aus dem
-  App-Ordner kommt selbst nicht ins Paket. Beispiel: `apps/zig/`.
+  App-Ordner kommt selbst nicht ins Paket. Beispiel: `apps/zig/`. Archive über 90 MB (GitHub nimmt
+  höchstens 100 MB je Datei) liegen in Teilen `<archiv>.1` … `<archiv>.N` daneben, mit `teile=N`
+  in der Zeile; die SHA-256 gilt für das zusammengesetzte Archiv (Beispiel: `apps/chromium/`).
 - **Komprimiertes Paket (OSAPP2)**: Wird das Paket größer als 90 MB oder hat es mehr als 20 000
   Einträge, baut der Katalog es mit zstd (bis 100 000 Einträge, entpackt bis 4 GB). Signiert
   sind die komprimierten Bytes und der entpackte Inhalt; Saalburg entpackt bei der Installation
