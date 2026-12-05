@@ -9,9 +9,11 @@ schreibt die Ergebnisse zurück.
 Ablauf eines Auftrags (Issue mit Label „vm-laeufer“ im Auftrags-Repo, Codeblock
 „vm-laeufer“, nur vom Konto des Token-Besitzers):
   1. Kommentar „angenommen“.
-  2. Quelltext des Commits als Archiv holen (Lese-Token), Abbild (Artefakt eines
-     Werkstatt-Laufs) holen und prüfen: abbild.sha256 muss die Prüfsumme aus dem Auftrag
-     haben, jede Datei darin ihre.
+  2. Quelltext des Commits als Archiv holen (Lese-Token), Abbild eines Werkstatt-Laufs holen und
+     prüfen: abbild.sha256 muss die Prüfsumme aus dem Auftrag haben, jede Datei darin ihre. Ab 1.12
+     liegt das Abbild als Release im Code-Repo (abbild_release = abbild-<lauf>, Anhang abbild.tar mit
+     abbild_tar_sha256; Lese-Token, Umleitung ohne Token) – Releases belasten den Actions-Speicher
+     nicht. Ältere Aufträge nennen ein Artefakt (abbild_artefakt).
   3. werkzeug/laeufer/lauf.py --raum sandbox aus dem Commit ausführen – eingesperrt
      (einsperren.py, Landlock): die Tests kommen weder an die Tokens noch an diesen Prozess.
   4. Protokolle und Bildschirmfotos in den Zweig „vm-laeufer-ergebnisse“ des Auftrags-Repos,
@@ -264,18 +266,21 @@ def anfrage(pfad, tok, methode="GET", daten=None, roh=False, ziel=None, zeit=60,
 
 BLOCK_RE = re.compile(r"```vm-laeufer[ \t]*\r?\n(.*?)```", re.S)
 ERLAUBT = {"kennung", "ref", "commit", "abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256",
+           "abbild_release", "abbild_tar_sha256",
            "tests", "parallel", "kerne", "ram", "zeitlimit", "ohne_ssd", "katalog", "rechner",
            "art", "bauabbild_lauf", "bauabbild_artefakt", "bauabbild_manifest", "bauabbild_zip_sha256", "ziel", "neu",
            "bauabbild_release", "bauabbild_tar_sha256", "app", "app_commit", "quelle_release", "quelle_sha256"}
 NUR_BAUEN = {"bauabbild_lauf", "bauabbild_artefakt", "bauabbild_manifest", "bauabbild_zip_sha256", "ziel", "neu",
              "bauabbild_release", "bauabbild_tar_sha256"}
-NUR_TESTEN = {"abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256", "tests", "parallel", "ohne_ssd", "katalog"}
+NUR_TESTEN = {"abbild_lauf", "abbild_artefakt", "abbild_manifest", "abbild_zip_sha256", "abbild_release", "abbild_tar_sha256",
+              "tests", "parallel", "ohne_ssd", "katalog"}
 NUR_APP = {"app", "app_commit", "quelle_release", "quelle_sha256"}
 ARTEN = ("testen", "bauen", "app-bauen")
 APP_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$")
 QUELLE_RE = re.compile(r"^app-quelle-[a-z0-9-]{1,80}$")
 BAUABBILD_RELEASE_RE = re.compile(r"^bauabbild-[0-9]{1,20}$")
+ABBILD_RELEASE_RE = re.compile(r"^abbild-[0-9]{1,20}$")
 RECHNER_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
 
@@ -309,7 +314,7 @@ def auftrag_lesen(text):
         raise AuftragFehler(f"passt nicht zu art = {art}: {', '.join(falsch)}")
     pflicht_art = {"bauen": ("bauabbild_manifest",),
                    "app-bauen": ("bauabbild_manifest", "app", "app_commit", "quelle_release", "quelle_sha256"),
-                   "testen": ("abbild_artefakt", "abbild_manifest", "tests")}[art]
+                   "testen": ("abbild_manifest", "tests")}[art]
     for pflicht in ("kennung", "ref", "commit") + pflicht_art:
         if not a.get(pflicht):
             raise AuftragFehler(f"fehlt: {pflicht}")
@@ -329,19 +334,19 @@ def auftrag_lesen(text):
             raise AuftragFehler("quelle_release: Tag app-quelle-…")
         if not HEX64.match(a["quelle_sha256"]):
             raise AuftragFehler("quelle_sha256: SHA-256")
-    if v == "bauabbild":
-        # Bau-Abbild: Release (ab 1.11) oder Artefakt (ältere Aufträge) – genau eines
-        if bool(a.get("bauabbild_release")) == bool(a.get("bauabbild_artefakt")):
-            raise AuftragFehler("Bau-Abbild: bauabbild_release (mit bauabbild_tar_sha256) oder bauabbild_artefakt")
-        if a.get("bauabbild_release"):
-            if not BAUABBILD_RELEASE_RE.match(a["bauabbild_release"]):
-                raise AuftragFehler("bauabbild_release: Tag bauabbild-<lauf>")
-            if not HEX64.match(a.get("bauabbild_tar_sha256", "")):
-                raise AuftragFehler("bauabbild_tar_sha256: SHA-256")
-            if a.get("bauabbild_zip_sha256"):
-                raise AuftragFehler("bauabbild_zip_sha256 nur mit bauabbild_artefakt")
-        elif a.get("bauabbild_tar_sha256"):
-            raise AuftragFehler("bauabbild_tar_sha256 nur mit bauabbild_release")
+    # (Bau-)Abbild: Release (Bau-Abbild ab 1.11, Abbild ab 1.12) oder Artefakt (ältere Aufträge) – genau eines
+    if bool(a.get(f"{v}_release")) == bool(a.get(f"{v}_artefakt")):
+        raise AuftragFehler(f"{'Bau-Abbild' if v == 'bauabbild' else 'Abbild'}: {v}_release (mit {v}_tar_sha256) "
+                            f"oder {v}_artefakt")
+    if a.get(f"{v}_release"):
+        if not (BAUABBILD_RELEASE_RE if v == "bauabbild" else ABBILD_RELEASE_RE).match(a[f"{v}_release"]):
+            raise AuftragFehler(f"{v}_release: Tag {v}-<lauf>")
+        if not HEX64.match(a.get(f"{v}_tar_sha256", "")):
+            raise AuftragFehler(f"{v}_tar_sha256: SHA-256")
+        if a.get(f"{v}_zip_sha256"):
+            raise AuftragFehler(f"{v}_zip_sha256 nur mit {v}_artefakt")
+    elif a.get(f"{v}_tar_sha256"):
+        raise AuftragFehler(f"{v}_tar_sha256 nur mit {v}_release")
     if (a.get(f"{v}_artefakt") and not a[f"{v}_artefakt"].isdigit()) or not a.get(f"{v}_lauf", "0").isdigit():
         raise AuftragFehler(f"{v}_artefakt/{v}_lauf: Zahl")
     if not HEX64.match(a[f"{v}_manifest"]):
@@ -482,7 +487,7 @@ def code_holen(a, tok, ziel, archiv_behalten=False):
 
 ABBILD_NOETIG = ("bzImage", "stick/osproto/system.sqfs", "stick/EFI/BOOT/BOOTX64.EFI")
 BAUABBILD_NOETIG = ("bzImage", "rootfs.sqfs")
-BAUABBILD_MAX = 4 << 30  # bauabbild.tar (heute ~0,4 GB)
+BAUABBILD_MAX = 4 << 30  # bauabbild.tar (heute ~0,4 GB), abbild.tar (~0,5 GB)
 
 
 def manifest_pruefen(ordner, manifest_sha, name="abbild.sha256", noetig=ABBILD_NOETIG):
@@ -525,26 +530,27 @@ def manifest_pruefen(ordner, manifest_sha, name="abbild.sha256", noetig=ABBILD_N
             raise AuftragFehler(f"Abbild ohne {n}")
 
 
-def bauabbild_release_laden(a, tok, datei, teil):
-    """Bau-Abbild aus dem Release bauabbild_release im Code-Repo (Lese-Token, Umleitung ohne Token):
-    Anhang bauabbild.tar mit der Prüfsumme bauabbild_tar_sha256 aus dem Auftrag, nach teil entpackt
-    (nur Dateien und Ordner, keine Pfade nach außen). Geprüft wird danach wie beim Artefakt."""
-    rel = anfrage(f"/repos/{CODE_REPO}/releases/tags/{a['bauabbild_release']}", tok)
-    asset = next((x for x in rel.get("assets", []) if x.get("name") == "bauabbild.tar"), None)
+def release_laden(a, tok, datei, teil, v="bauabbild"):
+    """(Bau-)Abbild aus dem Release <v>_release im Code-Repo (Lese-Token, Umleitung ohne Token): Anhang
+    <v>.tar (bauabbild.tar bzw. abbild.tar) mit der Prüfsumme <v>_tar_sha256 aus dem Auftrag, nach teil
+    entpackt (nur Dateien und Ordner, keine Pfade nach außen). Geprüft wird danach wie beim Artefakt."""
+    name = f"{v}.tar"
+    rel = anfrage(f"/repos/{CODE_REPO}/releases/tags/{a[f'{v}_release']}", tok)
+    asset = next((x for x in rel.get("assets", []) if x.get("name") == name), None)
     if not asset or not str(asset.get("id", "")).isdigit():
-        raise AuftragFehler(f"Release {a['bauabbild_release']} ohne Anhang bauabbild.tar")
+        raise AuftragFehler(f"Release {a[f'{v}_release']} ohne Anhang {name}")
     if (asset.get("size") or 0) > BAUABBILD_MAX:
-        raise AuftragFehler("bauabbild.tar größer als 4 GB")
-    status(f"Lade Bau-Abbild (Release {a['bauabbild_release']}) …")
+        raise AuftragFehler(f"{name} größer als 4 GB")
+    status(f"Lade {'Bau-Abbild' if v == 'bauabbild' else 'Abbild'} (Release {a[f'{v}_release']}) …")
     summe = anfrage(f"/repos/{CODE_REPO}/releases/assets/{asset['id']}", tok, ziel=datei, zeit=1800,
                     accept="application/octet-stream", max_bytes=BAUABBILD_MAX)
-    if summe != a["bauabbild_tar_sha256"]:
-        raise AuftragFehler("bauabbild.tar hat nicht die Prüfsumme aus dem Auftrag")
+    if summe != a[f"{v}_tar_sha256"]:
+        raise AuftragFehler(f"{name} hat nicht die Prüfsumme aus dem Auftrag")
     with tarfile.open(datei) as t:
         mitglieder = []
         for m in t.getmembers():
             if m.name.startswith("/") or ".." in m.name.split("/") or not (m.isfile() or m.isdir()):
-                raise AuftragFehler(f"unsicherer Eintrag in bauabbild.tar: {m.name}")
+                raise AuftragFehler(f"unsicherer Eintrag in {name}: {m.name}")
             mitglieder.append(m)
         t.extractall(teil, members=mitglieder, filter="data")
 
@@ -568,8 +574,8 @@ def abbild_holen(a, tok, v="abbild", noetig=None):
     teil = ziel + ".neu"
     shutil.rmtree(teil, ignore_errors=True)
     try:
-        if v == "bauabbild" and a.get("bauabbild_release"):
-            bauabbild_release_laden(a, tok, zipdatei, teil)
+        if a.get(f"{v}_release"):
+            release_laden(a, tok, zipdatei, teil, v)
         else:
             status(("Lade Bau-Abbild" if v == "bauabbild" else "Lade Abbild") + " (Artefakt " + a[f"{v}_artefakt"] + ") …")
             summe = anfrage(f"/repos/{CODE_REPO}/actions/artifacts/{a[f'{v}_artefakt']}/zip", tok, ziel=zipdatei, zeit=1800)
