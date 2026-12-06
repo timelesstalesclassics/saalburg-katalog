@@ -51,7 +51,7 @@ Katalog (`/daten/claude/katalog`, `app katalog …`), den der App-Store zusätzl
 3. Nach `main` bringen; der Ablauf „Katalog bauen“ erledigt den Rest.
 
 Angaben in `app.conf`: `kennung`, `version`, `name`, `beschreibung`, `symbol`, `farbe`,
-`art` (`terminal`, `web`, `programm`), `start` bzw. `url`, `reihe`, `netzwerk`, `gpu`, `ton`,
+`art` (`terminal`, `web`, `programm`; `laufzeit` nur für die Laufzeit `chromium` des Herausgebers, `PLATTFORM.md` Abschnitt 21), `start` bzw. `url`, `reihe`, `netzwerk`, `gpu`, `ton`,
 `ram_max` bzw. ab Saalburg 202611270915 der Bereich `ram_mindestens`, `ram_empfehlung`,
 `ram_hoechstens` (Speichergrenze; den Wert wählt der Nutzer, `PLATTFORM.md` Abschnitt 4),
 `ordner` (nur unter `/daten`), `steuerung = claude`, `verbindung` (MCP-Server),
@@ -85,7 +85,9 @@ siehe `PLATTFORM.md` Abschnitt 18),
 `werkzeuge = zig, wine =11.0-1, bau >=2.0` (Werkzeuge anderer Apps, höchstens 4; Saalburg blendet
 das installierte Paket der Werkzeug-App nur lesbar und ausführbar ein, Pfad in
 `$SAALBURG_WERKZEUG_<KENNUNG>`; `=` bindet genau diese Version, `>=` verlangt mindestens diese;
-beides erst ab Saalburg 202611261611, siehe `PLATTFORM.md` Abschnitt 19).
+beides erst ab Saalburg 202611261611, siehe `PLATTFORM.md` Abschnitt 19),
+`laufzeit = chromium >=<version>` (nur Web-Apps: Mindestversion der Laufzeit Chromium; ohne
+Angabe die installierte; siehe `PLATTFORM.md` Abschnitt 21).
 
 Für die Store-Seite (nicht im Paket) optional `store/<kennung>/`:
 `info.conf` (`kategorie` – wenn angegeben, wie in der `app.conf` –, `empfohlen = ja`), `text.txt` (lange Beschreibung, höchstens
@@ -100,7 +102,9 @@ Für Werkzeuge wie Zig oder Wine (Hunderte MB, über 20 000 Dateien):
   je Zeile `entpacken = <datei im App-Ordner oder https-Adresse> sha256=<hex> [aus=<ordner im
   archiv>] [nach=<ordner im paket>]`. „Katalog bauen“ prüft die SHA-256 und entpackt den Inhalt
   ins Paket (nur Dateien und Ordner, Namen wie oben; Links lehnt es ab). Ein Archiv aus dem
-  App-Ordner kommt selbst nicht ins Paket. Beispiel: `apps/zig/`.
+  App-Ordner kommt selbst nicht ins Paket. Beispiel: `apps/zig/`. Archive über 90 MB (GitHub nimmt
+  höchstens 100 MB je Datei) liegen in Teilen `<archiv>.1` … `<archiv>.N` daneben, mit `teile=N`
+  in der Zeile; die SHA-256 gilt für das zusammengesetzte Archiv (Beispiel: `apps/chromium/`).
 - **Komprimiertes Paket (OSAPP2)**: Wird das Paket größer als 90 MB oder hat es mehr als 20 000
   Einträge, baut der Katalog es mit zstd (bis 100 000 Einträge, entpackt bis 4 GB). Signiert
   sind die komprimierten Bytes und der entpackte Inhalt; Saalburg entpackt bei der Installation

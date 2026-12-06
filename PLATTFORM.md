@@ -43,6 +43,11 @@ Nutzer sie freigibt (Läufer-App, Abschnitt 18, ab Saalburg 202611261345).
 Eine weitere Art, `browser`, gibt es nur für den mitgelieferten Browser (Abschnitt 10); die
 Kennung `browser` ist für ihn reserviert, Pakete damit lehnt die App-Verwaltung ab (ab Saalburg 202611231841).
 
+Die Art `laufzeit` (ab Saalburg 202612052325) haben nur Engines, die Saalburg selbst herausgibt –
+heute die Browser-Engine `chromium` (Abschnitt 21). Eine Laufzeit startet nie selbst und hat
+keine Rechte; Web-Apps, der Browser und Claude nutzen sie. Die Kennung `chromium` ist dafür
+reserviert.
+
 `start` und `verbindung` dürfen höchstens 255 Zeichen lang sein. Programmdateien adressiert
 man absolut: `exec /daten/apps/<kennung>/aktuell/<datei>`.
 
@@ -59,7 +64,7 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
 | `Spiele` | Spiele |
 | `Werkstatt` | Maschinensteuerung, CAD/CAM, Bauwesen |
 | `Entwicklung` | Programmieren, Code-Plattformen, KI-Werkzeuge mit Fenster |
-| `System` | Werkzeuge für den Rechner selbst (z. B. Läufer) |
+| `System` | Werkzeuge für den Rechner selbst (z. B. Läufer); Laufzeiten (`art = laufzeit`, Abschnitt 21) |
 | `Claude-Werkzeuge` | Programme für Claude (nur mit `werkzeug = ja`, Abschnitt 19): keine Kachel in der Übersicht, freigegeben unter Einstellungen → Claude |
 
 - Im öffentlichen Katalog ist `kategorie` in der `app.conf` **Pflicht** und muss genau einer
@@ -781,7 +786,11 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 
 - **Chromium 158** im App-Modus (ohne Browserleiste), Wayland, GPU-Beschleunigung, Sprache
   Deutsch (Oberfläche und `Accept-Language`; vor Saalburg 202611231841 fehlte die deutsche
-  Sprachdatei, Chromium war englisch).
+  Sprachdatei, Chromium war englisch). Ab Saalburg 202612052325 kommt Chromium aus der
+  **Laufzeit `chromium`** (Abschnitt 21): Sie wird mit der ersten Web-App im selben Dialog
+  installiert und einzeln aktualisiert; eine neue Version gilt ab dem nächsten Start der App.
+  Solange sie fehlt, startet das Chromium des Systems. Wer eine bestimmte Version braucht,
+  schreibt `laufzeit = chromium >=<version>` in die `app.conf` (sonst nichts nötig).
 - **Hardware-Videodekodierung** (ab Saalburg 202611272346): Mit Recht `gpu` (Web-Apps: Standard
   an) dekodiert Chromium Videos über VA-API auf der Grafikkarte (AMD: H.264, HEVC, VP9, je nach
   Karte AV1; Intel N100: auch AV1). Saalburg prüft vor jedem Start, ob ein Treiber antwortet,
@@ -870,7 +879,8 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 
 Saalburg bringt einen allgemeinen Browser mit (Kachel „Browser“): Chromium mit Tabs und
 Adressleiste, kein App-Modus. Er ist Teil des Systems und wird mit dem System-Update
-aktualisiert, nicht über den Katalog.
+aktualisiert, nicht über den Katalog; die Engine selbst kommt ab Saalburg 202612052325 aus der
+Laufzeit `chromium` (Abschnitt 21), wie bei den Web-Apps.
 - **Sandbox wie eine Web-App**: Kennung `browser`, Daten `/daten/appdaten/browser`, eigenes
   Profil; kein Zugriff auf die Profile und Anmeldungen der Web-Apps, auf Claudes Dateien oder auf
   den Rest von `/daten`. Rechte (Netz, GPU, Ton, Hintergrund, Dokumente für Claude) wie bei
@@ -913,9 +923,9 @@ Im System sind unter anderem diese Pakete (Alpine 3.24, Stand des Images):
 | Shell, Werkzeuge | busybox 1.37, bash 5.3, nano, less, git, curl, ripgrep, poppler-utils (pdftoppm), alsa-utils; ab Saalburg 202611271230 GNU coreutils 9.11, findutils 4.10, grep 3.12, sed 4.9 (statt der gleichnamigen busybox-Befehle, z. B. `find -printf`, `sed -z`, `grep -P`, `date -d`; `ps`, `mount`, `pgrep` bleiben busybox); ab Saalburg 202612031701 `zip` 3.0 und `unzip` 6.0 (Info-ZIP) |
 | Python | **python3 3.14** mit numpy 2.4, scipy 1.17, Pillow 12.2, PyYAML, requests, pip; **numba 0.68** und llvmlite (selbst gebaut, gegen LLVM 22) |
 | Grafik | Mesa 26.1 (EGL, GLES, GBM, Iris), libdrm, libxkbcommon, cairo, pango, harfbuzz, freetype 2.14, fontconfig |
-| GUI-Toolkits | GTK 3.24 und GTK 4.22 (als Abhängigkeit von Chromium; Wayland-Backend) |
+| GUI-Toolkits | GTK 3.24 und GTK 4.22 – **nur noch über die Laufzeit `chromium`** (ab Saalburg 202612052325, Abschnitt 21; davor als Abhängigkeit von Chromium im System) |
 | Ton | alsa-lib 1.2 |
-| Medien | gstreamer 1.28 (Grundpaket), ffmpeg-Teile über Chromium |
+| Medien | gstreamer 1.28 und die ffmpeg-Bibliotheken (libavcodec, libavformat, libavutil) – **nur noch über die Laufzeit `chromium`** (ab Saalburg 202612052325, Abschnitt 21) |
 | Sonstiges | sqlite, zlib, libpng, libjpeg-turbo, libgomp (OpenMP), ca-certificates |
 | Packen | `zstd` (ab Saalburg 202611261611, für `app packen --zstd`) |
 | Virtuelle Maschinen | KVM im Kernel (`/dev/kvm`, Recht `kvm`). QEMU selbst ist ab Saalburg 202612031701 **nicht** im System und auch keine Werkzeug-App: eine App mit `kvm = ja` bringt es selbst mit (Abschnitt 17, Beispiel VM-Läufer); von 202611260908 bis dahin lag QEMU 11.0 unter `/usr/bin` und `/usr/share/qemu` |
@@ -940,6 +950,15 @@ Hinweise:
 - **Werkzeuge anderer Apps** statt doppelt mitbringen: `werkzeuge = zig >=1.1` (Abschnitt 19).
 - **Neue Systempakete**: Was nur im System fehlt (Bibliothek, Schrift), als Issue im
   Saalburg-Repo beantragen, nicht im Paket nachbauen.
+- **GTK, gstreamer, ffmpeg** (ab Saalburg 202612052325): Sie gehören zur Laufzeit `chromium`,
+  nicht mehr zum System – heute liegen sie dort noch, ein späteres System-Update nimmt sie mit
+  Chromium heraus. Native Apps dürfen sich nicht darauf verlassen und auch nicht auf die
+  Laufzeit (die sehen nur Web-Apps, der Browser und Claude): Wer ein Toolkit oder
+  Medien-Bibliotheken braucht, bringt sie im eigenen Paket mit (statisch gelinkt oder mit
+  RUNPATH `$ORIGIN`, Abschnitt 19) – oder zeichnet selbst über Wayland/EGL und gibt Ton über
+  alsa-lib aus. Weiter zugesagt bleiben: Mesa (EGL, GLES, GBM), libdrm, libva mit den Treibern,
+  Wayland, libxkbcommon, cairo, pango, harfbuzz, freetype, fontconfig, alsa-lib und die
+  Bibliotheken unter „Sonstiges“.
 
 ### Prozessor: Befehlssatz
 
@@ -979,6 +998,7 @@ Diese Befehle laufen als claude (oder ein anderer Benutzer), ohne root:
 | `app steuerung anfordern <k> "<Begründung>"`, `app steuerung zurueckgeben <k>`, `app steuerung stand [k]` | Steuerung bei Bedarf (der Nutzer bestätigt am Bildschirm) |
 | `app datei …` | Dateidienst (siehe 3) |
 | `app system version` | laufende Saalburg-Version |
+| `app laufzeit [chromium [--pfad\|--programm\|--info]]` | Laufzeiten: Version, vorherige, laufende Versionen, Nutzer; für den Aufrufer Ordner bzw. Programm (ab Saalburg 202612052325, Abschnitt 21) |
 | `ton …`, `drucken …`, `webfenster <url>` | Ton, Drucken per IPP (claude; Apps über den Dienst), Web-Fenster neben Claude |
 | `saalburg oeffnen\|speichern\|melden\|drucken …`, `notify-send` | Dienst der Oberfläche (nur in der Sandbox einer App, siehe 3) |
 
@@ -1043,7 +1063,7 @@ nach dem Update.
 | 202612031701 | **QEMU nicht mehr im System** (Abschnitt 17): `qemu-system-x86_64`, `qemu-img` und `/usr/share/qemu` fehlen; Apps fordern QEMU mit `werkzeuge = qemu` an (Werkzeug-App `qemu` im Katalog, Pfad `$SAALBURG_WERKZEUG_QEMU`, braucht `saalburg = 202611271230` oder neuer) – das geht auch auf älteren Systemen, dort statt des System-QEMU (die Werkzeug-App ist inzwischen aus dem Katalog genommen: Apps bringen QEMU selbst mit, Abschnitt 17). Recht `kvm`, `/dev/kvm` und das Netz nur ins Internet bleiben unverändert. System: `zip` und `unzip` (Info-ZIP) |
 | 202612041146 | Rechenaufträge für Apps (Abschnitt 20): app.conf `auslagern = ja` (aus, bis der Nutzer es einschaltet; nur installierte Apps), Dienst der Oberfläche `RECHNEN_RECHNER`, `RECHNEN_STARTEN`, `RECHNEN_STATUS`, `RECHNEN_ABHOLEN`, `RECHNEN_ABBRECHEN` (Antwort `NICHT_VERFUEGBAR`, wenn es gerade nicht geht – dann rechnet die App selbst), Ergebnis nach `$HOME/auslagern/<nr>/`; Zeilen an den Dienst bis 8 KB; Python: `saalburg_dienst.rechner()`, `rechnen_starten()` …; Zig: `beispiele/saalburg_rechnen.zig` |
 | 202612041014 | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
-| 202612052325 | Test-Laufzeit im Testplatz (Abschnitt 15): Testpaket mit `art = laufzeit` wird nach Bestätigung am Bildschirm zur Laufzeit aller Web-Apps, des Browsers und von Claude, gekennzeichnet, ohne Store-Updates; zurück per `entfernen`, Testplatz abschalten oder Neustart. Test-Apps starten auch mit installierter Laufzeit oder Werkzeug. |
+| 202612052325 | Laufzeiten (Abschnitt 21): `art = laufzeit`, Kennung `chromium` reserviert; Web-Apps und der Browser starten Chromium aus der Laufzeit (`$SAALBURG_LAUFZEIT_CHROMIUM`, Landlock nur für diese Version), solange sie fehlt aus dem System; app.conf `laufzeit = chromium >=<version>` (nur Web-Apps); App und Laufzeit in einem Dialog, Entfernen gesperrt, solange sie jemand nutzt; `app laufzeit`; GTK, gstreamer und ffmpeg nur noch über die Laufzeit (Abschnitt 11). Test-Laufzeit im Testplatz (Abschnitt 15): Testpaket mit `art = laufzeit` wird nach Bestätigung am Bildschirm zur Laufzeit aller Web-Apps, des Browsers und von Claude, gekennzeichnet, ohne Store-Updates; zurück per `entfernen`, Testplatz abschalten oder Neustart. Test-Apps starten auch mit installierter Laufzeit oder Werkzeug. |
 
 ---
 
@@ -1590,6 +1610,9 @@ Werkzeug-App: Apps mit `kvm = ja` bringen es selbst mit, Abschnitt 17.)
 - `saalburg = 202611261611` (oder neuer) ist für komprimierte Pakete, `werkzeug` und
   `werkzeuge` Pflicht; ältere Systeme zeigen „Braucht Saalburg vom …“.
 
+Eine **Laufzeit** (`art = laufzeit`, Abschnitt 21) ist keine Werkzeug-App: `werkzeuge = chromium`
+geht nicht; Web-Apps bekommen sie von selbst.
+
 **Werkzeug-App** (`werkzeug = ja`): eine normale App (meist Terminal mit MCP-Server für Claude),
 deren installiertes Paket andere Apps nutzen dürfen. Sie selbst bekommt dadurch keine Rechte.
 Ihr Paket ist für Nutzer nur lesbar: Caches, Präfixe und Einstellungen legt das Werkzeug im
@@ -1795,3 +1818,43 @@ In einer App mit Fenster in einem eigenen Thread aufrufen. Abholen etwa alle paa
 **Gut einfügen**: Arbeit in Stücke teilen, die je ein Auftrag sind; nicht mehr Kerne verlangen,
 als die Grenze erlaubt; Ergebnisse in Dateien schreiben (keine riesige Ausgabe); immer einen
 Weg haben, selbst zu rechnen.
+
+---
+
+## 21. Laufzeiten (`art = laufzeit`, ab Saalburg 202612052325)
+
+Eine Laufzeit ist eine Engine, die Saalburg als eigenes Paket herausgibt, statt sie fest ins
+Systemabbild zu legen – heute nur die Browser-Engine **`chromium`** (Chromium aus Alpine Linux,
+Sprachen Deutsch und Englisch). So bekommt Chromium Sicherheitsupdates, ohne dass das ganze
+System neu kommt.
+
+- **Wer sie nutzt**: Web-Apps (`art = web`), der mitgelieferte Browser und Claude. Native Apps und
+  Terminal-Apps sehen sie nicht.
+- **Installation**: Die erste Web-App bringt sie im selben Dialog mit („App und Laufzeit
+  installieren?“); ein Update der Laufzeit allein zeigt „Genutzt von …“. Im Store steht sie unter
+  „System“ mit dem Abzeichen „Laufzeit“. Sie hat keine eigenen Rechte: Chromium läuft immer mit
+  den Rechten der App, die es startet, bzw. mit denen von Claude.
+- **Ablage** wie jede App: `/daten/apps/chromium/<version>`, root-eigen, nur lesbar. In der Sandbox
+  einer Web-App und des Browsers ist genau die Version lesbar und ausführbar, mit der die App
+  gestartet wurde – `$SAALBURG_LAUFZEIT_CHROMIUM` nennt den Ordner; andere Versionen bleiben
+  gesperrt. Nie `/daten/apps/chromium/aktuell` fest eintragen.
+- **Updates**: Eine neue Version gilt für jede App ab ihrem nächsten Start; laufende Apps behalten
+  ihre Version, bis sie enden (die Laufzeit-Seite im Store bietet „Jetzt neu starten“). Eine alte
+  Version löscht Saalburg erst, wenn nichts mehr aus ihr läuft.
+- **Entfernen** geht nicht, solange sie jemand nutzt (Web-Apps, Browser, Claude).
+- **Mindestversion**: `laufzeit = chromium >=<version>` in der `app.conf` einer Web-App (ohne
+  Angabe: die installierte). Eine Bindung an genau eine Version (`=`) gibt es nicht – eine
+  Laufzeit wird nur neuer. Ist keine passende installiert, holt der Store sie mit.
+- **Grafik und Video kommen vom System**: Grafiktreiber (Mesa), libva mit den Treibern für die
+  Hardware-Videodekodierung, alsa-lib, fontconfig und Wayland liegen nicht in der Laufzeit, sondern
+  im Systemabbild – passend zu Kernel und Firmware des Rechners. Ändert sich eines davon so, dass
+  die Laufzeit nicht mehr passt, meldet die App-Verwaltung das; dann kommt eine neu gebaute
+  Laufzeit über den Katalog.
+- **Übergang**: Solange die Laufzeit fehlt, starten Web-Apps und Browser das Chromium des Systems
+  (Protokoll der App: „Laufzeit: chromium <v> (System-Rückfall)“, sonst „Laufzeit: chromium <v>“).
+  Ein späteres System-Update nimmt Chromium aus dem Abbild; es bringt die Laufzeit dann selbst mit.
+- **Nur vom Herausgeber**: Laufzeiten baut Saalburg selbst aus den Alpine-Paketen (mit
+  `QUELLEN.txt`, `LIZENZEN/` und dem Quelltext der Copyleft-Teile im Release). Ein Paket mit
+  `art = laufzeit` oder der Kennung `chromium` von anderen nimmt der Katalog nicht an.
+- Claude findet sie mit `app laufzeit chromium --programm`; `chromium` im Terminal von Claude
+  nimmt sie von selbst.

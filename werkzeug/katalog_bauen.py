@@ -46,6 +46,16 @@ Große Pakete und Werkzeug-Apps (ab Saalburg mit Paketformat OSAPP2):
       und Apps, die fremde Software mitbringen (z. B. vm-laeufer mit eigenem QEMU): das Paket einer
       App mit quelltext.conf liegt immer als Release-Anhang (braucht saalburg ≥ OSAPP2_AB).
 
+  Archive über 90 MB (GitHub nimmt höchstens 100 MB je Datei): in Teilen <archiv>.1 … <archiv>.N
+      im App-Ordner, Zeile „entpacken = <archiv> sha256=<hex des ganzen Archivs> teile=N“.
+
+Laufzeiten (art = laufzeit, PLATTFORM.md Abschnitt 21): Engines, die Apps nutzen, statt selbst zu
+starten – heute nur die Browser-Engine „chromium“ (Kennung reserviert, nur vom Herausgeber
+gebaut, mit QUELLEN.txt, LIZENZEN/ und entpacken.conf). Eine Laufzeit hat nur kennung, version,
+name, beschreibung, symbol, farbe, art, kategorie (= System) und saalburg, keine Rechte und keinen
+Start; sie liegt immer als Release-Anhang. Web-Apps brauchen chromium automatisch, wahlweise mit
+Mindestversion „laufzeit = chromium >=<version>“ (ab LAUFZEIT_AB).
+
   python3 werkzeug/katalog_bauen.py <ausgabe-ordner> [--bisher <anhaenge.txt>]
   python3 werkzeug/katalog_bauen.py --paket <app-ordner> <ziel.osapp>   ein Paket (Tests)
   python3 werkzeug/katalog_bauen.py --quelltext <app-ordner> <ziel.tar.xz>   nur das Quell-Archiv (Tests)
@@ -98,6 +108,14 @@ UNTERBRECHUNG_AB = 202611301537
 AUSLAGERN_AB = 202612041146
 BEKANNT |= {"auslagern"}
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
+# Laufzeiten (art = laufzeit, PLATTFORM.md Abschnitt 21): reservierte Kennung → App-Arten, die sie
+# automatisch brauchen. Ab LAUFZEIT_AB (beim Veröffentlichen des System-Updates die Nummer aus
+# PLATTFORM.md Abschnitt 13 eintragen); bis dahin lehnt der Bau Laufzeiten und „laufzeit =“ ab
+LAUFZEITEN = {"chromium": ("web",)}
+LAUFZEIT_AB = 202612052325
+LAUFZEIT_ERLAUBT = {"kennung", "version", "name", "beschreibung", "symbol", "farbe", "art", "kategorie", "saalburg"}
+LAUFZEIT_RE = re.compile(r"^([a-z0-9-]{1,31})(?:\s*>=\s*([0-9][0-9a-z.-]{0,30}))?$")
+BEKANNT |= {"laufzeit"}
 
 # Saalburg-Version, ab der OSAPP2 (komprimierte Pakete) und werkzeug/werkzeuge gelten
 # (Versionstabelle in PLATTFORM.md)
@@ -236,6 +254,7 @@ def conf_lesen(text, ordnername):
         fehler(f"{ordnername}: kennung muss dem Ordnernamen entsprechen")
     if ordnername == "browser":
         fehler("browser: Kennung ist für den mitgelieferten Browser von Saalburg reserviert")
+    laufzeit_pruefen(werte, ordnername)
     if not VERSION_RE.match(werte.get("version", "")):
         fehler(f"{ordnername}: version fehlt oder ungültig")
     if len(werte.get("beschreibung", "")) > 200:
@@ -300,6 +319,42 @@ def conf_lesen(text, ordnername):
     if ("werkzeuge" in werte or werte.get("werkzeug") == "ja") and saalburg_von(werte) < OSAPP2_AB:
         fehler(f"{ordnername}: werkzeug/werkzeuge brauchen saalburg = {OSAPP2_AB} (oder neuer)")
     return werte
+
+
+def laufzeit_pruefen(werte, ordnername):
+    """art = laufzeit (reservierte Kennung, keine Rechte, kein Start) und laufzeit = … (Web-Apps),
+    wie Saalburg beim Installieren prüft; beides erst ab LAUFZEIT_AB"""
+    art = werte.get("art", "terminal")
+    noch_nicht = LAUFZEIT_AB >= 999999999999
+    if ordnername in LAUFZEITEN and art != "laufzeit":
+        fehler(f"{ordnername}: Kennung ist für die Laufzeit reserviert (art = laufzeit)")
+    if art == "laufzeit":
+        if ordnername not in LAUFZEITEN:
+            fehler(f"{ordnername}: art = laufzeit nur für bekannte Laufzeiten ({', '.join(LAUFZEITEN)})")
+        zu_viel = sorted(set(werte) - LAUFZEIT_ERLAUBT)
+        if zu_viel:
+            fehler(f"{ordnername}: art = laufzeit: {', '.join(zu_viel)} geht nicht (keine eigenen Rechte, kein Start)")
+        if werte.get("kategorie") != "System":
+            fehler(f"{ordnername}: art = laufzeit braucht kategorie = System")
+        if noch_nicht or saalburg_von(werte) < LAUFZEIT_AB:
+            fehler(f"{ordnername}: art = laufzeit: das System-Update dafür ist noch nicht veröffentlicht" if noch_nicht
+                   else f"{ordnername}: art = laufzeit braucht saalburg = {LAUFZEIT_AB} (oder neuer)")
+    if "laufzeit" in werte:
+        m = LAUFZEIT_RE.match(werte["laufzeit"])
+        if not m or m.group(1) not in LAUFZEITEN or art not in LAUFZEITEN[m.group(1)]:
+            fehler(f"{ordnername}: laufzeit = chromium oder chromium >=<version> (nur Web-Apps, keine Bindung „=“)")
+        if noch_nicht or saalburg_von(werte) < LAUFZEIT_AB:
+            fehler(f"{ordnername}: laufzeit = … : das System-Update dafür ist noch nicht veröffentlicht" if noch_nicht
+                   else f"{ordnername}: laufzeit = … braucht saalburg = {LAUFZEIT_AB} (oder neuer)")
+
+
+def laufzeit_herausgeber(quelle, kennung, werte):
+    """Laufzeiten nur vom Herausgeber gebaut (Quellenliste, Lizenzen, Archiv)"""
+    if werte.get("art") != "laufzeit":
+        return
+    for n in ("QUELLEN.txt", "LIZENZEN", "entpacken.conf"):
+        if not os.path.exists(os.path.join(quelle, n)):
+            fehler(f"{kennung}: Laufzeit ohne {n} – Laufzeiten kommen nur aus dem Bau des Herausgebers")
 
 
 def kategorie_pruefen(kennung, werte):
@@ -473,7 +528,7 @@ def tar_bauen(ordner, muster=PFAD_RE):
 # --- Archive beim Bauen entpacken (entpacken.conf) -------------------------------
 
 def entpacken_lesen(quelle, kennung):
-    """[(archiv, sha256, aus, nach)] aus apps/<kennung>/entpacken.conf"""
+    """[(archiv, sha256, aus, nach, teile)] aus apps/<kennung>/entpacken.conf"""
     pfad = os.path.join(quelle, "entpacken.conf")
     if not os.path.exists(pfad):
         return []
@@ -489,19 +544,27 @@ def entpacken_lesen(quelle, kennung):
         archiv, opt = teile[0], {}
         for t in teile[1:]:
             a, _, b = t.partition("=")
-            if a not in ("sha256", "aus", "nach") or not b or a in opt:
+            if a not in ("sha256", "aus", "nach", "teile") or not b or a in opt:
                 fehler(f"{kennung}/entpacken.conf Zeile {nr}: unbekannt oder doppelt: {t}")
             opt[a] = b
         if not re.match(r"^[0-9a-f]{64}$", opt.get("sha256", "")):
             fehler(f"{kennung}/entpacken.conf Zeile {nr}: sha256=<64 Hex-Zeichen> fehlt")
-        if archiv.startswith("https://"):
+        teile_n = 0
+        if "teile" in opt:
+            if not re.match(r"^[1-9][0-9]?$", opt["teile"]) or archiv.startswith("https://"):
+                fehler(f"{kennung}/entpacken.conf Zeile {nr}: teile=<1–99> nur für Archive im App-Ordner")
+            teile_n = int(opt["teile"])
+            for i in range(1, teile_n + 1):
+                if not PFAD_RE.match(archiv) or not os.path.isfile(os.path.join(quelle, f"{archiv}.{i}")):
+                    fehler(f"{kennung}/entpacken.conf Zeile {nr}: Teil {archiv}.{i} fehlt im App-Ordner")
+        elif archiv.startswith("https://"):
             pass
         elif not PFAD_RE.match(archiv) or not os.path.isfile(os.path.join(quelle, archiv)):
             fehler(f"{kennung}/entpacken.conf Zeile {nr}: Archiv {archiv} fehlt im App-Ordner (oder https-Adresse)")
         for o in ("aus", "nach"):
             if o in opt and not all(PFAD_RE.match(t) and t not in (".", "..") for t in opt[o].split("/")):
                 fehler(f"{kennung}/entpacken.conf Zeile {nr}: {o}= ungültig")
-        liste.append((archiv, opt["sha256"], opt.get("aus", ""), opt.get("nach", "")))
+        liste.append((archiv, opt["sha256"], opt.get("aus", ""), opt.get("nach", ""), teile_n))
     return liste
 
 
@@ -583,9 +646,19 @@ def datei_sha256(pfad):
     return h.hexdigest()
 
 
-def archiv_holen(quelle, archiv, sha, cache):
-    """Pfad des geprüften Archivs (https: einmal in den Cache laden)"""
-    if archiv.startswith("https://"):
+def archiv_holen(quelle, archiv, sha, cache, teile=0):
+    """Pfad des geprüften Archivs (https: einmal in den Cache laden; teile: <archiv>.1 … .N
+    aus dem App-Ordner im Cache zusammensetzen)"""
+    if teile:
+        os.makedirs(cache, exist_ok=True)
+        pfad = os.path.join(cache, sha)
+        if not (os.path.exists(pfad) and datei_sha256(pfad) == sha):
+            with open(pfad + ".neu", "wb") as f:
+                for i in range(1, teile + 1):
+                    with open(os.path.join(quelle, f"{archiv}.{i}"), "rb") as q:
+                        shutil.copyfileobj(q, f, 1 << 20)
+            os.replace(pfad + ".neu", pfad)
+    elif archiv.startswith("https://"):
         os.makedirs(cache, exist_ok=True)
         pfad = os.path.join(cache, sha)
         if not (os.path.exists(pfad) and datei_sha256(pfad) == sha):
@@ -642,13 +715,18 @@ def bauordner(quelle, kennung, arbeit, cache, muster=PFAD_RE):
     if not liste:
         return quelle
     ziel = os.path.join(arbeit, kennung)
-    lokale = {a for a, _, _, _ in liste if not a.startswith("https://")}
+    lokale = set()
+    for a, _, _, _, teile in liste:
+        if teile:
+            lokale |= {f"{a}.{i}" for i in range(1, teile + 1)}
+        elif not a.startswith("https://"):
+            lokale.add(a)
 
     def ohne_archive(ordner, namen):
         return [n for n in namen if ordner == quelle and n in lokale]
     shutil.copytree(quelle, ziel, ignore=ohne_archive, symlinks=True)
-    for archiv, sha, aus, nach in liste:
-        pfad = archiv_holen(quelle, archiv, sha, cache)
+    for archiv, sha, aus, nach, teile in liste:
+        pfad = archiv_holen(quelle, archiv, sha, cache, teile)
         unter = os.path.join(ziel, nach) if nach else ziel
         os.makedirs(unter, exist_ok=True)
         print(f"  {kennung}: {archiv} → {nach or '.'} ({archiv_entpacken(pfad, aus, unter, muster)} Einträge)", flush=True)
@@ -804,6 +882,7 @@ def main():
             if os.path.isfile(conf):
                 alle[kennung] = conf_lesen(open(conf, encoding="utf-8").read(), kennung)
                 kategorie_pruefen(kennung, alle[kennung])
+                laufzeit_herausgeber(os.path.join(apps, kennung), kennung, alle[kennung])
                 entpacken_lesen(os.path.join(apps, kennung), kennung)
                 quelltext_lesen(os.path.join(apps, kennung), kennung, alle[kennung])
         werkzeuge_pruefen(alle)
@@ -860,6 +939,7 @@ def main():
         if os.path.isdir(os.path.join(apps, kennung)):
             alle[kennung] = conf_lesen(open(os.path.join(apps, kennung, "app.conf"), encoding="utf-8").read(), kennung)
             kategorie_pruefen(kennung, alle[kennung])
+            laufzeit_herausgeber(os.path.join(apps, kennung), kennung, alle[kennung])
     werkzeuge_pruefen(alle)
     for kennung, werte in alle.items():
         quelle = os.path.join(apps, kennung)
@@ -870,8 +950,9 @@ def main():
             shutil.rmtree(ordner)
         groesse = os.path.getsize(pfad) if pfad else 0
         datei = f"{kennung}-{werte['version']}.osapp"
-        # Release-Anhang: groß, Werkzeug-App oder mit Quell-Archiv (quelltext.conf, liegt im selben Release)
-        if alt or groesse > GIT_GRENZE or werte.get("werkzeug") == "ja" or os.path.exists(os.path.join(quelle, "quelltext.conf")):
+        # Release-Anhang: groß, Werkzeug-App, Laufzeit oder mit Quell-Archiv (quelltext.conf, liegt im selben Release)
+        if (alt or groesse > GIT_GRENZE or werte.get("werkzeug") == "ja" or werte.get("art") == "laufzeit"
+                or os.path.exists(os.path.join(quelle, "quelltext.conf"))):
             # Release-Anhang: je Version einmal und unveränderlich
             if groesse > ANHANG_MAX:
                 fehler(f"{kennung}: Paket größer als 2 GB")

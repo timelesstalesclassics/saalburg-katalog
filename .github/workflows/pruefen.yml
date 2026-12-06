@@ -4,6 +4,7 @@ on:
     paths: ["apps/**", "store/**", "werkzeug/**"]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   pruefen:
     runs-on: ubuntu-latest
@@ -12,3 +13,16 @@ jobs:
       - run: pip install --quiet cryptography
       - name: app.conf, Kategorie und aussehen.css nach den Saalburg-Regeln
         run: python3 werkzeug/katalog_bauen.py --pruefen
+      # Laufzeiten (art = laufzeit, heute chromium) kommen nur vom Herausgeber (PLATTFORM.md Abschnitt 21)
+      - name: Laufzeiten nur vom Herausgeber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
+          EIGENTUEMER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          dateien=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
+          if printf '%s\n' "$dateien" | grep -qE '^(apps|store)/chromium/' && [ "$AUTOR" != "$EIGENTUEMER" ]; then
+            echo "::error::apps/chromium und store/chromium (Laufzeit) ändert nur der Herausgeber"
+            exit 1
+          fi
