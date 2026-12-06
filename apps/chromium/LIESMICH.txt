@@ -1,6 +1,6 @@
-Chromium – Laufzeit (Version 158.0.8127.36.0)
+Chromium – Laufzeit (Version 158.0.8127.107.0)
 
-Browser-Engine für Web-Apps, den Browser und Claude: Chromium 158.0.8127.36 aus Alpine 3.24, Sprachen Deutsch und Englisch.
+Browser-Engine für Web-Apps, den Browser und Claude: Chromium 158.0.8127.107 aus Alpine 3.24, Sprachen Deutsch und Englisch.
 
 Eine Laufzeit startet nicht selbst und hat keine eigenen Rechte: Web-Apps, der Browser und Claude
 nutzen sie (bin/chromium), jeweils mit ihren eigenen Rechten. Solange sie jemand nutzt, lässt sie sich

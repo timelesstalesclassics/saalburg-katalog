@@ -112,7 +112,7 @@ UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 # automatisch brauchen. Ab LAUFZEIT_AB (beim Veröffentlichen des System-Updates die Nummer aus
 # PLATTFORM.md Abschnitt 13 eintragen); bis dahin lehnt der Bau Laufzeiten und „laufzeit =“ ab
 LAUFZEITEN = {"chromium": ("web",)}
-LAUFZEIT_AB = 999999999999
+LAUFZEIT_AB = 202612052325
 LAUFZEIT_ERLAUBT = {"kennung", "version", "name", "beschreibung", "symbol", "farbe", "art", "kategorie", "saalburg"}
 LAUFZEIT_RE = re.compile(r"^([a-z0-9-]{1,31})(?:\s*>=\s*([0-9][0-9a-z.-]{0,30}))?$")
 BEKANNT |= {"laufzeit"}
