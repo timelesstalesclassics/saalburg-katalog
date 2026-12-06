@@ -26,6 +26,7 @@ Bildschirm zustimmt; dabei zeigt das System Name, Version, Herausgeber und die R
 | `tabula` | Programm | Tabellenkalkulation: Excel-Mappen (.xlsx) und CSV öffnen, bearbeiten und Excel-lesbar speichern, Formeln wie im deutschen Excel (Wayland, ohne Internet) |
 | `ifcviewer` | Programm | Gebäudemodelle (IFC) ansehen: umkreisen, zoomen, schneiden und begehen; Geschosse und Bauteile ein/aus, Bauteil-Infos; Steuerung durch Claude (Wayland, OpenGL ES über die GPU, ohne Internet) |
 | `whatsapp` | Web-App | WhatsApp Web im eigenen Fenster, Kopplung per QR-Code mit dem Handy; Downloads in den Dokumenten der App |
+| `onedrive` | Web-App | OneDrive im eigenen Fenster (Microsoft-Konto); Downloads in den Dokumenten der App, ohne Ton |
 | `youtube` | Web-App | YouTube im eigenen Fenster, mit Saalburg-Aussehen (`aussehen.css`); Steuerung durch Claude bei Bedarf |
 | `planetcnc` | Programm | PlanetCNC TNG für Windows unter Wine (Wayland, ohne X11); PlanetCNC selbst nicht enthalten (Zip von planet-cnc.com in die Dokumente); hält Unterbrechungen auf, solange ein Fräsprogramm läuft; Netz nur zur eingetragenen Steuerung (TCP, UDP, Broadcast) |
 | `zig` | Terminal | Zig 0.16.0 (Compiler, Build-System, `zig cc`) zum Bauen und Testen auf dem Gerät; MCP-Werkzeuge für Claude (`zig_bauen`, `zig_test` …), ohne Internet; Werkzeug-App (andere Apps nutzen Zig mit `werkzeuge = zig >=1.1`) |
