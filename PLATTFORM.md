@@ -789,7 +789,8 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   Sprachdatei, Chromium war englisch). Ab Saalburg 202612052325 kommt Chromium aus der
   **Laufzeit `chromium`** (Abschnitt 21): Sie wird mit der ersten Web-App im selben Dialog
   installiert und einzeln aktualisiert; eine neue Version gilt ab dem nächsten Start der App.
-  Solange sie fehlt, startet das Chromium des Systems. Wer eine bestimmte Version braucht,
+  Solange sie fehlt, startet das Chromium des Systems – ab Saalburg NEUE_VERSION gibt es keines
+  mehr (Abschnitt 21, „Ohne Chromium im System“). Wer eine bestimmte Version braucht,
   schreibt `laufzeit = chromium >=<version>` in die `app.conf` (sonst nichts nötig).
 - **Hardware-Videodekodierung** (ab Saalburg 202611272346): Mit Recht `gpu` (Web-Apps: Standard
   an) dekodiert Chromium Videos über VA-API auf der Grafikkarte (AMD: H.264, HEVC, VP9, je nach
@@ -951,8 +952,8 @@ Hinweise:
 - **Neue Systempakete**: Was nur im System fehlt (Bibliothek, Schrift), als Issue im
   Saalburg-Repo beantragen, nicht im Paket nachbauen.
 - **GTK, gstreamer, ffmpeg** (ab Saalburg 202612052325): Sie gehören zur Laufzeit `chromium`,
-  nicht mehr zum System – heute liegen sie dort noch, ein späteres System-Update nimmt sie mit
-  Chromium heraus. Native Apps dürfen sich nicht darauf verlassen und auch nicht auf die
+  nicht mehr zum System – ab Saalburg NEUE_VERSION liegen sie auch nicht mehr dort (mit Chromium
+  aus dem Abbild genommen). Native Apps dürfen sich nicht darauf verlassen und auch nicht auf die
   Laufzeit (die sehen nur Web-Apps, der Browser und Claude): Wer ein Toolkit oder
   Medien-Bibliotheken braucht, bringt sie im eigenen Paket mit (statisch gelinkt oder mit
   RUNPATH `$ORIGIN`, Abschnitt 19) – oder zeichnet selbst über Wayland/EGL und gibt Ton über
@@ -1064,6 +1065,7 @@ nach dem Update.
 | 202612041146 | Rechenaufträge für Apps (Abschnitt 20): app.conf `auslagern = ja` (aus, bis der Nutzer es einschaltet; nur installierte Apps), Dienst der Oberfläche `RECHNEN_RECHNER`, `RECHNEN_STARTEN`, `RECHNEN_STATUS`, `RECHNEN_ABHOLEN`, `RECHNEN_ABBRECHEN` (Antwort `NICHT_VERFUEGBAR`, wenn es gerade nicht geht – dann rechnet die App selbst), Ergebnis nach `$HOME/auslagern/<nr>/`; Zeilen an den Dienst bis 8 KB; Python: `saalburg_dienst.rechner()`, `rechnen_starten()` …; Zig: `beispiele/saalburg_rechnen.zig` |
 | 202612041014 | Fräsen-Sperre hält externe Arbeit an (Abschnitte 8, 15, 18): Läufer-Apps mit `sperre=ja` (keine Aufträge, laufende Arbeit anhalten), Testplatz nimmt keine Blöcke an und beendet laufende Test-Apps (Kommentar „wartet: Fräse läuft“, Freischaltung bleibt), Rechenaufträge angehalten; Leiste „Fräse läuft – … pausiert“ |
 | 202612052325 | Laufzeiten (Abschnitt 21): `art = laufzeit`, Kennung `chromium` reserviert; Web-Apps und der Browser starten Chromium aus der Laufzeit (`$SAALBURG_LAUFZEIT_CHROMIUM`, Landlock nur für diese Version), solange sie fehlt aus dem System; app.conf `laufzeit = chromium >=<version>` (nur Web-Apps); App und Laufzeit in einem Dialog, Entfernen gesperrt, solange sie jemand nutzt; `app laufzeit`; GTK, gstreamer und ffmpeg nur noch über die Laufzeit (Abschnitt 11). Test-Laufzeit im Testplatz (Abschnitt 15): Testpaket mit `art = laufzeit` wird nach Bestätigung am Bildschirm zur Laufzeit aller Web-Apps, des Browsers und von Claude, gekennzeichnet, ohne Store-Updates; zurück per `entfernen`, Testplatz abschalten oder Neustart. Test-Apps starten auch mit installierter Laufzeit oder Werkzeug. |
+| NEUE_VERSION | **Chromium nicht mehr im System** (Abschnitt 21, „Ohne Chromium im System“): `/usr/bin/chromium` und `/usr/lib/chromium` fehlen, ebenso GTK, gstreamer und die ffmpeg-Bibliotheken (Abschnitt 11) – nur noch über die Laufzeit `chromium`. Das Update verlangt die Laufzeit und holt sie im selben Dialog; der Installations-Stick bringt sie mit (live nur lesend, beim Installieren/Aktualisieren eingerichtet). Ohne Laufzeit: Leiste „Chromium fehlt“, Web-Apps und Browser öffnen den Store bei der Laufzeit, `webfenster`/`chromium` von Claude melden es. Web-Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1184,7 +1186,7 @@ beenden
 | `messwerte` | RAM, Spitze, Prozesse, CPU, Fenstergröße, Bilder je Sekunde |
 | `ton` | spielt die App gerade Ton ab? |
 | `mcp <methode> [json]` | an den MCP-Server der App (`tools/list`, `tools/call`, `resources/…`); Web-Apps: die Browser-Steuerung. Gleiche Schutzregeln wie `foto`/Eingaben/`protokoll` (unten) |
-| `laufzeit` (ab 202612052325, siehe „Test-Laufzeit“ unten) | ohne `paket`: je Laufzeit (chromium) aktuelle/vorige Version, Test-Laufzeit, Chromium des Systems, Passung zum System, Prozesse je Version und Nutzer mit Art (`--type=`), Grafik-/Video-Bibliotheken des GPU-Prozesses (Mesa, libva, VA-Treiber; nur Pfade unter `/usr` und `/daten/apps`), Merkmale des Hauptprozesses |
+| `laufzeit` (ab 202612052325, siehe „Test-Laufzeit“ unten) | ohne `paket`: je Laufzeit (chromium) aktuelle/vorige Version, Test-Laufzeit, Chromium des Systems (ab NEUE_VERSION: „fehlt“), Passung zum System, Prozesse je Version und Nutzer mit Art (`--type=`), Grafik-/Video-Bibliotheken des GPU-Prozesses (Mesa, libva, VA-Treiber; nur Pfade unter `/usr` und `/daten/apps`), Merkmale des Hauptprozesses |
 
 Eingaben gehen nur an das Testfenster, nie an andere Fenster; Systemkürzel (Windows-Taste)
 gibt es nicht.
@@ -1230,7 +1232,8 @@ installieren?“, bis 4 min – `installieren` in einen eigenen Block) zur Laufz
 des Browsers und von Claude (jeweils beim nächsten Start), auch der Test-Apps. Sie ist überall
 als Test-Laufzeit gekennzeichnet (Leiste, Apps & Rechte, App-Store), bekommt keine Store-Updates
 und lässt sich über die App-Verwaltung weder zurücksetzen noch entfernen. Zurück auf die vorige
-Laufzeit bzw. das Chromium des Systems: `paket kennung=<k>` + `entfernen` (abgelehnt, solange
+Laufzeit bzw. das Chromium des Systems (ab NEUE_VERSION gibt es keines: ohne vorige Laufzeit
+fehlt Chromium danach, bis die Laufzeit aus dem Store kommt): `paket kennung=<k>` + `entfernen` (abgelehnt, solange
 etwas aus ihr läuft – erst die Test-Apps `beenden`), Testplatz abschalten oder Neustart (dann
 auch, wenn noch etwas aus ihr läuft; laufende Programme behalten sie bis zum Ende).
 Mit demselben Update starten Test-Apps auch dann, wenn eine Laufzeit oder ein Werkzeug
@@ -1850,9 +1853,24 @@ System neu kommt.
   im Systemabbild – passend zu Kernel und Firmware des Rechners. Ändert sich eines davon so, dass
   die Laufzeit nicht mehr passt, meldet die App-Verwaltung das; dann kommt eine neu gebaute
   Laufzeit über den Katalog.
-- **Übergang**: Solange die Laufzeit fehlt, starten Web-Apps und Browser das Chromium des Systems
-  (Protokoll der App: „Laufzeit: chromium <v> (System-Rückfall)“, sonst „Laufzeit: chromium <v>“).
-  Ein späteres System-Update nimmt Chromium aus dem Abbild; es bringt die Laufzeit dann selbst mit.
+- **Übergang** (202612052325 bis vor NEUE_VERSION): Solange die Laufzeit fehlt, starten Web-Apps
+  und Browser das Chromium des Systems (Protokoll der App: „Laufzeit: chromium <v>
+  (System-Rückfall)“, sonst „Laufzeit: chromium <v>“).
+- **Ohne Chromium im System** (ab Saalburg NEUE_VERSION): Das Abbild enthält kein Chromium mehr –
+  Web-Apps, Browser und Claude nutzen nur die Laufzeit. Niemand steht dadurch ohne Browser da:
+  - Das System-Update übers Netz verlangt die Laufzeit; ist sie nicht installiert, holt es sie im
+    selben Dialog aus dem Katalog (oder lehnt das Update mit Grund ab).
+  - Der Installations-Stick trägt sie (`osproto/chromium.sqfs`): live vom Stick ist sie nur lesend
+    eingehängt, Installieren und Aktualisieren vom Stick richten sie unter `/daten/apps/chromium`
+    ein – auch ohne Netz. Eine gleiche oder neuere installierte Version bleibt.
+  - Fehlt sie trotzdem (z. B. Stick ohne Laufzeit), startet Saalburg normal und sagt, was fehlt:
+    Leiste „Chromium fehlt – im Store installieren“; eine Web-App oder der Browser startet dann
+    nicht, sondern öffnet den App-Store bei der Laufzeit; `webfenster` und `chromium` im Terminal
+    von Claude melden „Chromium fehlt“; `app laufzeit chromium --info` gibt `fehlt - - -`. Eine
+    Web-App ohne passende Laufzeit installiert der Store nur zusammen mit ihr.
+  - Für Apps ändert sich nichts, solange sie nicht `/usr/bin/chromium` oder `/usr/lib/chromium`
+    fest eintragen (gibt es nicht mehr) – Chromium immer über die Laufzeit finden
+    (`$SAALBURG_LAUFZEIT_CHROMIUM`, `app laufzeit chromium --programm`).
 - **Nur vom Herausgeber**: Laufzeiten baut Saalburg selbst aus den Alpine-Paketen (mit
   `QUELLEN.txt`, `LIZENZEN/` und dem Quelltext der Copyleft-Teile im Release). Ein Paket mit
   `art = laufzeit` oder der Kennung `chromium` von anderen nimmt der Katalog nicht an.
