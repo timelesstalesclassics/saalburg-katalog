@@ -1,0 +1,7 @@
+OneDrive in Saalburg: die offizielle OneDrive-Seite von Microsoft in einem eigenen Fenster ohne Browserleiste. Nach der Anmeldung mit Ihrem Microsoft-Konto sehen Sie Ihre Dateien und Fotos, legen Ordner an, laden hoch und herunter und teilen Dateien per Link. Word-, Excel- und PowerPoint-Dateien öffnen sich in den Office-Webversionen. Die Anmeldung bleibt nach einem Neustart erhalten.
+
+Dateien austauschen: Was Sie herunterladen, landet in den Dokumenten der App; von dort kommt es über die Dateien-App zu anderen Apps, etwa zu Stilus oder Tabula. Zum Hochladen wählen Sie Dateien aus denselben Dokumenten.
+
+Die App läuft wie jede Saalburg-App in ihrer eigenen Sandbox mit eigenem Browserprofil; andere Apps und Claude kommen nicht an Ihre Anmeldung. Ton ist abgeschaltet (Videos spielen stumm); Claude kann OneDrive nicht steuern.
+
+Nicht möglich: Ordner auf dem Rechner automatisch mit OneDrive abgleichen (Synchronisieren) – Dateien kommen nur per Hoch- und Herunterladen hin und her.
