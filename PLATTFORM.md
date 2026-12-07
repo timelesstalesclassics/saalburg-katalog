@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612071819.**
+**Stand: Saalburg 202612072147.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -759,16 +759,23 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 - **Web-Apps** brauchen keinen eigenen Server, sie bekommen die Browser-Steuerung des Systems:
   - Werkzeuge: `seite_lesen`, `bildschirmfoto`, `klicken`, `eingeben`, `taste`, `oeffnen`,
     `scrollen`, `warten`, `zurueck`, `javascript`;
-  - Technik: DevTools-Pipe über ein Relais nur in der Sandbox der App, nie ein offener Port.
-    Sie gilt erst nach einem Neustart der App.
-  - **Mit Pipe melden Seiten `navigator.webdriver = true`**, manche Dienste sperren dann
-    (z. B. Reddit). Saalburg versteckt das bewusst nicht. Bei Bedarf läuft Chromium deshalb im
-    Alltag ohne Pipe (`navigator.webdriver = false`); nach der Freigabe startet Saalburg die App
-    mit Pipe neu und am Ende wieder ohne. Das Profil bleibt dabei, also Anmeldungen, Cookies und
-    die zuletzt offene Seite bzw. beim Browser die Tabs. Ein sichtbares Fenster kommt auf seinen
-    Platz zurück; eine nicht sichtbare App wird am Ende nur beendet (sie öffnet beim nächsten
-    Start ohne Pipe). Web-Apps sollten den Neustart daher vertragen (Zustand nicht nur im
-    Speicher der Seite halten).
+  - Technik: DevTools-Pipe, nie ein offener Port. Ihr anderes Ende hält ein Systemprozess
+    außerhalb der Sandbox der App; die App und Claude kommen nur während einer erteilten
+    Steuerung an die Browser-Steuerung heran.
+  - **Ohne Neustart** (ab Saalburg 202612072147): Bei „bei Bedarf“ und „ja“ läuft Chromium immer
+    mit dieser Pipe, ohne Freigabe aber gesperrt – Seiten sehen dann `navigator.webdriver = false`.
+    Erteilt der Nutzer die Steuerung oder endet sie, läuft die App einfach weiter: kein Neustart,
+    kein Neuladen; Formulare, Wiedergabe und Anmeldungen bleiben.
+  - **Während der Steuerung melden alle Seiten `navigator.webdriver = true`** (auch neu
+    geöffnete Tabs); manche Dienste sperren dann (z. B. Reddit). Saalburg versteckt das bewusst
+    nicht; Chromium zeigt dazu den Hinweis „Chrome wird von automatisierter Testsoftware
+    gesteuert“, die Seite wird dadurch etwas niedriger (`resize`). Endet die Steuerung, ist es
+    sofort wieder `false` und der Hinweis weg, ebenfalls ohne Neuladen.
+  - Fällt die Browser-Steuerung aus, läuft die App weiter; Claude bekommt „Steuerung gestört“, bis
+    die App neu geöffnet wird. Wer die Stufe von „nein“ auf „bei Bedarf“ oder „ja“ stellt, öffnet
+    die App einmal neu (sonst startet Saalburg sie bei der ersten Freigabe einmal neu).
+  - Bis Saalburg 202612072147 lief Chromium bei Bedarf im Alltag ohne Pipe und startete für die
+    Steuerung neu (Profil, Anmeldungen und Tabs blieben, der Zustand der Seite nicht).
 - **Claude kann nicht**:
   - Bestätigungen geben (Installationen, Rechte, Dateizugriffe) – weder am Bildschirm noch aus
     der Ferne; Updates ohne neue Rechte aus dem öffentlichen Katalog spielt Claude ab Saalburg
@@ -909,8 +916,9 @@ Laufzeit `chromium` (Abschnitt 21), wie bei den Web-Apps.
   Apps über den Dateidienst.
 - **Steuerung durch Claude**: angeboten, Stufen wie bei Web-Apps (Abschnitt 9; ab Saalburg
   202611251640 Voreinstellung „bei Bedarf“, davor aus bis zum Einschalten). Die Werkzeuge wirken
-  auf den sichtbaren Tab; dazu `tabs`, `tab_wechseln`, `tab_neu`, `tab_schliessen`. Beim Neustart
-  für die Steuerung kommen alle Tabs wieder.
+  auf den sichtbaren Tab; dazu `tabs`, `tab_wechseln`, `tab_neu`, `tab_schliessen`. Ab Saalburg
+  202612072147 ohne Neustart (wie Web-Apps); davor kamen beim Neustart für die Steuerung alle
+  Tabs wieder.
 - Apps können den Browser nicht aufrufen (kein `xdg-open`); Links für den Nutzer als Text
   zeigen oder in die Zwischenablage legen.
 
@@ -1092,6 +1100,7 @@ nach dem Update.
 | 202612062219 | **Chromium nicht mehr im System** (Abschnitt 21, „Ohne Chromium im System“): `/usr/bin/chromium` und `/usr/lib/chromium` fehlen, ebenso GTK, gstreamer und die ffmpeg-Bibliotheken (Abschnitt 11) – nur noch über die Laufzeit `chromium`. Das Update verlangt die Laufzeit und holt sie im selben Dialog; der Installations-Stick bringt sie mit (live nur lesend, beim Installieren/Aktualisieren eingerichtet). Ohne Laufzeit: Leiste „Chromium fehlt“, Web-Apps und Browser öffnen den Store bei der Laufzeit, `webfenster`/`chromium` von Claude melden es. Web-Apps brauchen dafür keine Mindestversion |
 | 202612070829 | `zip`/`unzip` sind eigene Programme statt Info-ZIP (Abschnitt 11): dieselben gängigen Aufrufe und Ausgaben, verschlüsselte Archive und seltene Optionen gehen nicht mehr (Meldung, Rückgabe ≠ 0); unzip lehnt Einträge mit `..` ab, folgt beim Entpacken keinen symbolischen Links und entpackt höchstens 16 GiB je Aufruf (`SAALBURG_UNZIP_GRENZE`). Apps brauchen dafür keine Mindestversion |
 | 202612071819 | Bestätigung von Installationen (Abschnitt 12): Updates aus dem öffentlichen Katalog ohne neue Rechte spielt Claude ohne Rückfrage ein (Leiste „Claude hat … aktualisiert“); neue Apps und Updates mit neuen Rechten bestätigt der Nutzer am Bildschirm oder auf einem gekoppelten Gerät (Fernzugriff, Seite `/freigaben`, verfällt nach 5 Minuten); eigene, private und Testpakete weiter nur am Bildschirm. Apps brauchen dafür keine Mindestversion |
+| 202612072147 | Steuerung durch Claude ohne Neustart (Abschnitt 9): Web-Apps und Browser laufen bei „bei Bedarf“ und „ja“ immer mit DevTools-Pipe, ohne Freigabe gesperrt (`navigator.webdriver = false`); Freigabe und Ende ohne Neustart und ohne Neuladen, während der Steuerung `navigator.webdriver = true` auf allen Seiten (auch neuen Tabs); fällt die Browser-Steuerung aus, läuft die App weiter („Steuerung gestört“ bis zum neuen Öffnen). Apps brauchen dafür keine Mindestversion |
 
 ---
 
