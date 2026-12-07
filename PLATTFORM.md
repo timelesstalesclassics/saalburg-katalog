@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612070829.**
+**Stand: Saalburg 202612071819.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -772,7 +772,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 - **Claude kann nicht**:
   - Bestätigungen geben (Installationen, Rechte, Dateizugriffe) – weder am Bildschirm noch aus
     der Ferne; Updates ohne neue Rechte aus dem öffentlichen Katalog spielt Claude ab Saalburg
-    NEUE_VERSION allerdings ohne Rückfrage ein (Abschnitt 12);
+    202612071819 allerdings ohne Rückfrage ein (Abschnitt 12);
   - Tastatur oder Maus der Oberfläche bedienen;
   - Bildschirmfotos fremder Fenster machen;
   - die Daten einer App ohne Freigabe lesen.
@@ -1009,7 +1009,7 @@ Einem neuen Herausgeber vertraut das System erst nach `app schluessel-vertrauen 
 und einer Bestätigung am Bildschirm. Der öffentliche Katalog ist mit dem mitgelieferten
 Schlüssel `saalburg-katalog` signiert.
 
-### Wer Installationen und Updates bestätigt (ab Saalburg NEUE_VERSION)
+### Wer Installationen und Updates bestätigt (ab Saalburg 202612071819)
 
 - **Ohne Rückfrage**: Ein Update einer installierten App, Werkzeug-App oder Laufzeit aus dem
   öffentlichen Katalog (die App-Verwaltung prüft Katalog, Herausgeber und Prüfsumme selbst),
@@ -1091,7 +1091,7 @@ nach dem Update.
 | 202612052325 | Laufzeiten (Abschnitt 21): `art = laufzeit`, Kennung `chromium` reserviert; Web-Apps und der Browser starten Chromium aus der Laufzeit (`$SAALBURG_LAUFZEIT_CHROMIUM`, Landlock nur für diese Version), solange sie fehlt aus dem System; app.conf `laufzeit = chromium >=<version>` (nur Web-Apps); App und Laufzeit in einem Dialog, Entfernen gesperrt, solange sie jemand nutzt; `app laufzeit`; GTK, gstreamer und ffmpeg nur noch über die Laufzeit (Abschnitt 11). Test-Laufzeit im Testplatz (Abschnitt 15): Testpaket mit `art = laufzeit` wird nach Bestätigung am Bildschirm zur Laufzeit aller Web-Apps, des Browsers und von Claude, gekennzeichnet, ohne Store-Updates; zurück per `entfernen`, Testplatz abschalten oder Neustart. Test-Apps starten auch mit installierter Laufzeit oder Werkzeug. |
 | 202612062219 | **Chromium nicht mehr im System** (Abschnitt 21, „Ohne Chromium im System“): `/usr/bin/chromium` und `/usr/lib/chromium` fehlen, ebenso GTK, gstreamer und die ffmpeg-Bibliotheken (Abschnitt 11) – nur noch über die Laufzeit `chromium`. Das Update verlangt die Laufzeit und holt sie im selben Dialog; der Installations-Stick bringt sie mit (live nur lesend, beim Installieren/Aktualisieren eingerichtet). Ohne Laufzeit: Leiste „Chromium fehlt“, Web-Apps und Browser öffnen den Store bei der Laufzeit, `webfenster`/`chromium` von Claude melden es. Web-Apps brauchen dafür keine Mindestversion |
 | 202612070829 | `zip`/`unzip` sind eigene Programme statt Info-ZIP (Abschnitt 11): dieselben gängigen Aufrufe und Ausgaben, verschlüsselte Archive und seltene Optionen gehen nicht mehr (Meldung, Rückgabe ≠ 0); unzip lehnt Einträge mit `..` ab, folgt beim Entpacken keinen symbolischen Links und entpackt höchstens 16 GiB je Aufruf (`SAALBURG_UNZIP_GRENZE`). Apps brauchen dafür keine Mindestversion |
-| NEUE_VERSION | Bestätigung von Installationen (Abschnitt 12): Updates aus dem öffentlichen Katalog ohne neue Rechte spielt Claude ohne Rückfrage ein (Leiste „Claude hat … aktualisiert“); neue Apps und Updates mit neuen Rechten bestätigt der Nutzer am Bildschirm oder auf einem gekoppelten Gerät (Fernzugriff, Seite `/freigaben`, verfällt nach 5 Minuten); eigene, private und Testpakete weiter nur am Bildschirm. Apps brauchen dafür keine Mindestversion |
+| 202612071819 | Bestätigung von Installationen (Abschnitt 12): Updates aus dem öffentlichen Katalog ohne neue Rechte spielt Claude ohne Rückfrage ein (Leiste „Claude hat … aktualisiert“); neue Apps und Updates mit neuen Rechten bestätigt der Nutzer am Bildschirm oder auf einem gekoppelten Gerät (Fernzugriff, Seite `/freigaben`, verfällt nach 5 Minuten); eigene, private und Testpakete weiter nur am Bildschirm. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1359,7 +1359,7 @@ entfernen. Saalburg spricht HTTPS auf **einem Port** (8443): Startseite unter `/
   Anfrage); eine schlafende wird bei einer Anfrage aufgetaut.
 - **Grenzen** (in der eigenen Oberfläche deutlich sagen): Ein Stopp über das Netz ersetzt
   **nie den physischen Not-Halt** an der Maschine (WLAN, Akku, Ruhezustand des Telefons).
-  Rechte und Einstellungen bestätigt der Nutzer nur am Bildschirm; ab Saalburg NEUE_VERSION kann
+  Rechte und Einstellungen bestätigt der Nutzer nur am Bildschirm; ab Saalburg 202612071819 kann
   er Installationen aus dem öffentlichen Katalog auf einem Gerät mit dem Recht „darf Freigaben
   erteilen“ bestätigen (Seite `/freigaben`, Abschnitt 12) – Apps sehen davon nichts. Nur
   Gegenstellen mit privaten Adressen (LAN, auch über ein VPN wie WireGuard ins Heimnetz; es zählt
