@@ -770,7 +770,9 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     Start ohne Pipe). Web-Apps sollten den Neustart daher vertragen (Zustand nicht nur im
     Speicher der Seite halten).
 - **Claude kann nicht**:
-  - Bestätigungen am Bildschirm geben (Installationen, Rechte, Dateizugriffe);
+  - Bestätigungen geben (Installationen, Rechte, Dateizugriffe) – weder am Bildschirm noch aus
+    der Ferne; Updates ohne neue Rechte aus dem öffentlichen Katalog spielt Claude ab Saalburg
+    NEUE_VERSION allerdings ohne Rückfrage ein (Abschnitt 12);
   - Tastatur oder Maus der Oberfläche bedienen;
   - Bildschirmfotos fremder Fenster machen;
   - die Daten einer App ohne Freigabe lesen.
@@ -1007,6 +1009,28 @@ Einem neuen Herausgeber vertraut das System erst nach `app schluessel-vertrauen 
 und einer Bestätigung am Bildschirm. Der öffentliche Katalog ist mit dem mitgelieferten
 Schlüssel `saalburg-katalog` signiert.
 
+### Wer Installationen und Updates bestätigt (ab Saalburg NEUE_VERSION)
+
+- **Ohne Rückfrage**: Ein Update einer installierten App, Werkzeug-App oder Laufzeit aus dem
+  öffentlichen Katalog (die App-Verwaltung prüft Katalog, Herausgeber und Prüfsumme selbst),
+  das **keine neuen Rechte** bringt, darf Claude allein einspielen. „Keine neuen Rechte“ heißt:
+  gleiche `art` und `url`, kein Recht dazu (`netzwerk`, `gpu`, `ton`, `kvm`, `kamera`,
+  `auslagern`, `laeufer`, `steuerung`, `verbindung`, `hintergrund`, `unterbrechung_sperren`,
+  `drucken`, `werkzeug`), Listen nur gleich oder kürzer (`ordner` – auch nicht von „lesen“ zu
+  „lesen und schreiben“ –, `netz_ziele`, `netzwerk = lan:…`, `fernzugriff`,
+  `fernzugriff_sicher`, `netzlaufwerk`, `werkzeuge`), Speichergrenze nicht höher, keine andere
+  `laufzeit`. Versionsbindungen von Werkzeugen dürfen sich ändern. Der Nutzer sieht danach in
+  der Leiste „Claude hat … aktualisiert“. Auch Sammel-Updates teilen sich so: Updates ohne neue
+  Rechte sofort, der Rest in einer Anfrage.
+- **Am Bildschirm oder auf dem iPhone**: neue Apps und Updates mit neuen Rechten aus dem
+  öffentlichen Katalog. Die Anfrage zeigt App, Herausgeber, Version und Rechte (bei Updates
+  den Unterschied) und verfällt nach 5 Minuten; die erste Antwort gilt.
+- **Nur am Bildschirm**: Pakete, die nicht so im öffentlichen Katalog stehen (eigene, private
+  und Testpakete, Kataloge anderer Herausgeber), Test-Laufzeiten, Rechte und Einstellungen.
+
+Für Apps heißt das: Ein Update, das ein Recht dazunimmt, wartet, bis der Nutzer es bestätigt –
+neue Rechte nur, wenn sie wirklich gebraucht werden, und im Store-Text sagen, wofür.
+
 ---
 
 ## 13. Mindestversion (`saalburg = JJJJMMTTHHMM`, UTC)
@@ -1067,6 +1091,7 @@ nach dem Update.
 | 202612052325 | Laufzeiten (Abschnitt 21): `art = laufzeit`, Kennung `chromium` reserviert; Web-Apps und der Browser starten Chromium aus der Laufzeit (`$SAALBURG_LAUFZEIT_CHROMIUM`, Landlock nur für diese Version), solange sie fehlt aus dem System; app.conf `laufzeit = chromium >=<version>` (nur Web-Apps); App und Laufzeit in einem Dialog, Entfernen gesperrt, solange sie jemand nutzt; `app laufzeit`; GTK, gstreamer und ffmpeg nur noch über die Laufzeit (Abschnitt 11). Test-Laufzeit im Testplatz (Abschnitt 15): Testpaket mit `art = laufzeit` wird nach Bestätigung am Bildschirm zur Laufzeit aller Web-Apps, des Browsers und von Claude, gekennzeichnet, ohne Store-Updates; zurück per `entfernen`, Testplatz abschalten oder Neustart. Test-Apps starten auch mit installierter Laufzeit oder Werkzeug. |
 | 202612062219 | **Chromium nicht mehr im System** (Abschnitt 21, „Ohne Chromium im System“): `/usr/bin/chromium` und `/usr/lib/chromium` fehlen, ebenso GTK, gstreamer und die ffmpeg-Bibliotheken (Abschnitt 11) – nur noch über die Laufzeit `chromium`. Das Update verlangt die Laufzeit und holt sie im selben Dialog; der Installations-Stick bringt sie mit (live nur lesend, beim Installieren/Aktualisieren eingerichtet). Ohne Laufzeit: Leiste „Chromium fehlt“, Web-Apps und Browser öffnen den Store bei der Laufzeit, `webfenster`/`chromium` von Claude melden es. Web-Apps brauchen dafür keine Mindestversion |
 | 202612070829 | `zip`/`unzip` sind eigene Programme statt Info-ZIP (Abschnitt 11): dieselben gängigen Aufrufe und Ausgaben, verschlüsselte Archive und seltene Optionen gehen nicht mehr (Meldung, Rückgabe ≠ 0); unzip lehnt Einträge mit `..` ab, folgt beim Entpacken keinen symbolischen Links und entpackt höchstens 16 GiB je Aufruf (`SAALBURG_UNZIP_GRENZE`). Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Bestätigung von Installationen (Abschnitt 12): Updates aus dem öffentlichen Katalog ohne neue Rechte spielt Claude ohne Rückfrage ein (Leiste „Claude hat … aktualisiert“); neue Apps und Updates mit neuen Rechten bestätigt der Nutzer am Bildschirm oder auf einem gekoppelten Gerät (Fernzugriff, Seite `/freigaben`, verfällt nach 5 Minuten); eigene, private und Testpakete weiter nur am Bildschirm. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1334,8 +1359,11 @@ entfernen. Saalburg spricht HTTPS auf **einem Port** (8443): Startseite unter `/
   Anfrage); eine schlafende wird bei einer Anfrage aufgetaut.
 - **Grenzen** (in der eigenen Oberfläche deutlich sagen): Ein Stopp über das Netz ersetzt
   **nie den physischen Not-Halt** an der Maschine (WLAN, Akku, Ruhezustand des Telefons).
-  Bestätigungen am Bildschirm (Installationen, Rechte) gibt es aus der Ferne nicht. Nur
-  Gegenstellen mit privaten Adressen (LAN, auch über ein VPN wie WireGuard ins Heimnetz); kein offener Port ins Internet.
+  Rechte und Einstellungen bestätigt der Nutzer nur am Bildschirm; ab Saalburg NEUE_VERSION kann
+  er Installationen aus dem öffentlichen Katalog auf einem Gerät mit dem Recht „darf Freigaben
+  erteilen“ bestätigen (Seite `/freigaben`, Abschnitt 12) – Apps sehen davon nichts. Nur
+  Gegenstellen mit privaten Adressen (LAN, auch über ein VPN wie WireGuard ins Heimnetz; es zählt
+  die private Adresse, nicht das Subnetz); kein offener Port ins Internet.
 
 ### Begrenztes Netz (`netz_ziele`, `netzwerk = lan:…`)
 
