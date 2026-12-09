@@ -1,0 +1,5 @@
+Brevo (früher Sendinblue) ist ein Dienst für Newsletter und E-Mail-Marketing. In Saalburg läuft die Brevo-Oberfläche in einem eigenen Fenster ohne Browserleiste.
+
+Sie melden sich einmal mit Ihrem Brevo-Konto an, danach bleibt die Anmeldung erhalten, auch nach einem Neustart. Sie können Kampagnen entwerfen und versenden, Kontakte, Listen und Segmente pflegen, Formulare verwalten und Öffnungs- und Klickzahlen ansehen. Exporte wie Kontaktlisten landen in den Dokumenten der App, von dort kommen sie über die Dateien-App zu anderen Apps. Zum Importieren wählen Sie Dateien aus denselben Dokumenten.
+
+Die App läuft wie jede Saalburg-App in ihrer eigenen Sandbox mit eigenem Browserprofil, andere Apps sehen Ihre Kontakte nicht. Claude kann Brevo steuern, aber nur mit Ihrer Freigabe: Voreinstellung ist „bei Bedarf“, Sie bestätigen jede Anfrage am Bildschirm. Vor dem Versand einer Kampagne fragt Claude Sie immer.
