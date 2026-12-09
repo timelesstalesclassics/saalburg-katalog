@@ -1,0 +1,120 @@
+/* Brevo im Saalburg-Aussehen.
+ * Brevo baut seine Seite aus eigenen Design-Variablen (--brand-* als Farbskalen,
+ * --sib-color_* als Rollen). Hier werden nur diese Variablen den Saalburg-Variablen
+ * (--saalburg-*, aus saalburg.css) zugeordnet: keine eigenen Farben, keine eigenen
+ * Schriftgrößen. Ändert Brevo die Namen, greifen die Regeln nicht und Brevo sieht
+ * aus wie gewohnt (hell). Illustrationen und Bilder bleiben, wie sie sind. */
+
+:root {
+  /* Grauskala: hell (Flächen) und dunkel (Text) getauscht */
+  --brand-white: var(--saalburg-karte) !important;
+  --brand-black: var(--saalburg-hell) !important;
+  --brand-charcoal-grey-25: var(--saalburg-grund) !important;
+  --brand-charcoal-grey-50: var(--saalburg-seite) !important;
+  --brand-charcoal-grey-75: var(--saalburg-linie) !important;
+  --brand-charcoal-grey-100: var(--saalburg-karte-hell) !important;
+  --brand-charcoal-grey-200: var(--saalburg-linie) !important;
+  --brand-charcoal-grey-300: var(--saalburg-linie) !important;
+  --brand-charcoal-grey-400: var(--saalburg-aus) !important;
+  --brand-charcoal-grey-500: var(--saalburg-aus) !important;
+  --brand-charcoal-grey-600: var(--saalburg-leise) !important;
+  --brand-charcoal-grey-700: var(--saalburg-text) !important;
+  --brand-charcoal-grey-800: var(--saalburg-text) !important;
+  --brand-charcoal-grey-900: var(--saalburg-text) !important;
+
+  /* Helle Tönungen (Hinweiskästen, Hervorhebungen) als Waschflächen */
+  --brand-cream-100: var(--saalburg-karte) !important;
+  --brand-cream-200: var(--saalburg-karte) !important;
+  --brand-cream-300: var(--saalburg-karte-hell) !important;
+  --brand-cream-400: var(--saalburg-karte-hell) !important;
+  --brand-mint-green-100: var(--saalburg-karte) !important;
+  --brand-mint-green-200: var(--saalburg-akzent-wasch) !important;
+  --brand-mint-green-300: var(--saalburg-akzent-wasch) !important;
+  --brand-forest-green-100: var(--saalburg-wasch) !important;
+  --brand-forest-green-200: var(--saalburg-wasch-mehr) !important;
+  --brand-iris-purple-100: var(--saalburg-akzent-wasch) !important;
+  --brand-iris-purple-200: var(--saalburg-akzent-wasch) !important;
+  --brand-sky-blue-100: var(--saalburg-akzent-wasch) !important;
+  --brand-tulip-red-100: var(--saalburg-wasch) !important;
+  --brand-tulip-red-200: var(--saalburg-wasch-mehr) !important;
+  --brand-coral-orange-100: var(--saalburg-wasch) !important;
+  --brand-coral-orange-200: var(--saalburg-wasch-mehr) !important;
+  --brand-sun-yellow-100: var(--saalburg-wasch) !important;
+  --brand-metallic-gold-100: var(--saalburg-wasch) !important;
+
+  /* Rollen: Flächen */
+  --sib-color_surface-white-background: var(--saalburg-karte) !important;
+  --sib-color_surface-sidebar-background: var(--saalburg-seite) !important;
+  --sib-color_surface-grey-background: var(--saalburg-grund) !important;
+  --sib-color_surface-mid-grey-background: var(--saalburg-karte-hell) !important;
+  --sib-color_surface-hover-background: var(--saalburg-wasch-mehr) !important;
+  --sib-color_surface-extra-light-grey-background: var(--saalburg-grund) !important;
+
+  /* Rollen: Text */
+  --sib-color_content-primary: var(--saalburg-text) !important;
+  --sib-color_content-secondary: var(--saalburg-leise) !important;
+  --sib-color_content-white: var(--saalburg-akzent-text) !important;
+
+  /* Rollen: Hauptknöpfe und Bedienelemente im Saalburg-Akzent */
+  --sib-color_primary-default: var(--saalburg-akzent) !important;
+  --sib-color_primary-graphical: var(--saalburg-akzent) !important;
+  --sib-color_primary-hover: var(--saalburg-akzent-hell) !important;
+  --sib-color_primary-press: var(--saalburg-akzent-hell) !important;
+  --sib-color_primary-background: var(--saalburg-wasch) !important;
+  --sib-color_primary-background-dark: var(--saalburg-wasch-mehr) !important;
+  --sib-color_interactive-default: var(--saalburg-akzent) !important;
+  --sib-cta-default-primary: var(--saalburg-akzent) !important;
+  --sib-cta-default-secondary: var(--saalburg-karte-hell) !important;
+
+  /* Knöpfe der KI-Funktionen (bei Brevo Verläufe) als ruhige Akzentflächen */
+  --brand-ai-surface-light: var(--saalburg-akzent-wasch) !important;
+  --brand-ai-surface-dark: var(--saalburg-akzent-wasch) !important;
+  --brand-ai-border-light: var(--saalburg-akzent) !important;
+  --brand-ai-border-dark: var(--saalburg-akzent) !important;
+  --sib-cta-ai-surface-light: var(--saalburg-akzent-wasch) !important;
+  --sib-cta-ai-surface-dark: var(--saalburg-akzent-wasch) !important;
+  --sib-cta-ai-border-light: var(--saalburg-akzent) !important;
+  --sib-cta-ai-border-dark: var(--saalburg-akzent) !important;
+
+  /* Rollen: Meldungen */
+  --sib-color_positive-default: var(--saalburg-gut) !important;
+  --sib-color_positive-graphical: var(--saalburg-gut) !important;
+  --sib-color_positive-background: var(--saalburg-wasch) !important;
+  --sib-color_positive-background-dark: var(--saalburg-wasch-mehr) !important;
+  --sib-color_positive-selected: var(--saalburg-akzent-wasch) !important;
+  --sib-color_information-default: var(--saalburg-info) !important;
+  --sib-color_information-graphical: var(--saalburg-info) !important;
+  --sib-color_information-hover: var(--saalburg-akzent-hell) !important;
+  --sib-color_information-press: var(--saalburg-akzent-hell) !important;
+  --sib-color_information-background: var(--saalburg-akzent-wasch) !important;
+  --sib-color_information-background-dark: var(--saalburg-akzent-wasch) !important;
+  --sib-color_warning-default: var(--saalburg-warn) !important;
+  --sib-color_warning-graphical: var(--saalburg-warn) !important;
+  --sib-color_warning-background: var(--saalburg-wasch) !important;
+  --sib-color_warning-background-dark: var(--saalburg-wasch-mehr) !important;
+  --sib-color_negative-default: var(--saalburg-fehler) !important;
+  --sib-color_negative-graphical: var(--saalburg-fehler) !important;
+  --sib-color_negative-background: var(--saalburg-wasch) !important;
+  --sib-color_negative-background-dark: var(--saalburg-wasch-mehr) !important;
+  --sib-color_upgrade-background: var(--saalburg-wasch) !important;
+  --sib-color_accent-05: var(--saalburg-karte) !important;
+  --sib-color_accent-07: var(--saalburg-karte-hell) !important;
+  --sib-color_accent-08: var(--saalburg-karte) !important;
+
+  /* Schrift: Fließtext und Überschriften aus Saalburg */
+  --sib-typo_font-family-heading: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family-heading__primary: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family-heading__secondary_interactive: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family-heading__secondary_regular: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family-heading__secondary_bold: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family--body: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family--body_medium: var(--saalburg-schrift-text, sans-serif) !important;
+  --sib-typo_font-family--body_bold: var(--saalburg-schrift-text, sans-serif) !important;
+}
+
+/* Grundfläche */
+html,
+body {
+  background: var(--saalburg-grund) !important;
+  color: var(--saalburg-text) !important;
+}
