@@ -1,8 +1,8 @@
 # Quellen der Werkzeug-App java
 
-Fremde Software in der Werkzeug-App java, gebaut mit werkzeug/werkzeug_aus_alpine.py aus Alpine Linux v3.24 (x86_64, musl), eigenständig: alle Bibliotheken außer musl sind enthalten. Die Pakete sind unverändert, bis auf: RUNPATH ($ORIGIN) in 17 ELF-Datei(en), damit sie ihre mitgebrachten Bibliotheken finden, und Links als Kopien (Pakete enthalten keine Links). Vom System genutzt: werkzeug/SYSTEM.txt. Lizenztexte: LIZENZEN/.
+Fremde Software in der Werkzeug-App java, gebaut mit werkzeug/werkzeug_aus_alpine.py aus Alpine Linux v3.24 (x86_64, musl), eigenständig: alle Bibliotheken außer musl sind enthalten. Die Pakete sind unverändert, bis auf: RUNPATH ($ORIGIN) in 20 ELF-Datei(en), damit sie ihre mitgebrachten Bibliotheken finden, und Links als Kopien (Pakete enthalten keine Links). Vom System genutzt: werkzeug/SYSTEM.txt. Lizenztexte: LIZENZEN/.
 
-9 Alpine-Pakete, davon 3 mit Copyleft-Lizenz.
+12 Alpine-Pakete, davon 6 mit Copyleft-Lizenz.
 
 ## Alpine-Pakete
 
@@ -12,8 +12,11 @@ Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports
 |---|---|---|---|---|
 | java-cacerts | 1.1-r0 | MIT | [community/java-cacerts@456b1cc4c9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/456b1cc4c980559dc3348bcb25b05e7ded8a863f/community/java-cacerts) |  |
 | java-common | 1.0-r2 | GPL-2.0-or-later * | [community/java-common@9e8244520e](https://gitlab.alpinelinux.org/alpine/aports/-/tree/9e8244520e4732d6d8e63abca291c1d02802eed5/community/java-common) |  |
-| libcrypto3 | 3.5.9-r1 | Apache-2.0 | [main/openssl@0f4c7e8d0f](https://gitlab.alpinelinux.org/alpine/aports/-/tree/0f4c7e8d0f5f7cebbdc2156eca4391080b732bf2/main/openssl) | https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz |
-| libffi | 3.8.2-r0 | MIT | [main/libffi@984e08e9a2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/984e08e9a209a4782964e2d926a3b76cf3b11908/main/libffi) | https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz |
+| libcrypto3 | 3.5.10-r0 | Apache-2.0 | [main/openssl@cfb6d67072](https://gitlab.alpinelinux.org/alpine/aports/-/tree/cfb6d6707229d0229667025f983ba271d3c02bec/main/openssl) | https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz |
+| libffi | 3.8.3-r0 | MIT | [main/libffi@45a0d26f95](https://gitlab.alpinelinux.org/alpine/aports/-/tree/45a0d26f95d0df04a333893536665219275ad52f/main/libffi) | https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz |
+| libgcc | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
+| libhunspell | 1.7.3-r0 | GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1 * | [main/hunspell@88fe9d7d10](https://gitlab.alpinelinux.org/alpine/aports/-/tree/88fe9d7d1000629d4fe6548ca4e1bfea2e333218/main/hunspell) | https://github.com/hunspell/hunspell/releases/download/v1.7.3/hunspell-1.7.3.tar.gz |
+| libstdc++ | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
 | libtasn1 | 4.21.0-r0 | LGPL-2.1-or-later * | [main/libtasn1@771f180774](https://gitlab.alpinelinux.org/alpine/aports/-/tree/771f180774aa0d9d3783d7f4eb9e3788c615658b/main/libtasn1) | https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz |
 | openjdk17-jre-headless | 17.0.21.1_p2-r0 | GPL-2.0-with-classpath-exception * | [community/openjdk17@ab4b833ad7](https://gitlab.alpinelinux.org/alpine/aports/-/tree/ab4b833ad7541e689da2963af93683a1565cdaea/community/openjdk17) | https://github.com/openjdk/jdk17u/archive/jdk-17.0.21.1-ga.tar.gz<br>https://github.com/google/googletest/archive/v1.13.0.tar.gz |
 | p11-kit | 0.26.2-r0 | BSD-3-Clause | [main/p11-kit@922ca1ffc9](https://gitlab.alpinelinux.org/alpine/aports/-/tree/922ca1ffc9cc326f7d95b093b365e31da5cba1a9/main/p11-kit) | https://github.com/p11-glue/p11-kit/releases/download/0.26.2/p11-kit-0.26.2.tar.xz |
