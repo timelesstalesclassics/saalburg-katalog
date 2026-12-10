@@ -1,0 +1,6 @@
+Lizenztexte zu den Bestandteilen dieses System-Updates (Quellenliste: ../QUELLEN.md).
+Pakete ohne eigene Lizenzdatei bei Alpine: aus dem Original-Archiv (LICENSE, COPYING, NOTICE … der
+obersten beiden Ordnerebenen), Ordner quelle/<herkunft>/.
+pakete/<paket>/: Lizenzdateien der Alpine-Pakete (aus dem Abbild bzw. dem -doc-Paket gleichen Ursprungs);
+python/: Python-Pakete außerhalb von apk; spdx/: Volltext jeder genannten SPDX-Lizenz;
+firmware/: Lizenzen der fest eingebauten Firmware (linux-firmware: WHENCE, LICENSES/; Intel-Mikrocode).
