@@ -1,11 +1,9 @@
-Mercurius ist der E-Mail-Client für Saalburg. Er läuft im Terminal und arbeitet mit jedem Postfach, das IMAP und SMTP anbietet.
+Mercurius ist der E-Mail-Client für Saalburg: ein eigenes Fenster mit Menüleiste im Saalburg-Aussehen, bedienbar mit Tastatur und Maus. Er arbeitet mit jedem Postfach, das IMAP und SMTP anbietet; verbunden wird nur verschlüsselt (TLS oder STARTTLS), Zertifikat und Servername werden geprüft.
 
-Verbunden wird nur verschlüsselt (TLS oder STARTTLS), Zertifikat und Servername werden geprüft.
+HTML-Mails erscheinen wie gestaltet in der Webansicht von Saalburg: ohne Skripte, ohne Cookies, Formulare senden nichts. Bilder aus dem Netz (oft Zählpixel) bleiben gesperrt, bis Sie b drücken, auf Wunsch für einen Absender immer. Ein Klick auf einen Link öffnet nichts, er kopiert nur die Adresse. Ohne das Recht „Webansicht“ zeigt Mercurius den Text.
 
-Die Liste zeigt Ordner und Nachrichten nebeneinander, ungelesene und beantwortete Mails und Anhänge auf einen Blick. Alle zwei Minuten sieht Mercurius nach neuer Post. HTML-Mails und alte Zeichensätze werden als gut lesbarer Text gezeigt.
+Antworten, allen antworten und weiterleiten samt Anhängen geht mit wenigen Tasten, geschrieben wird im eingebauten Editor. Anhänge liegen in den Dokumenten der App. Farbige Emojis in Betreff und Liste.
 
-Antworten, allen antworten und weiterleiten samt Anhängen geht mit wenigen Tasten. Den Text schreiben Sie im Editor nano. Gesendete Mails landen im Ordner Gesendet. Anhänge speichert Mercurius in den Dokumenten der App und hängt von dort auch Dateien an, so kommen sie zu anderen Apps.
+Auf Wunsch steuert Claude Mercurius: Post lesen, suchen und ordnen, Antworten vorbereiten. Senden darf Claude nur, wenn Sie es beim Konto erlauben.
 
-Auf Wunsch steuert Claude Mercurius: Post lesen, suchen und ordnen, Entwürfe anlegen und Antworten vorbereiten. Senden darf Claude nur, wenn Sie es beim Konto erlauben – sonst erscheint die Mail im Schreibfenster und Sie senden selbst.
-
-Mehrere Konten sind möglich. Für Hostinger, Gmail, GMX, WEB.DE, T-Online, Posteo, mailbox.org, iCloud, IONOS und Strato sind die Server schon eingetragen. Vor dem Speichern prüft Mercurius die Zugangsdaten.
+Mehrere Konten; für Hostinger, Gmail, GMX, WEB.DE, T-Online, Posteo, mailbox.org, iCloud, IONOS und Strato sind die Server eingetragen.
