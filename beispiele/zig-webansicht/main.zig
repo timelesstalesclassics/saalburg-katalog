@@ -1,7 +1,9 @@
 //! Beispiel „Zig Webansicht“ (Zig 0.16, libwayland-client): ein natives Fenster mit einer
 //! Webansicht (Recht „webansicht“, PLATTFORM.md Abschnitt 22). Zeigt eine kleine HTML-Mail mit
-//! eingebettetem Bild (cid), Tabelle und Link. Ein Klick auf den Link kommt als Ereignis; die App
-//! lässt ihn über den Dienst der Oberfläche (LINK_OEFFNEN) im Browser öffnen. Ohne Recht oder auf
+//! eingebettetem Bild (cid), Tabelle und Link. Ein Klick auf den Link öffnet nichts: Saalburg
+//! kopiert die Adresse (Leiste „Link kopiert“), die App bekommt sie zur Information als Ereignis.
+//! Erst auf ausdrücklichen Wunsch – hier die Taste O in der Ansicht – lässt die App den zuletzt
+//! geklickten Link über den Dienst der Oberfläche (LINK_OEFFNEN) im Browser öffnen. Ohne Recht oder auf
 //! einem Saalburg ohne Webansicht zeigt sie nur ihre Fläche und schreibt den Grund nach stderr –
 //! eine echte App fiele hier auf eine Textansicht zurück.
 //! Bauen: ./bauen.sh
@@ -50,17 +52,27 @@ fn punktPng(a: std.mem.Allocator) ![]u8 {
     return a.dupe(u8, &png);
 }
 
+/// Zuletzt geklickter Link (http/https), für „im Browser öffnen“ auf Wunsch
+var letzter_link: [2048]u8 = undefined;
+var letzter_link_n: usize = 0;
+
 // Ereignisse der Ansicht
 fn link(_: ?*anyopaque, url: []const u8) void {
-    sagen("Link geklickt: {s}", .{url});
-    if (std.mem.startsWith(u8, url, "https://") or std.mem.startsWith(u8, url, "http://")) linkOeffnen(url);
+    // Nur zur Information: Saalburg hat die Adresse schon in die Zwischenablage gelegt
+    sagen("Link geklickt (kopiert): {s}", .{url});
+    if ((std.mem.startsWith(u8, url, "https://") or std.mem.startsWith(u8, url, "http://")) and url.len <= letzter_link.len) {
+        @memcpy(letzter_link[0..url.len], url);
+        letzter_link_n = url.len;
+    }
 }
 fn inhaltshoehe(_: ?*anyopaque, px: i32) void {
     sagen("Höhe des Inhalts: {d} px", .{px});
 }
 fn taste(_: ?*anyopaque, t: u32, _: u32) void {
-    // Esc (1) und Tab (15) geben den Fokus an die App zurück; hier nur melden
+    // Esc (1) und Tab (15) geben den Fokus an die App zurück; O (24): ausdrücklicher Wunsch,
+    // den zuletzt geklickten Link im Browser zu öffnen
     sagen("Taste aus der Ansicht: {d}", .{t});
+    if (t == 24 and letzter_link_n > 0) linkOeffnen(letzter_link[0..letzter_link_n]);
 }
 fn fehler(_: ?*anyopaque, code: wa.Fehler, t: []const u8) void {
     // .kein_recht: Recht „webansicht“ fehlt oder ist aus → Textansicht zeigen
@@ -68,7 +80,8 @@ fn fehler(_: ?*anyopaque, code: wa.Fehler, t: []const u8) void {
 }
 const ereignisse = wa.Ereignisse{ .link = link, .hoehe = inhaltshoehe, .taste = taste, .fehler = fehler };
 
-/// LINK_OEFFNEN am Dienst der Oberfläche (eine Verbindung, eine Zeile; PLATTFORM.md Abschnitt 3)
+/// LINK_OEFFNEN am Dienst der Oberfläche (eine Verbindung, eine Zeile; PLATTFORM.md Abschnitt 3).
+/// Nur auf ausdrückliche Aktion des Nutzers, nie von selbst beim Klick
 fn linkOeffnen(url: []const u8) void {
     const s = linux.socket(linux.AF.UNIX, linux.SOCK.STREAM | linux.SOCK.CLOEXEC, 0);
     if (linux.errno(s) != .SUCCESS) return;

@@ -213,7 +213,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `MELDEN <Titel>\t<Text>` | Meldung kurz in der Leiste (8 s, ohne Ton, höchstens eine je Sekunde und App) | `OK` |
 | `RECHNEN_RECHNER`, `RECHNEN_STARTEN <json>`, `RECHNEN_STATUS [nr]`, `RECHNEN_ABHOLEN <nr>`, `RECHNEN_ABBRECHEN <nr>` (Mindestversion: Abschnitt 13) | Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – nur mit `auslagern = ja` und eingeschaltetem Recht (Abschnitt 20) | `OK <json>`, `NICHT_VERFUEGBAR <Grund>` oder `FEHLER …` |
 | `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
-| `LINK_OEFFNEN <url>` (ab Saalburg 202612141952) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
+| `LINK_OEFFNEN <url>` (ab Saalburg 202612141952) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn) – nur auf ausdrücklichen Wunsch des Nutzers in der App, nie automatisch beim Klick (Abschnitt 22). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
 - **Warten**: Öffnen und Speichern antworten erst, wenn der Nutzer gewählt hat (auch nach
@@ -1106,6 +1106,7 @@ nach dem Update.
 | 202612072147 | Steuerung durch Claude ohne Neustart (Abschnitt 9): Web-Apps und Browser laufen bei „bei Bedarf“ und „ja“ immer mit DevTools-Pipe, ohne Freigabe gesperrt (`navigator.webdriver = false`); Freigabe und Ende ohne Neustart und ohne Neuladen, während der Steuerung `navigator.webdriver = true` auf allen Seiten (auch neuen Tabs); fällt die Browser-Steuerung aus, läuft die App weiter („Steuerung gestört“ bis zum neuen Öffnen). Apps brauchen dafür keine Mindestversion |
 | 202612141209 | Farbige Emoji-Schrift Noto Color Emoji (Abschnitt 11): `fc-match emoji`, cairo/pango und Chromium zeigen Emoji farbig, die Oberfläche (Terminal, Seiten) ebenso; breite Emoji wie ✅ ⭐ zählen im Terminal zwei Zellen (wie `wcwidth`). Apps brauchen dafür keine Mindestversion |
 | 202612141952 | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
+| NEUE_VERSION | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1948,10 +1949,17 @@ Fenster der App, ist auf das Rechteck beschnitten und bekommt Eingaben nur dort.
   Daten der App, flüchtiges Profil (nichts bleibt von einer Ansicht zur nächsten), kein Netz.
 - **Keine Skripte**, keine Cookies, kein Speicher (localStorage o. Ä.), keine Formulare, keine
   Plugins, keine Downloads, keine Entwicklerwerkzeuge, keine neuen Fenster.
-- **Keine Navigation**: Ein Klick auf einen Link (auch `mailto:`, `tel:`) lädt nichts, sondern
-  kommt als Ereignis `link_geklickt` bei der App an. Öffnen kann die App ihn über den Dienst der
-  Oberfläche: `LINK_OEFFNEN <url>` (Abschnitt 3) öffnet ihn als neuen Tab im Browser – nur
-  `http(s)` und nur eine Adresse, die der Nutzer eben in der Ansicht dieser App geklickt hat.
+- **Keine Navigation, Klick kopiert**: Ein Klick auf einen Link (auch `mailto:`, `tel:`) lädt
+  nichts und öffnet nichts. Ab Saalburg NEUE_VERSION legt Saalburg die Adresse in die
+  Zwischenablage und zeigt kurz „Link kopiert“ in der Leiste; davor öffnete der Klick nichts und
+  kopierte nichts. Die App bekommt die Adresse **zur Information** als Ereignis `link_geklickt` –
+  sie soll daraufhin nichts von selbst öffnen.
+- **Im Browser öffnen nur auf ausdrücklichen Wunsch**: `LINK_OEFFNEN <url>` am Dienst der
+  Oberfläche (Abschnitt 3) öffnet einen Link als neuen Tab im Browser – aber nur, wenn der Nutzer
+  es in der App ausdrücklich wählt (z. B. Menüpunkt oder Taste „Im Browser öffnen“), nie
+  automatisch beim Klick. Nur `http(s)` und nur eine Adresse, die der Nutzer in den letzten
+  2 Minuten in der Ansicht dieser App geklickt hat. Apps, die das nicht anbieten (etwa ein
+  Mailprogramm, bei dem Kopieren genügt), brauchen `LINK_OEFFNEN` gar nicht.
 - **Externe Inhalte** (Bilder, CSS, Schriften von fremden Servern) sind gesperrt (Tracking-Pixel).
   Die App gibt sie je Dokument frei („Bilder laden“); dann holt Saalburg nur `GET` über
   `http(s)`, nur Bilder, CSS und Schriften, ohne Cookies und ohne Referrer, mit Größen- und
@@ -2012,7 +2020,7 @@ Apps ohne libwayland sprechen das Protokoll direkt (Signaturen wie in Wayland: `
 |---|---|---|
 | `bereit` (0) | – | Chromium läuft; vorher geschickte Dokumente zeigt die Ansicht danach |
 | `geladen` (1) | `u` | Dokument Nummer n ist geladen (n zählt die `zeigen` ab 1) |
-| `link_geklickt` (2) | `s` | Adresse des geklickten Links (bis 3800 Bytes) |
+| `link_geklickt` (2) | `s` | Adresse des geklickten Links (bis 3800 Bytes), zur Information; Saalburg hat sie schon kopiert (ab NEUE_VERSION) |
 | `link_lang` (3) | `h u` | dasselbe für längere Adressen: Datei (memfd) und Größe |
 | `inhaltshoehe` (4) | `i` | Höhe des Inhalts in Pixeln (nach dem Laden und nach Größenänderungen; der Zoom ist eingerechnet) |
 | `taste` (5) | `u u` | Taste, die die Ansicht nicht braucht: evdev-Code (Esc 1, Tab 15, …), XKB-Umschaltmaske (Umschalt 1, Strg 4, Alt 8) |
