@@ -100,7 +100,7 @@ BEKANNT |= {"werkzeug", "werkzeuge"}
 BEKANNT |= {"ram_mindestens", "ram_empfehlung", "ram_hoechstens", "unterbrechung_sperren", "unterbrechung_datei"}
 RAM_AB = 202611270915
 # Feste Kategorien (Saalburg: Übersicht, Einstellungen → Apps & Rechte, App-Store; PLATTFORM.md)
-KATEGORIEN = ("Büro", "Kommunikation", "Medien", "Spiele", "Werkstatt", "Entwicklung", "System", "Claude-Werkzeuge")
+KATEGORIEN = ("Büro", "Kommunikation", "Medien", "Einkaufen", "Spiele", "Werkstatt", "Entwicklung", "System", "Claude-Werkzeuge")
 UNTERBRECHUNG_AB = 202611301537
 # Rechenaufträge für Apps (PLATTFORM.md Abschnitt 20): app.conf auslagern = ja.
 # Ab dieser Version (gesetzt beim Veröffentlichen des System-Updates die Nummer aus PLATTFORM.md Abschnitt 13

@@ -61,6 +61,7 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
 | `Büro` | Texte, Tabellen, Notizen, Rechnen, Buchhaltung |
 | `Kommunikation` | Mail, Messenger |
 | `Medien` | Video, Musik, Bilder, Sprachausgabe |
+| `Einkaufen` | Online-Shops, Marktplätze, Bestellungen (ab Saalburg NEUE_VERSION, siehe unten) |
 | `Spiele` | Spiele |
 | `Werkstatt` | Maschinensteuerung, CAD/CAM, Bauwesen |
 | `Entwicklung` | Programmieren, Code-Plattformen, KI-Werkzeuge mit Fenster |
@@ -73,7 +74,11 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
   gleich.
 - Fehlt sie oder ist sie unbekannt (ältere oder private Apps), steht die App unter
   „Sonstiges“. Die mit Saalburg gelieferten Apps stehen unter „System“.
-- Übersicht: Abschnitte „Offen“, „System“, dann Büro bis Entwicklung, „Sonstiges“ und
+- `Einkaufen` gibt es ab Saalburg NEUE_VERSION. Ältere Systeme kennen den Namen nicht,
+  installieren die App trotzdem und zeigen sie unter „Sonstiges“ (im App-Store unter „Weitere
+  Apps“). Eine App mit `kategorie = Einkaufen` braucht dafür also **keine** Mindestversion.
+- Übersicht: Abschnitte „Offen“, „System“, dann Büro, Kommunikation, Medien, Einkaufen, Spiele,
+  Werkstatt, Entwicklung, „Sonstiges“ und
   „Aufteilung“ – nur Abschnitte mit Apps. Innerhalb sortiert `reihe` (kleiner zuerst, sonst
   50), dann der Name wie ein Mensch liest: Groß/klein egal, Ä wie A, Ö wie O, Ü wie U, ß wie
   ss. Tippen filtert sofort nach Name und Kennung. Kacheln fallen nicht mehr still weg; wären es
@@ -1107,6 +1112,7 @@ nach dem Update.
 | 202612141209 | Farbige Emoji-Schrift Noto Color Emoji (Abschnitt 11): `fc-match emoji`, cairo/pango und Chromium zeigen Emoji farbig, die Oberfläche (Terminal, Seiten) ebenso; breite Emoji wie ✅ ⭐ zählen im Terminal zwei Zellen (wie `wcwidth`). Apps brauchen dafür keine Mindestversion |
 | 202612141952 | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
 | 202612142113 | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Feste Kategorie `Einkaufen` (Abschnitt 2) für Online-Shops, Marktplätze und Bestellungen, zwischen Medien und Spiele in Übersicht, Einstellungen → Apps & Rechte und App-Store. Apps brauchen dafür keine Mindestversion (ältere Systeme: „Sonstiges“) |
 
 ---
 

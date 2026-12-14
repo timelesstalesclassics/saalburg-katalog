@@ -61,7 +61,7 @@ Angaben in `app.conf`: `kennung`, `version`, `name`, `beschreibung`, `symbol`, `
 ab Saalburg 202611230126, also mit `saalburg = 202611230126`),
 `saalburg = JJJJMMTTHHMM` (Mindestversion von Saalburg in UTC, z. B. `202611211629`; ältere
 Systeme zeigen „Braucht Saalburg vom …“ und installieren erst nach dem System-Update),
-`kategorie` (**Pflicht**, genau eine von `Büro`, `Kommunikation`, `Medien`, `Spiele`,
+`kategorie` (**Pflicht**, genau eine von `Büro`, `Kommunikation`, `Medien`, `Einkaufen`, `Spiele`,
 `Werkstatt`, `Entwicklung`, `System`, `Claude-Werkzeuge` – letztere nur mit `werkzeug = ja`;
 danach ordnet Saalburg Übersicht, Einstellungen und Store, siehe `PLATTFORM.md` Abschnitt 2),
 `schliessen_frist = 20` (Sekunden 1–120, die die App beim Beenden nach der Bitte zu schließen
