@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612141952.**
+**Stand: Saalburg 202612142113.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1106,7 +1106,7 @@ nach dem Update.
 | 202612072147 | Steuerung durch Claude ohne Neustart (Abschnitt 9): Web-Apps und Browser laufen bei „bei Bedarf“ und „ja“ immer mit DevTools-Pipe, ohne Freigabe gesperrt (`navigator.webdriver = false`); Freigabe und Ende ohne Neustart und ohne Neuladen, während der Steuerung `navigator.webdriver = true` auf allen Seiten (auch neuen Tabs); fällt die Browser-Steuerung aus, läuft die App weiter („Steuerung gestört“ bis zum neuen Öffnen). Apps brauchen dafür keine Mindestversion |
 | 202612141209 | Farbige Emoji-Schrift Noto Color Emoji (Abschnitt 11): `fc-match emoji`, cairo/pango und Chromium zeigen Emoji farbig, die Oberfläche (Terminal, Seiten) ebenso; breite Emoji wie ✅ ⭐ zählen im Terminal zwei Zellen (wie `wcwidth`). Apps brauchen dafür keine Mindestversion |
 | 202612141952 | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
-| NEUE_VERSION | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
+| 202612142113 | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1950,7 +1950,7 @@ Fenster der App, ist auf das Rechteck beschnitten und bekommt Eingaben nur dort.
 - **Keine Skripte**, keine Cookies, kein Speicher (localStorage o. Ä.), keine Formulare, keine
   Plugins, keine Downloads, keine Entwicklerwerkzeuge, keine neuen Fenster.
 - **Keine Navigation, Klick kopiert**: Ein Klick auf einen Link (auch `mailto:`, `tel:`) lädt
-  nichts und öffnet nichts. Ab Saalburg NEUE_VERSION legt Saalburg die Adresse in die
+  nichts und öffnet nichts. Ab Saalburg 202612142113 legt Saalburg die Adresse in die
   Zwischenablage und zeigt kurz „Link kopiert“ in der Leiste; davor öffnete der Klick nichts und
   kopierte nichts. Die App bekommt die Adresse **zur Information** als Ereignis `link_geklickt` –
   sie soll daraufhin nichts von selbst öffnen.
@@ -2020,7 +2020,7 @@ Apps ohne libwayland sprechen das Protokoll direkt (Signaturen wie in Wayland: `
 |---|---|---|
 | `bereit` (0) | – | Chromium läuft; vorher geschickte Dokumente zeigt die Ansicht danach |
 | `geladen` (1) | `u` | Dokument Nummer n ist geladen (n zählt die `zeigen` ab 1) |
-| `link_geklickt` (2) | `s` | Adresse des geklickten Links (bis 3800 Bytes), zur Information; Saalburg hat sie schon kopiert (ab NEUE_VERSION) |
+| `link_geklickt` (2) | `s` | Adresse des geklickten Links (bis 3800 Bytes), zur Information; Saalburg hat sie schon kopiert (ab 202612142113) |
 | `link_lang` (3) | `h u` | dasselbe für längere Adressen: Datei (memfd) und Größe |
 | `inhaltshoehe` (4) | `i` | Höhe des Inhalts in Pixeln (nach dem Laden und nach Größenänderungen; der Zoom ist eingerechnet) |
 | `taste` (5) | `u u` | Taste, die die Ansicht nicht braucht: evdev-Code (Esc 1, Tab 15, …), XKB-Umschaltmaske (Umschalt 1, Strg 4, Alt 8) |
