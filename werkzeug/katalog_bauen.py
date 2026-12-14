@@ -107,6 +107,11 @@ UNTERBRECHUNG_AB = 202611301537
 # eintragen; bis dahin lehnt der Bau Apps mit auslagern = ja ab (kein System kennt es)
 AUSLAGERN_AB = 202612041146
 BEKANNT |= {"auslagern"}
+# Webansicht für native Apps (PLATTFORM.md Abschnitt 22): app.conf webansicht = ja, nur art = programm.
+# Beim Veröffentlichen des System-Updates die Nummer eintragen, die in PLATTFORM.md statt
+# NEUE_VERSION steht; bis dahin lehnt der Bau Apps mit webansicht = ja ab (kein System kennt es)
+WEBANSICHT_AB = 202612141952
+BEKANNT |= {"webansicht"}
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 # Laufzeiten (art = laufzeit, PLATTFORM.md Abschnitt 21): reservierte Kennung → App-Arten, die sie
 # automatisch brauchen. Ab LAUFZEIT_AB (beim Veröffentlichen des System-Updates die Nummer aus
@@ -268,6 +273,13 @@ def conf_lesen(text, ordnername):
         fehler(f"{ordnername}: kvm = ja oder nein")
     if werte.get("kamera", "nein") not in ("ja", "nein"):
         fehler(f"{ordnername}: kamera = ja oder nein")
+    if werte.get("webansicht", "nein") not in ("ja", "nein"):
+        fehler(f"{ordnername}: webansicht = ja oder nein")
+    if werte.get("webansicht") == "ja":
+        if werte.get("art", "terminal") != "programm":
+            fehler(f"{ordnername}: webansicht = ja nur bei art = programm")
+        if saalburg_von(werte) < WEBANSICHT_AB:
+            fehler(f"{ordnername}: webansicht = ja braucht saalburg = {WEBANSICHT_AB} (oder neuer, PLATTFORM.md Abschnitt 22)")
     # Rechenaufträge für Apps: ja/nein, erst ab der Version, die es kennt (ältere lehnen die Angabe ab)
     if werte.get("auslagern", "nein") not in ("ja", "nein"):
         fehler(f"{ordnername}: auslagern = ja oder nein")

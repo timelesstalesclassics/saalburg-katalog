@@ -75,6 +75,10 @@ als Werkzeug-App –, die App bringt es selbst im Paket mit, Beispiel `vm-laeufe
 `kamera = ja` (darf die Kamera nutzen, `/dev/video*`; aus, bis der Nutzer es in den
 Einstellungen einschaltet; kein Mikrofon; erst ab Saalburg 202611302023, siehe `PLATTFORM.md`
 Abschnitt 4),
+`webansicht = ja` (nur `art = programm`: darf HTML – z. B. Mails – in einer eingesperrten
+Chromium-Ansicht im eigenen Fenster zeigen, ohne Skripte, Cookies und Netz; aus, bis der Nutzer es
+in den Einstellungen einschaltet; erst ab der Version in `PLATTFORM.md` Abschnitt 22, Baustein
+`beispiele/saalburg_webansicht.zig`),
 `auslagern = ja` (darf Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – ein Programm
 aus dem eigenen Paket, Dateien aus Paket und Datenordner, Ergebnis zurück in den Datenordner;
 aus, bis der Nutzer es in den Einstellungen einschaltet; siehe `PLATTFORM.md` Abschnitt 20,
