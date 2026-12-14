@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612072147.**
+**Stand: Saalburg 202612141209.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1971,8 +1971,8 @@ Fenster der App, ist auf das Rechteck beschnitten und bekommt Eingaben nur dort.
 - Rollen (Mausrad, Pfeile, Bild auf/ab, Pos1/Ende, Leertaste), Markieren mit der Maus,
   **Strg+C** (Ereignis `kopiert`), **Strg+A**, **Zoom** mit Strg+Mausrad bzw. Strg+Plus/Minus/0.
 - **Esc** und **Tab** (auch Umschalt+Tab) gehen als Ereignis `taste` an die App, die den Fokus
-  zurückbekommt; ebenso jede andere Taste, mit der die Ansicht nichts anfängt (z. B. Entf, j/k) –
-  die App behält so ihre Tastenkürzel.
+  zurückbekommt; ebenso jede andere Taste, mit der die Ansicht nichts anfängt (z. B. Entf, j/k,
+  alle Kürzel mit Strg+Umschalt) – die App behält so ihre Tastenkürzel.
 - **Rechtsklick**: kleines Saalburg-Menü „Kopieren / Alles auswählen / Link kopieren“ (Link
   kopieren legt die Adresse des Links unter dem Zeiger in die Zwischenablage). Mittlere und
   Seitentasten der Maus wirken in der Ansicht nicht.
