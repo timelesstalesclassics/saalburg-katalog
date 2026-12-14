@@ -213,6 +213,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `MELDEN <Titel>\t<Text>` | Meldung kurz in der Leiste (8 s, ohne Ton, höchstens eine je Sekunde und App) | `OK` |
 | `RECHNEN_RECHNER`, `RECHNEN_STARTEN <json>`, `RECHNEN_STATUS [nr]`, `RECHNEN_ABHOLEN <nr>`, `RECHNEN_ABBRECHEN <nr>` (Mindestversion: Abschnitt 13) | Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – nur mit `auslagern = ja` und eingeschaltetem Recht (Abschnitt 20) | `OK <json>`, `NICHT_VERFUEGBAR <Grund>` oder `FEHLER …` |
 | `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
+| `LINK_OEFFNEN <url>` (ab Saalburg NEUE_VERSION) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
 - **Warten**: Öffnen und Speichern antworten erst, wenn der Nutzer gewählt hat (auch nach
@@ -322,7 +323,8 @@ Caches danach richten (z. B. 70 % davon).
 
 Der Nutzer kann jedes Recht in den Einstellungen abschalten (Netzwerk, GPU, Ton, Drucken,
 Hintergrund, Aussehen) und die Steuerung durch Claude sowie virtuelle Maschinen (`kvm`), die
-Kamera (`kamera`) und Rechenaufträge an gekoppelte Rechner (`auslagern`, Abschnitt 20) einschalten. Eine App muss damit leben, dass ein
+Kamera (`kamera`), Rechenaufträge an gekoppelte Rechner (`auslagern`, Abschnitt 20) und die
+Webansicht (`webansicht`, Abschnitt 22) einschalten. Eine App muss damit leben, dass ein
 Recht fehlt.
 
 ---
@@ -354,8 +356,9 @@ Recht fehlt.
 | `zwp_idle_inhibit_manager_v1` | 1 | Bildschirm wach halten ² |
 | `zxdg_exporter_v2`, `zxdg_importer_v2` | 1 | xdg-foreign: Elternfenster über Verbindungen hinweg (z. B. GTK-Dialog von Chromium) ³ |
 | `zxdg_exporter_v1`, `zxdg_importer_v1` | 1 | dasselbe in Version 1 (GTK 3 importiert nur darüber); Griffe gelten für beide ³ |
+| `saalburg_webansicht_manager_v1` | 1 | Webansicht für native Apps: eingesperrte HTML-Ansicht in einem Rechteck der eigenen Fläche (Abschnitt 22) ⁶ |
 
-² ab Saalburg 202611230126 (Abschnitt 13). ³ ab Saalburg 202611241934. ⁴ ab Saalburg 202611261611. ⁵ ab Saalburg 202611302023.
+² ab Saalburg 202611230126 (Abschnitt 13). ³ ab Saalburg 202611241934. ⁴ ab Saalburg 202611261611. ⁵ ab Saalburg 202611302023. ⁶ ab Saalburg NEUE_VERSION.
 
 Verhalten:
 - **Fenster** bekommen per `configure` die Größe ihres Platzes und die Zustände „maximiert“
@@ -940,7 +943,7 @@ Im System sind unter anderem diese Pakete (Alpine 3.24, Stand des Images):
 | Sonstiges | sqlite, zlib, libpng, libjpeg-turbo, libgomp (OpenMP), ca-certificates |
 | Packen | `zstd` (ab Saalburg 202611261611, für `app packen --zstd`) |
 | Virtuelle Maschinen | KVM im Kernel (`/dev/kvm`, Recht `kvm`). QEMU selbst ist ab Saalburg 202612031701 **nicht** im System und auch keine Werkzeug-App: eine App mit `kvm = ja` bringt es selbst mit (Abschnitt 17, Beispiel VM-Läufer); von 202611260908 bis dahin lag QEMU 11.0 unter `/usr/bin` und `/usr/share/qemu` |
-| Schriften | DejaVu, Open Sans, Terminess (Nerd Font Mono, `monospace`); `fc-match monospace`/`sans-serif` folgt der Nutzerwahl; ab Saalburg 202611271230 Liberation Sans/Serif/Mono (metrisch gleich zu Arial, Times New Roman, Courier New; `/usr/share/fonts/liberation`, auch unter `/usr/share/fonts/truetype/liberation`) |
+| Schriften | DejaVu, Open Sans, Terminess (Nerd Font Mono, `monospace`); `fc-match monospace`/`sans-serif` folgt der Nutzerwahl; ab Saalburg 202611271230 Liberation Sans/Serif/Mono (metrisch gleich zu Arial, Times New Roman, Courier New; `/usr/share/fonts/liberation`, auch unter `/usr/share/fonts/truetype/liberation`); ab Saalburg 202612141209 Noto Color Emoji (farbige Emoji, `fc-match emoji`, `/usr/share/fonts/noto/NotoColorEmoji.ttf`; cairo/pango, Chromium und die Oberfläche nehmen sie für Emoji von selbst) |
 
 Prüfen lässt sich das auf Saalburg:
 - Paketliste: `apk info -v` im Systemabbild ist lesbar, `apk add` geht nicht;
@@ -1003,7 +1006,7 @@ Diese Befehle laufen als claude (oder ein anderer Benutzer), ohne root:
 | `app store liste` bzw. `app store daten` | Kataloge lesen (lesbar bzw. maschinenlesbar) |
 | `app installieren <paket.osapp> [<werkzeug.osapp> …]`, `app store installieren <k>` | installieren; **der Nutzer bestätigt am Bildschirm**. Fehlende Werkzeuge der App kommen im selben Dialog mit (der Store holt sie aus dem Katalog) |
 | `app liste`, `app zurueck <k>`, `app entfernen <k> [--daten]` | installierte Apps; Änderungen nur mit Bestätigung (`--daten` löscht auch `$HOME` der App) |
-| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `auslagern`, `steuerung`) |
+| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `auslagern`, `webansicht` (ab Saalburg NEUE_VERSION), `steuerung`) |
 | `app einstellung <k> claude ja\|=<version> <N>h` bzw. `… claude nein`, `app werkzeuge [beenden <k>\|alle]` | Werkzeug-App für Claude freigeben (auf Zeit) – nur mit Bestätigung; Werkzeug-Apps, Freigaben, laufende Werkzeug-Bereiche (Abschnitt 19, ab Saalburg 202611271230) |
 | `app verbindungen`, `app verbinden <k>` | MCP-Verbindungen zu Apps |
 | `app steuerung anfordern <k> "<Begründung>"`, `app steuerung zurueckgeben <k>`, `app steuerung stand [k]` | Steuerung bei Bedarf (der Nutzer bestätigt am Bildschirm) |
@@ -1023,7 +1026,7 @@ Schlüssel `saalburg-katalog` signiert.
   öffentlichen Katalog (die App-Verwaltung prüft Katalog, Herausgeber und Prüfsumme selbst),
   das **keine neuen Rechte** bringt, darf Claude allein einspielen. „Keine neuen Rechte“ heißt:
   gleiche `art` und `url`, kein Recht dazu (`netzwerk`, `gpu`, `ton`, `kvm`, `kamera`,
-  `auslagern`, `laeufer`, `steuerung`, `verbindung`, `hintergrund`, `unterbrechung_sperren`,
+  `webansicht`, `auslagern`, `laeufer`, `steuerung`, `verbindung`, `hintergrund`, `unterbrechung_sperren`,
   `drucken`, `werkzeug`), Listen nur gleich oder kürzer (`ordner` – auch nicht von „lesen“ zu
   „lesen und schreiben“ –, `netz_ziele`, `netzwerk = lan:…`, `fernzugriff`,
   `fernzugriff_sicher`, `netzlaufwerk`, `werkzeuge`), Speichergrenze nicht höher, keine andere
@@ -1101,6 +1104,8 @@ nach dem Update.
 | 202612070829 | `zip`/`unzip` sind eigene Programme statt Info-ZIP (Abschnitt 11): dieselben gängigen Aufrufe und Ausgaben, verschlüsselte Archive und seltene Optionen gehen nicht mehr (Meldung, Rückgabe ≠ 0); unzip lehnt Einträge mit `..` ab, folgt beim Entpacken keinen symbolischen Links und entpackt höchstens 16 GiB je Aufruf (`SAALBURG_UNZIP_GRENZE`). Apps brauchen dafür keine Mindestversion |
 | 202612071819 | Bestätigung von Installationen (Abschnitt 12): Updates aus dem öffentlichen Katalog ohne neue Rechte spielt Claude ohne Rückfrage ein (Leiste „Claude hat … aktualisiert“); neue Apps und Updates mit neuen Rechten bestätigt der Nutzer am Bildschirm oder auf einem gekoppelten Gerät (Fernzugriff, Seite `/freigaben`, verfällt nach 5 Minuten); eigene, private und Testpakete weiter nur am Bildschirm. Apps brauchen dafür keine Mindestversion |
 | 202612072147 | Steuerung durch Claude ohne Neustart (Abschnitt 9): Web-Apps und Browser laufen bei „bei Bedarf“ und „ja“ immer mit DevTools-Pipe, ohne Freigabe gesperrt (`navigator.webdriver = false`); Freigabe und Ende ohne Neustart und ohne Neuladen, während der Steuerung `navigator.webdriver = true` auf allen Seiten (auch neuen Tabs); fällt die Browser-Steuerung aus, läuft die App weiter („Steuerung gestört“ bis zum neuen Öffnen). Apps brauchen dafür keine Mindestversion |
+| 202612141209 | Farbige Emoji-Schrift Noto Color Emoji (Abschnitt 11): `fc-match emoji`, cairo/pango und Chromium zeigen Emoji farbig, die Oberfläche (Terminal, Seiten) ebenso; breite Emoji wie ✅ ⭐ zählen im Terminal zwei Zellen (wie `wcwidth`). Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
 
 ---
 
@@ -1914,3 +1919,123 @@ System neu kommt.
   `art = laufzeit` oder der Kennung `chromium` von anderen nimmt der Katalog nicht an.
 - Claude findet sie mit `app laufzeit chromium --programm`; `chromium` im Terminal von Claude
   nimmt sie von selbst.
+
+---
+
+## 22. Webansicht für native Apps (`webansicht = ja`, ab Saalburg NEUE_VERSION)
+
+Eine native App (`art = programm`) kann Saalburg ein HTML-Dokument – typisch eine Mail – in
+einem Rechteck ihres **eigenen Fensters** zeigen lassen. Eine App kann Chromium nicht selbst
+einbetten; Saalburg startet dafür ein eigenes, eingesperrtes Chromium aus der Laufzeit und legt
+dessen Fläche als Unterfläche in das Rechteck. Die Ansicht wandert, rollt und verschwindet mit dem
+Fenster der App, ist auf das Rechteck beschnitten und bekommt Eingaben nur dort.
+
+### Recht
+
+- `webansicht = ja` in der `app.conf`, nur bei `art = programm`. Der Installationsdialog nennt es
+  „Webansicht (aus, bis eingeschaltet)“; der Nutzer schaltet es unter Einstellungen → Apps &
+  Rechte → „Webansicht“ ein (oder bestätigt `app einstellung <kennung> webansicht ja`). Es gilt
+  **sofort** (geprüft bei jeder neuen Ansicht), ein Neustart der App ist nicht nötig.
+- Ohne Recht, mit ausgeschaltetem Recht oder auf einem älteren Saalburg bekommt die App keine
+  Ansicht und zeigt ihren Text selbst (siehe „Fehler“).
+- Die App braucht **keine Netzrechte**: Netz hat nur Saalburgs Bildholer, und auch der nur für
+  Inhalte, die die App je Dokument freigibt.
+- Test-Apps auf dem Testplatz bekommen die Ansicht, wenn ihre `app.conf` sie verlangt.
+
+### Was Saalburg festlegt (nicht abschaltbar)
+
+- **Eigene Prozesse je Ansicht**, eigene Kennung, eigene Sandbox: kein Zugriff auf Dateien und
+  Daten der App, flüchtiges Profil (nichts bleibt von einer Ansicht zur nächsten), kein Netz.
+- **Keine Skripte**, keine Cookies, kein Speicher (localStorage o. Ä.), keine Formulare, keine
+  Plugins, keine Downloads, keine Entwicklerwerkzeuge, keine neuen Fenster.
+- **Keine Navigation**: Ein Klick auf einen Link (auch `mailto:`, `tel:`) lädt nichts, sondern
+  kommt als Ereignis `link_geklickt` bei der App an. Öffnen kann die App ihn über den Dienst der
+  Oberfläche: `LINK_OEFFNEN <url>` (Abschnitt 3) öffnet ihn als neuen Tab im Browser – nur
+  `http(s)` und nur eine Adresse, die der Nutzer eben in der Ansicht dieser App geklickt hat.
+- **Externe Inhalte** (Bilder, CSS, Schriften von fremden Servern) sind gesperrt (Tracking-Pixel).
+  Die App gibt sie je Dokument frei („Bilder laden“); dann holt Saalburg nur `GET` über
+  `http(s)`, nur Bilder, CSS und Schriften, ohne Cookies und ohne Referrer, mit Größen- und
+  Zeitgrenzen. Die Server sehen dabei die Adresse des Anschlusses.
+- **Eingebettete Bilder** (`cid:`) liefert die App mit dem Dokument (Name, MIME-Typ, Bytes);
+  `data:`-Adressen gehen ohne weiteres.
+- **Aussehen**: Eine Mail mit eigenen Farben oder Stilen erscheint, wie sie ist (meist hell). Nur
+  eine Mail ganz ohne Farb- und Stilangaben bekommt Saalburgs Farben (dunkel) und seine
+  Fließtext-Schrift. Im Zweifel bleibt es hell. Der Grundzoom folgt der Schriftgröße.
+- Die Steuerung von Chromium (DevTools) hält allein Saalburg; die App bekommt nur die Ereignisse
+  unten.
+
+### Bedienung in der Ansicht
+
+- Klick in die Ansicht gibt ihr den Tastaturfokus; Klick daneben in die App gibt ihn zurück
+  (oder Anfrage `fokus`).
+- Rollen (Mausrad, Pfeile, Bild auf/ab, Pos1/Ende, Leertaste), Markieren mit der Maus,
+  **Strg+C** (Ereignis `kopiert`), **Strg+A**, **Zoom** mit Strg+Mausrad bzw. Strg+Plus/Minus/0.
+- **Esc** und **Tab** (auch Umschalt+Tab) gehen als Ereignis `taste` an die App, die den Fokus
+  zurückbekommt; ebenso jede andere Taste, mit der die Ansicht nichts anfängt (z. B. Entf, j/k) –
+  die App behält so ihre Tastenkürzel.
+- **Rechtsklick**: kleines Saalburg-Menü „Kopieren / Alles auswählen / Link kopieren“ (Link
+  kopieren legt die Adresse des Links unter dem Zeiger in die Zwischenablage). Mittlere und
+  Seitentasten der Maus wirken in der Ansicht nicht.
+
+### Schnittstelle (Wayland)
+
+Saalburg bietet das globale Objekt `saalburg_webansicht_manager_v1` (Version 1) an. Am
+einfachsten über den Baustein `beispiele/saalburg_webansicht.zig` (libwayland-client, ohne
+wayland-scanner) und das Beispiel `beispiele/zig-webansicht`:
+
+```zig
+const webansicht = @import("saalburg_webansicht");
+// im Listener der wl_registry (global):
+if (webansicht.global(registry, name, interface, version)) return;
+// nach dem ersten configure:
+const a = try webansicht.Ansicht.oeffnen(flaeche, .{ .x = 0, .y = 64, .b = 900, .h = 576 }, .{
+    .link = linkGeklickt, .hoehe = inhaltshoehe, .taste = taste, .fehler = fehler });
+try a.zeigen(html, &.{.{ .cid = "logo@firma", .mime = "image/png", .daten = png }}, false);
+a.verschieben(neues_rechteck);   // gilt mit dem nächsten wl_surface_commit der Fläche
+a.schliessen();
+```
+
+Apps ohne libwayland sprechen das Protokoll direkt (Signaturen wie in Wayland: `i` int, `u` uint,
+`s` Zeichenkette, `h` Deskriptor, `o` Objekt, `n` neues Objekt):
+
+| Objekt | Anfrage (Opcode) | Signatur | Bedeutung |
+|---|---|---|---|
+| `saalburg_webansicht_manager_v1` | `destroy` (0) | – | |
+| | `get_webansicht` (1) | `n o` | neue Ansicht für eine eigene `wl_surface` |
+| `saalburg_webansicht_v1` | `destroy` (0) | – | Ansicht schließen (Chromium endet) |
+| | `set_rechteck` (1) | `i i i i` | x, y, Breite, Höhe in Koordinaten der Fläche (logische Pixel; Saalburg skaliert immer mit 1). Gilt mit dem nächsten `commit` der Fläche, wie `wl_subsurface.set_position`. Breite oder Höhe 0: versteckt |
+| | `bild` (2) | `s s h u` | cid, MIME-Typ, Datei (memfd), Größe: eingebettetes Bild für das nächste `zeigen` (höchstens 256 je Dokument, je 32 MB) |
+| | `zeigen` (3) | `h u u` | HTML in UTF-8 als Datei (memfd), Größe (höchstens 32 MB), Flags (Bit 0: externe Inhalte laden). Ersetzt das vorige Dokument |
+| | `fokus` (4) | – | Tastaturfokus in die Ansicht |
+
+| Ereignis (Opcode) | Signatur | Bedeutung |
+|---|---|---|
+| `bereit` (0) | – | Chromium läuft; vorher geschickte Dokumente zeigt die Ansicht danach |
+| `geladen` (1) | `u` | Dokument Nummer n ist geladen (n zählt die `zeigen` ab 1) |
+| `link_geklickt` (2) | `s` | Adresse des geklickten Links (bis 3800 Bytes) |
+| `link_lang` (3) | `h u` | dasselbe für längere Adressen: Datei (memfd) und Größe |
+| `inhaltshoehe` (4) | `i` | Höhe des Inhalts in Pixeln (nach dem Laden und nach Größenänderungen; der Zoom ist eingerechnet) |
+| `taste` (5) | `u u` | Taste, die die Ansicht nicht braucht: evdev-Code (Esc 1, Tab 15, …), XKB-Umschaltmaske (Umschalt 1, Strg 4, Alt 8) |
+| `kopiert` (6) | – | in der Ansicht wurde Text kopiert |
+| `fehler` (7) | `u s` | Code und Text, siehe unten |
+
+**Fehler** (Ereignis `fehler`): `1` kein Recht (fehlt in der `app.conf` oder ist aus – gleich nach
+`get_webansicht`; das Objekt bleibt wirkungslos), `2` zu viele (höchstens 4 Ansichten je App),
+`3` startet nicht, `4` beendet (z. B. abgestürzt – neu öffnen), `5` zu groß, `6` ungültige
+Angaben. Bietet Saalburg das globale Objekt nicht an, ist es älter als NEUE_VERSION.
+
+### Hinweise
+
+- **Eine Ansicht offen halten**: Der Start kostet etwas (Chromium); `zeigen` ersetzt nur das
+  Dokument. Je Ansicht rechnet Saalburg mit einigen hundert MB Speicher (eigene Grenze, nicht die
+  der App).
+- **Rollen**: Lange Mails rollen in der Ansicht selbst. Wer die Mail mit dem Kopf der App rollen
+  lassen will, setzt das Rechteck auf `inhaltshoehe` (beschnitten wird an der Fläche) – bei sehr
+  langen Mails besser nicht.
+- **Größenänderung**: Die Lage folgt dem `commit` der App ohne Verzug; bei einer neuen Größe
+  braucht Chromium ein bis drei Bilder, bis der Inhalt passt.
+- **HTML vorher bereinigen** schadet nicht (Skripte, Formulare, iframes, Event-Attribute weg) –
+  Saalburg sperrt sie ohnehin.
+- **Schläft die App** (nicht zu sehen, Abschnitt 8), schläft ihre Ansicht mit.
+- Drucken einer Mail gibt es über die Ansicht nicht; die App druckt wie bisher selbst über den
+  Dienst (`DRUCKEN`, z. B. als PDF).
