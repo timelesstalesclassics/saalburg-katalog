@@ -110,7 +110,7 @@ BEKANNT |= {"auslagern"}
 # Webansicht für native Apps (PLATTFORM.md Abschnitt 22): app.conf webansicht = ja, nur art = programm.
 # Beim Veröffentlichen des System-Updates die Nummer eintragen, die in PLATTFORM.md statt
 # NEUE_VERSION steht; bis dahin lehnt der Bau Apps mit webansicht = ja ab (kein System kennt es)
-WEBANSICHT_AB = 999999999999
+WEBANSICHT_AB = 202612141952
 BEKANNT |= {"webansicht"}
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 # Laufzeiten (art = laufzeit, PLATTFORM.md Abschnitt 21): reservierte Kennung → App-Arten, die sie

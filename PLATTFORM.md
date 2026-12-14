@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612141209.**
+**Stand: Saalburg 202612141952.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -213,7 +213,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `MELDEN <Titel>\t<Text>` | Meldung kurz in der Leiste (8 s, ohne Ton, höchstens eine je Sekunde und App) | `OK` |
 | `RECHNEN_RECHNER`, `RECHNEN_STARTEN <json>`, `RECHNEN_STATUS [nr]`, `RECHNEN_ABHOLEN <nr>`, `RECHNEN_ABBRECHEN <nr>` (Mindestversion: Abschnitt 13) | Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – nur mit `auslagern = ja` und eingeschaltetem Recht (Abschnitt 20) | `OK <json>`, `NICHT_VERFUEGBAR <Grund>` oder `FEHLER …` |
 | `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
-| `LINK_OEFFNEN <url>` (ab Saalburg NEUE_VERSION) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
+| `LINK_OEFFNEN <url>` (ab Saalburg 202612141952) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
 - **Warten**: Öffnen und Speichern antworten erst, wenn der Nutzer gewählt hat (auch nach
@@ -358,7 +358,7 @@ Recht fehlt.
 | `zxdg_exporter_v1`, `zxdg_importer_v1` | 1 | dasselbe in Version 1 (GTK 3 importiert nur darüber); Griffe gelten für beide ³ |
 | `saalburg_webansicht_manager_v1` | 1 | Webansicht für native Apps: eingesperrte HTML-Ansicht in einem Rechteck der eigenen Fläche (Abschnitt 22) ⁶ |
 
-² ab Saalburg 202611230126 (Abschnitt 13). ³ ab Saalburg 202611241934. ⁴ ab Saalburg 202611261611. ⁵ ab Saalburg 202611302023. ⁶ ab Saalburg NEUE_VERSION.
+² ab Saalburg 202611230126 (Abschnitt 13). ³ ab Saalburg 202611241934. ⁴ ab Saalburg 202611261611. ⁵ ab Saalburg 202611302023. ⁶ ab Saalburg 202612141952.
 
 Verhalten:
 - **Fenster** bekommen per `configure` die Größe ihres Platzes und die Zustände „maximiert“
@@ -1006,7 +1006,7 @@ Diese Befehle laufen als claude (oder ein anderer Benutzer), ohne root:
 | `app store liste` bzw. `app store daten` | Kataloge lesen (lesbar bzw. maschinenlesbar) |
 | `app installieren <paket.osapp> [<werkzeug.osapp> …]`, `app store installieren <k>` | installieren; **der Nutzer bestätigt am Bildschirm**. Fehlende Werkzeuge der App kommen im selben Dialog mit (der Store holt sie aus dem Katalog) |
 | `app liste`, `app zurueck <k>`, `app entfernen <k> [--daten]` | installierte Apps; Änderungen nur mit Bestätigung (`--daten` löscht auch `$HOME` der App) |
-| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `auslagern`, `webansicht` (ab Saalburg NEUE_VERSION), `steuerung`) |
+| `app einstellung [<k> <recht> ja\|nein]` | Rechte ansehen; Änderungen nur mit Bestätigung (`steuerung` auch `bedarf`; Rechte: `netzwerk`, `gpu`, `ton`, `drucken`, `dateien`, `hintergrund`, `kvm`, `kamera`, `auslagern`, `webansicht` (ab Saalburg 202612141952), `steuerung`) |
 | `app einstellung <k> claude ja\|=<version> <N>h` bzw. `… claude nein`, `app werkzeuge [beenden <k>\|alle]` | Werkzeug-App für Claude freigeben (auf Zeit) – nur mit Bestätigung; Werkzeug-Apps, Freigaben, laufende Werkzeug-Bereiche (Abschnitt 19, ab Saalburg 202611271230) |
 | `app verbindungen`, `app verbinden <k>` | MCP-Verbindungen zu Apps |
 | `app steuerung anfordern <k> "<Begründung>"`, `app steuerung zurueckgeben <k>`, `app steuerung stand [k]` | Steuerung bei Bedarf (der Nutzer bestätigt am Bildschirm) |
@@ -1105,7 +1105,7 @@ nach dem Update.
 | 202612071819 | Bestätigung von Installationen (Abschnitt 12): Updates aus dem öffentlichen Katalog ohne neue Rechte spielt Claude ohne Rückfrage ein (Leiste „Claude hat … aktualisiert“); neue Apps und Updates mit neuen Rechten bestätigt der Nutzer am Bildschirm oder auf einem gekoppelten Gerät (Fernzugriff, Seite `/freigaben`, verfällt nach 5 Minuten); eigene, private und Testpakete weiter nur am Bildschirm. Apps brauchen dafür keine Mindestversion |
 | 202612072147 | Steuerung durch Claude ohne Neustart (Abschnitt 9): Web-Apps und Browser laufen bei „bei Bedarf“ und „ja“ immer mit DevTools-Pipe, ohne Freigabe gesperrt (`navigator.webdriver = false`); Freigabe und Ende ohne Neustart und ohne Neuladen, während der Steuerung `navigator.webdriver = true` auf allen Seiten (auch neuen Tabs); fällt die Browser-Steuerung aus, läuft die App weiter („Steuerung gestört“ bis zum neuen Öffnen). Apps brauchen dafür keine Mindestversion |
 | 202612141209 | Farbige Emoji-Schrift Noto Color Emoji (Abschnitt 11): `fc-match emoji`, cairo/pango und Chromium zeigen Emoji farbig, die Oberfläche (Terminal, Seiten) ebenso; breite Emoji wie ✅ ⭐ zählen im Terminal zwei Zellen (wie `wcwidth`). Apps brauchen dafür keine Mindestversion |
-| NEUE_VERSION | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
+| 202612141952 | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
 
 ---
 
@@ -1922,7 +1922,7 @@ System neu kommt.
 
 ---
 
-## 22. Webansicht für native Apps (`webansicht = ja`, ab Saalburg NEUE_VERSION)
+## 22. Webansicht für native Apps (`webansicht = ja`, ab Saalburg 202612141952)
 
 Eine native App (`art = programm`) kann Saalburg ein HTML-Dokument – typisch eine Mail – in
 einem Rechteck ihres **eigenen Fensters** zeigen lassen. Eine App kann Chromium nicht selbst
@@ -2022,7 +2022,7 @@ Apps ohne libwayland sprechen das Protokoll direkt (Signaturen wie in Wayland: `
 **Fehler** (Ereignis `fehler`): `1` kein Recht (fehlt in der `app.conf` oder ist aus – gleich nach
 `get_webansicht`; das Objekt bleibt wirkungslos), `2` zu viele (höchstens 4 Ansichten je App),
 `3` startet nicht, `4` beendet (z. B. abgestürzt – neu öffnen), `5` zu groß, `6` ungültige
-Angaben. Bietet Saalburg das globale Objekt nicht an, ist es älter als NEUE_VERSION.
+Angaben. Bietet Saalburg das globale Objekt nicht an, ist es älter als 202612141952.
 
 ### Hinweise
 
