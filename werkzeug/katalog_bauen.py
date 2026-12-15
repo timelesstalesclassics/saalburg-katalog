@@ -117,6 +117,12 @@ UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 # automatisch brauchen. Ab LAUFZEIT_AB (beim Veröffentlichen des System-Updates die Nummer aus
 # PLATTFORM.md Abschnitt 13 eintragen); bis dahin lehnt der Bau Laufzeiten und „laufzeit =“ ab
 LAUFZEITEN = {"chromium": ("web",)}
+
+# Kennungen der mit Saalburg gelieferten Programme (PLATTFORM.md Abschnitt 2). Das System hat
+# daneben einzelne mitgelieferte Web-Apps; welche, zeigt /usr/share/osproto/apps/ auf dem Gerät –
+# saalburg-test meldet eine solche Kennung beim Installieren („gehört einer mitgelieferten App“)
+MITGELIEFERT = {"terminal", "claude", "claudedesktop", "systemmonitor", "appstore", "einstellungen",
+                "dateien", "testplatz"}
 LAUFZEIT_AB = 202612052325
 LAUFZEIT_ERLAUBT = {"kennung", "version", "name", "beschreibung", "symbol", "farbe", "art", "kategorie", "saalburg"}
 LAUFZEIT_RE = re.compile(r"^([a-z0-9-]{1,31})(?:\s*>=\s*([0-9][0-9a-z.-]{0,30}))?$")
@@ -259,6 +265,8 @@ def conf_lesen(text, ordnername):
         fehler(f"{ordnername}: kennung muss dem Ordnernamen entsprechen")
     if ordnername == "browser":
         fehler("browser: Kennung ist für den mitgelieferten Browser von Saalburg reserviert")
+    elif ordnername in MITGELIEFERT:
+        fehler(f"{ordnername}: Kennung gehört einer mit Saalburg gelieferten App (PLATTFORM.md Abschnitt 2) – eigene Kennung wählen")
     laufzeit_pruefen(werte, ordnername)
     if not VERSION_RE.match(werte.get("version", "")):
         fehler(f"{ordnername}: version fehlt oder ungültig")
