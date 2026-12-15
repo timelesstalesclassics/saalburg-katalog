@@ -377,6 +377,32 @@ def laufzeit_herausgeber(quelle, kennung, werte):
             fehler(f"{kennung}: Laufzeit ohne {n} – Laufzeiten kommen nur aus dem Bau des Herausgebers")
 
 
+HINWEIS_MAX = 800
+
+
+def hinweise_pruefen(ordner, kennung, werte):
+    """claude_hinweise.txt (PLATTFORM.md Abschnitt 9): nur Web-Apps, UTF-8-Text, höchstens
+    HINWEIS_MAX Bytes, keine Steuerzeichen außer Zeilenumbruch und Tab"""
+    pfad = os.path.join(ordner, "claude_hinweise.txt")
+    if not os.path.exists(pfad):
+        return
+    if os.path.islink(pfad) or not os.path.isfile(pfad):
+        fehler(f"{kennung}/claude_hinweise.txt: keine gewöhnliche Datei")
+    if werte.get("art") != "web":
+        fehler(f"{kennung}/claude_hinweise.txt: nur für Web-Apps (art = web); eigene MCP-Server haben „instructions“")
+    daten = open(pfad, "rb").read()
+    if len(daten) > HINWEIS_MAX:
+        fehler(f"{kennung}/claude_hinweise.txt: {len(daten)} Bytes, höchstens {HINWEIS_MAX}")
+    try:
+        text = daten.decode("utf-8")
+    except UnicodeDecodeError:
+        fehler(f"{kennung}/claude_hinweise.txt: kein UTF-8")
+    if any(ord(c) < 0x20 and c not in "\n\t" or ord(c) == 0x7f for c in text):
+        fehler(f"{kennung}/claude_hinweise.txt: Steuerzeichen")
+    if not text.strip():
+        fehler(f"{kennung}/claude_hinweise.txt: leer")
+
+
 def kategorie_pruefen(kennung, werte):
     """Kategorie im Katalog: Pflicht, eine der festen; store/<kennung>/info.conf gleich oder ohne"""
     k = werte.get("kategorie", "")
@@ -902,6 +928,7 @@ def main():
             if os.path.isfile(conf):
                 alle[kennung] = conf_lesen(open(conf, encoding="utf-8").read(), kennung)
                 kategorie_pruefen(kennung, alle[kennung])
+                hinweise_pruefen(os.path.join(apps, kennung), kennung, alle[kennung])
                 laufzeit_herausgeber(os.path.join(apps, kennung), kennung, alle[kennung])
                 entpacken_lesen(os.path.join(apps, kennung), kennung)
                 quelltext_lesen(os.path.join(apps, kennung), kennung, alle[kennung])
@@ -959,6 +986,7 @@ def main():
         if os.path.isdir(os.path.join(apps, kennung)):
             alle[kennung] = conf_lesen(open(os.path.join(apps, kennung, "app.conf"), encoding="utf-8").read(), kennung)
             kategorie_pruefen(kennung, alle[kennung])
+            hinweise_pruefen(os.path.join(apps, kennung), kennung, alle[kennung])
             laufzeit_herausgeber(os.path.join(apps, kennung), kennung, alle[kennung])
     werkzeuge_pruefen(alle)
     for kennung, werte in alle.items():
