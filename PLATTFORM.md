@@ -748,8 +748,18 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   - **bei Bedarf** (Voreinstellung, ab Saalburg 202611251640; davor war die Steuerung bis zum
     Einschalten aus): Claude fordert die Steuerung mit einer kurzen Begründung an, der Nutzer
     bestätigt sie jedes Mal im Bestätigungsdialog am Bildschirm (Claude kann das nicht). Sie endet,
-    wenn Claude sie zurückgibt, nach 10 Minuten ohne Befehl oder wenn der Nutzer sie beendet (Klick
-    auf „Claude steuert …“ in der Leiste, Windows-Taste+Esc);
+    wenn Claude sie zurückgibt, nach einer Zeit ohne Befehl oder wenn der Nutzer sie beendet (Klick
+    auf „Claude steuert …“ in der Leiste, Windows-Taste+Esc – beides sofort). Die Zeit ohne Befehl
+    ist 10 Minuten; ab Saalburg NEUE_VERSION stellt der Nutzer sie je App ein (Einstellungen →
+    Apps & Rechte → App → „Ende ohne Befehl“: 10 min als Voreinstellung, 30 min, 1 h, 4 h oder
+    „bis zur Rückgabe“). „Bis zur Rückgabe“ endet trotzdem nach 8 Stunden ohne Befehl
+    (Sicherheitsnetz). Nur der Nutzer am Bildschirm ändert das, weder Claude noch die App. Es gilt
+    für Web-Apps, den Browser und Apps mit eigenem MCP-Server. Während der Steuerung zeigt die
+    Leiste immer „Claude steuert …“, mit der Restzeit bzw. „bis zur Rückgabe“. Die Antwort auf
+    `steuerung_anfordern` und `app steuerung stand` nennen Claude die geltende Zeit. Für Apps
+    ändert sich nichts, und eine Mindestversion ist nicht nötig. Eine App, die länger gesteuert
+    werden soll (etwa eine Buchhaltung bei einem langen Abgleich), kann im Store-Text darauf
+    hinweisen;
   - **ja**: immer an (wie vor 202611251640 nach dem Einschalten).
 
   Bestehende Einstellungen bleiben, wie sie sind.
@@ -1113,6 +1123,7 @@ nach dem Update.
 | 202612141952 | Webansicht für native Apps (Abschnitt 22): app.conf `webansicht = ja` (nur `art = programm`; aus, bis der Nutzer es einschaltet; gilt sofort), Wayland-Schnittstelle `saalburg_webansicht_manager_v1`/`saalburg_webansicht_v1` (Abschnitt 5), Dienst `LINK_OEFFNEN` (Abschnitt 3), Baustein `beispiele/saalburg_webansicht.zig` |
 | 202612142113 | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
 | 202612150012 | Feste Kategorie `Einkaufen` (Abschnitt 2) für Online-Shops, Marktplätze und Bestellungen, zwischen Medien und Spiele in Übersicht, Einstellungen → Apps & Rechte und App-Store. Apps brauchen dafür keine Mindestversion (ältere Systeme: „Sonstiges“) |
+| NEUE_VERSION | Steuerung bei Bedarf (Abschnitt 9): Ende ohne Befehl je App einstellbar (Einstellungen → Apps & Rechte: 10 min Voreinstellung, 30 min, 1 h, 4 h, bis zur Rückgabe – dann Sicherheitsnetz nach 8 h ohne Befehl); nur der Nutzer am Bildschirm. Apps brauchen dafür keine Mindestversion |
 
 ---
 
