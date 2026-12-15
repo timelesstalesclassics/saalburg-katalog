@@ -1,2 +1,4 @@
+klick Ablehnen
+klick? Verwerfen
 1-start.png https://www.amazon.de/ 10
 2-suche.png https://www.amazon.de/s?k=Notizbuch 12
