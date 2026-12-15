@@ -1,4 +1,4 @@
-Lexware Office in Saalburg: die Seite app.lexware.de in einem eigenen Fenster ohne Browserleiste. Angebote und Rechnungen schreiben, Belege erfassen, Bank abgleichen, Kontakte pflegen, Auswertungen ansehen. Die App stammt nicht von Lexware, sie zeigt deren Seite.
+Ratio zeigt Lexware Office in Saalburg: die Seite app.lexware.de in einem eigenen Fenster ohne Browserleiste. Angebote und Rechnungen schreiben, Belege erfassen, Bank abgleichen, Kontakte pflegen, Auswertungen ansehen. Ratio stammt nicht von Lexware.
 
 Anmeldung: Sie melden sich selbst mit Ihrem Lexware-Konto an. Saalburg bringt kein Konto mit und kennt Ihre Zugangsdaten nicht. Die Anmeldung bleibt nach einem Neustart erhalten.
 
