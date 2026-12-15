@@ -43,6 +43,17 @@ Nutzer sie freigibt (Läufer-App, Abschnitt 18, ab Saalburg 202611261345).
 Eine weitere Art, `browser`, gibt es nur für den mitgelieferten Browser (Abschnitt 10); die
 Kennung `browser` ist für ihn reserviert, Pakete damit lehnt die App-Verwaltung ab (ab Saalburg 202611231841).
 
+Auch die Kennungen der übrigen **mitgelieferten Apps** sind belegt: die Programme des Systems
+(`terminal`, `claude`, `claudedesktop`, `systemmonitor`, `appstore`, `einstellungen`, `dateien`,
+`testplatz`) und einzelne mitgelieferte Web-Apps. Welche es gibt, zeigt
+`ls /usr/share/osproto/apps/` auf einem Saalburg (Dateiname = Kennung). Ein Paket mit einer
+solchen Kennung lehnt die App-Verwaltung ab („Kennung … gehört einer mitgelieferten App“),
+`katalog_bauen.py --pruefen` die Programme des Systems schon vorher. Eine Katalog-App für einen
+Dienst, den Saalburg schon als Web-App mitbringt, nimmt deshalb eine eigene Kennung **und einen
+eigenen Namen**: Tippen in der Übersicht findet sonst zuerst die mitgelieferte App. Sie läuft
+dann neben ihr, mit eigenem Profil (eigene Anmeldung); die mitgelieferte App und ihre Daten
+bleiben unverändert.
+
 Die Art `laufzeit` (ab Saalburg 202612052325) haben nur Engines, die Saalburg selbst herausgibt –
 heute die Browser-Engine `chromium` (Abschnitt 21). Eine Laufzeit startet nie selbst und hat
 keine Rechte; Web-Apps, der Browser und Claude nutzen sie. Die Kennung `chromium` ist dafür
@@ -782,6 +793,8 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     Steuerung an die Browser-Steuerung heran.
   - **Ohne Neustart** (ab Saalburg 202612072147): Bei „bei Bedarf“ und „ja“ läuft Chromium immer
     mit dieser Pipe, ohne Freigabe aber gesperrt – Seiten sehen dann `navigator.webdriver = false`.
+    Chromium zeigt dabei keine Warnleiste zu Befehlszeilen-Flags mehr (ab Saalburg NEUE_VERSION;
+    davor dauerhaft „nicht unterstütztes Befehlszeilen-Flag …“ über der Seite).
     Erteilt der Nutzer die Steuerung oder endet sie, läuft die App einfach weiter: kein Neustart,
     kein Neuladen; Formulare, Wiedergabe und Anmeldungen bleiben.
   - **Während der Steuerung melden alle Seiten `navigator.webdriver = true`** (auch neu
@@ -1124,6 +1137,7 @@ nach dem Update.
 | 202612142113 | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
 | 202612150012 | Feste Kategorie `Einkaufen` (Abschnitt 2) für Online-Shops, Marktplätze und Bestellungen, zwischen Medien und Spiele in Übersicht, Einstellungen → Apps & Rechte und App-Store. Apps brauchen dafür keine Mindestversion (ältere Systeme: „Sonstiges“) |
 | 202612151016 | Steuerung bei Bedarf (Abschnitt 9): Ende ohne Befehl je App einstellbar (Einstellungen → Apps & Rechte: 10 min Voreinstellung, 30 min, 1 h, 4 h, bis zur Rückgabe – dann Sicherheitsnetz nach 8 h ohne Befehl); nur der Nutzer am Bildschirm. Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Web-Apps und Browser ohne Warnleiste „nicht unterstütztes Befehlszeilen-Flag“ (Abschnitt 9); `navigator.webdriver` ohne Freigabe weiter `false`. Apps brauchen dafür keine Mindestversion |
 
 ---
 
