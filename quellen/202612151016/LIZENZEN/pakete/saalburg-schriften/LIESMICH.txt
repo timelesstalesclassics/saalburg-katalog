@@ -1,0 +1,8 @@
+Schriften in /usr/share/fonts/saalburg/
+
+Terminess-Regular.ttf, Terminess-Bold.ttf
+  Gekürzt (Latein, Griechisch, Kyrillisch, Satzzeichen, Pfeile, Rahmenlinien)
+  aus „Terminess Nerd Font Mono“ (Alpine-Paket font-terminus-nerd), der
+  Vektorfassung von Terminus. Lizenz: SIL Open Font License 1.1, siehe
+  Terminess-OFL.txt. „Terminus“ ist ein reservierter Name; die Schrift heißt
+  deshalb „Terminess“.
