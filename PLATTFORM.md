@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612151637.**
+**Stand: Saalburg 202612151746.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -788,7 +788,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 - **Web-Apps** brauchen keinen eigenen Server, sie bekommen die Browser-Steuerung des Systems:
   - Werkzeuge: `seite_lesen`, `bildschirmfoto`, `klicken`, `eingeben`, `taste`, `oeffnen`,
     `scrollen`, `warten`, `zurueck`, `javascript`;
-  - **Hinweise für Claude** (ab Saalburg NEUE_VERSION): Eine Web-App kann im Paket die Datei
+  - **Hinweise für Claude** (ab Saalburg 202612151746): Eine Web-App kann im Paket die Datei
     `claude_hinweise.txt` mitbringen (`apps/<kennung>/claude_hinweise.txt` im Katalog), z. B.
     „Kaufen, bestellen, bezahlen: nie eigenständig, nur nachdem der Nutzer es im Chat
     ausdrücklich bestätigt hat.“ Saalburg gibt den Text Claude in den Anweisungen der Verbindung
@@ -798,7 +798,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     oder des Nutzers aufhebt. Regeln: nur Text in UTF-8, höchstens 800 Bytes, Zeilenumbrüche
     werden zu Leerzeichen; `katalog_bauen.py --pruefen` prüft Länge und Zeichen. Ältere Systeme
     übergehen die Datei (keine Mindestversion nötig; wer sich auf den Hinweis verlassen will,
-    setzt `saalburg = NEUE_VERSION`). Der Installieren-Dialog zeigt ihn nicht.
+    setzt `saalburg = 202612151746`). Der Installieren-Dialog zeigt ihn nicht.
   - Technik: DevTools-Pipe, nie ein offener Port. Ihr anderes Ende hält ein Systemprozess
     außerhalb der Sandbox der App; die App und Claude kommen nur während einer erteilten
     Steuerung an die Browser-Steuerung heran.
@@ -853,7 +853,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   nichts tun.
 - **Profil je App** in `$HOME/.cache/profil`, mit getrennten Anmeldungen.
 - **Zuletzt offene Seite**: Beim nächsten Start öffnet Saalburg die zuletzt besuchte Seite
-  derselben Herkunft wie die `url`. Ab Saalburg NEUE_VERSION nicht mehr, wenn sie nach
+  derselben Herkunft wie die `url`. Ab Saalburg 202612151746 nicht mehr, wenn sie nach
   Anmeldung, Zwei-Faktor-Bestätigung oder Rücksprung aussieht – Pfadteile wie `login`,
   `signin`, `2fa`, `mfa`, `otp`, `auth`, `oauth`, `sso`, `verify`, `confirm`, `callback`,
   `new-device`, `reset`, Parameter wie `token`, `code`, `state`, `ticket`, `nonce` (auch im
@@ -1155,7 +1155,7 @@ nach dem Update.
 | 202612150012 | Feste Kategorie `Einkaufen` (Abschnitt 2) für Online-Shops, Marktplätze und Bestellungen, zwischen Medien und Spiele in Übersicht, Einstellungen → Apps & Rechte und App-Store. Apps brauchen dafür keine Mindestversion (ältere Systeme: „Sonstiges“) |
 | 202612151016 | Steuerung bei Bedarf (Abschnitt 9): Ende ohne Befehl je App einstellbar (Einstellungen → Apps & Rechte: 10 min Voreinstellung, 30 min, 1 h, 4 h, bis zur Rückgabe – dann Sicherheitsnetz nach 8 h ohne Befehl); nur der Nutzer am Bildschirm. Apps brauchen dafür keine Mindestversion |
 | 202612151637 | Web-Apps und Browser ohne Warnleiste „nicht unterstütztes Befehlszeilen-Flag“ (Abschnitt 9); `navigator.webdriver` ohne Freigabe weiter `false`. Apps brauchen dafür keine Mindestversion |
-| NEUE_VERSION | Web-Apps: Hinweise des Herausgebers für Claude (`claude_hinweise.txt` im Paket, Abschnitt 9) in den Anweisungen der Browser-Steuerung und in der Antwort auf `steuerung_anfordern`; zuletzt offene Seite ohne Anmelde-/2FA-/Einmal-Adressen (Abschnitt 10); Testplatz: Passwort-/Code-Felder genauer erkannt, Ablehnung nennt das Merkmal (Abschnitt 15). Keine Mindestversion nötig |
+| 202612151746 | Web-Apps: Hinweise des Herausgebers für Claude (`claude_hinweise.txt` im Paket, Abschnitt 9) in den Anweisungen der Browser-Steuerung und in der Antwort auf `steuerung_anfordern`; zuletzt offene Seite ohne Anmelde-/2FA-/Einmal-Adressen (Abschnitt 10); Testplatz: Passwort-/Code-Felder genauer erkannt, Ablehnung nennt das Merkmal (Abschnitt 15). Keine Mindestversion nötig |
 
 ---
 
@@ -1364,7 +1364,7 @@ Als Passwort- oder Code-Feld gilt bei Web-Apps das Feld mit Fokus mit `type=pass
 mit Name, Kennung, Beschriftung oder Platzhalter nach OTP, TOTP, TAN, PIN, 2FA, MFA, Passcode,
 Kennwort, Sicherheits- oder Bestätigungscode; im Zweifel (Feld in einem iframe, Prüfung nicht
 möglich) ebenfalls. Die Ablehnung nennt das Merkmal, z. B. `(type=password)`. Bis Saalburg
-NEUE_VERSION galt durch einen Fehler jedes Feld einer Web-App als solches (z. B. Suchfelder).
+202612151746 galt durch einen Fehler jedes Feld einer Web-App als solches (z. B. Suchfelder).
 
 **Öffentlich bleibt nur**: im PR die Zeile mit der Prüfsumme und höchstens
 „Getestet auf dem Testplatz, Bericht privat“. Store-Bilder dürfen aus Fotos der Stufe
