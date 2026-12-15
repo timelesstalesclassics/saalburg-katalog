@@ -1,11 +1,11 @@
-Amazon in Saalburg: die Seite amazon.de in einem eigenen Fenster ohne Browserleiste. Sie können suchen, Angebote und Bewertungen lesen, den Einkaufswagen füllen, bestellen und Bestellungen, Sendungen und Rücksendungen verfolgen.
+Amazon in Saalburg: die Seite amazon.de in einem eigenen Fenster ohne Browserleiste. Suchen, Bewertungen lesen, bestellen, Sendungen verfolgen.
 
-Anmeldung: Sie melden sich selbst mit Ihrem Amazon-Konto an. Saalburg bringt kein Konto mit und kennt Ihre Zugangsdaten nicht. Die Anmeldung bleibt nach einem Neustart erhalten.
+Anmeldung: Sie melden sich selbst mit Ihrem Amazon-Konto an. Saalburg kennt Ihre Zugangsdaten nicht. Die Anmeldung bleibt nach einem Neustart erhalten.
 
-Prime Video spielt in Saalburg nicht: Der Browser-Engine fehlt der Kopierschutz (Widevine), den Amazon für Filme und Serien verlangt. Ton ist abgeschaltet; Produktvideos laufen stumm.
+Prime Video spielt nicht: Es fehlt der Kopierschutz Widevine. Ton ist aus, Produktvideos laufen stumm.
 
-Rechte: nur Internet und Grafikkarte. Kein Ton, kein Drucken, keine Kamera, kein Mikrofon. Rechnungen und andere Downloads landen in den Dokumenten der App; von dort kommen sie über die Dateien-App zu anderen Apps.
+Rechte: nur Internet und Grafikkarte; kein Drucken, keine Kamera, kein Mikrofon. Downloads wie Rechnungen landen in den Dokumenten der App.
 
-Steuerung durch Claude: Voreinstellung „bei Bedarf“. Claude fordert die Steuerung jedes Mal mit Begründung an, Sie bestätigen am Bildschirm; abschalten lässt sie sich in den Einstellungen. Zeigt Amazon eine Sicherheitsabfrage, beantworten Sie sie selbst.
+Steuerung durch Claude: Voreinstellung „bei Bedarf“. Claude fordert sie jedes Mal mit Begründung an, Sie bestätigen am Bildschirm. Unter Einstellungen → Apps & Rechte schalten Sie sie ab oder wählen (ab Saalburg 202612151016), wann sie ohne Befehl endet: nach 10 min bis 4 h oder erst mit der Rückgabe (spätestens nach 8 h). Kaufen, bestellen, bezahlen, Adressen oder Zahlungsarten ändern, Abos abschließen oder kündigen: nur nach Ihrer ausdrücklichen Bestätigung im Chat, nie eigenständig. Eine Sicherheitsabfrage von Amazon beantworten Sie selbst.
 
-Eigene Sandbox und eigenes Browserprofil: Andere Apps sehen weder Ihre Anmeldung noch Ihre Bestellungen.
+Eigenes Browserprofil in eigener Sandbox: Andere Apps sehen Ihre Anmeldung und Bestellungen nicht.
