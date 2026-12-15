@@ -1,0 +1,11 @@
+Lexware Office in Saalburg: die Seite app.lexware.de in einem eigenen Fenster ohne Browserleiste. Angebote und Rechnungen schreiben, Belege erfassen, Bank abgleichen, Kontakte pflegen, Auswertungen ansehen. Die App stammt nicht von Lexware, sie zeigt deren Seite.
+
+Anmeldung: Sie melden sich selbst mit Ihrem Lexware-Konto an. Saalburg bringt kein Konto mit und kennt Ihre Zugangsdaten nicht. Die Anmeldung bleibt nach einem Neustart erhalten.
+
+Belege und Exporte: Zum Hochladen wählen Sie Dateien aus den Dokumenten der App. PDFs und Exporte landen dort; die Dateien-App gibt sie weiter.
+
+Rechte: nur Internet und Grafikkarte. Kein Ton, kein Drucken, keine Kamera.
+
+Steuerung durch Claude: Voreinstellung „bei Bedarf“. Claude fordert sie mit Begründung an, Sie geben sie am Bildschirm frei und können sie jederzeit beenden. Claude hilft auf Wunsch mit, liest und bereitet vor. Rechnungen versenden, Zahlungen oder Buchungen festschreiben, Bankverbindungen ändern, Belege oder Kontakte löschen und Steuer- oder ELSTER-Übermittlungen nur nach Ihrer ausdrücklichen Bestätigung im Chat, nie eigenständig.
+
+Eigene Sandbox und eigenes Browserprofil: Andere Apps sehen Ihre Buchhaltung nicht.
