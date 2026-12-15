@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612151016.**
+**Stand: Saalburg 202612151637.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -793,7 +793,7 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     Steuerung an die Browser-Steuerung heran.
   - **Ohne Neustart** (ab Saalburg 202612072147): Bei „bei Bedarf“ und „ja“ läuft Chromium immer
     mit dieser Pipe, ohne Freigabe aber gesperrt – Seiten sehen dann `navigator.webdriver = false`.
-    Chromium zeigt dabei keine Warnleiste zu Befehlszeilen-Flags mehr (ab Saalburg NEUE_VERSION;
+    Chromium zeigt dabei keine Warnleiste zu Befehlszeilen-Flags mehr (ab Saalburg 202612151637;
     davor dauerhaft „nicht unterstütztes Befehlszeilen-Flag …“ über der Seite).
     Erteilt der Nutzer die Steuerung oder endet sie, läuft die App einfach weiter: kein Neustart,
     kein Neuladen; Formulare, Wiedergabe und Anmeldungen bleiben.
@@ -1137,7 +1137,7 @@ nach dem Update.
 | 202612142113 | Webansicht (Abschnitt 22): Ein Klick auf einen Link öffnet nichts, Saalburg kopiert die Adresse in die Zwischenablage („Link kopiert“ in der Leiste); `link_geklickt` geht weiter zur Information an die App. `LINK_OEFFNEN` nur noch auf ausdrücklichen Wunsch des Nutzers in der App. Apps brauchen dafür keine Mindestversion |
 | 202612150012 | Feste Kategorie `Einkaufen` (Abschnitt 2) für Online-Shops, Marktplätze und Bestellungen, zwischen Medien und Spiele in Übersicht, Einstellungen → Apps & Rechte und App-Store. Apps brauchen dafür keine Mindestversion (ältere Systeme: „Sonstiges“) |
 | 202612151016 | Steuerung bei Bedarf (Abschnitt 9): Ende ohne Befehl je App einstellbar (Einstellungen → Apps & Rechte: 10 min Voreinstellung, 30 min, 1 h, 4 h, bis zur Rückgabe – dann Sicherheitsnetz nach 8 h ohne Befehl); nur der Nutzer am Bildschirm. Apps brauchen dafür keine Mindestversion |
-| NEUE_VERSION | Web-Apps und Browser ohne Warnleiste „nicht unterstütztes Befehlszeilen-Flag“ (Abschnitt 9); `navigator.webdriver` ohne Freigabe weiter `false`. Apps brauchen dafür keine Mindestversion |
+| 202612151637 | Web-Apps und Browser ohne Warnleiste „nicht unterstütztes Befehlszeilen-Flag“ (Abschnitt 9); `navigator.webdriver` ohne Freigabe weiter `false`. Apps brauchen dafür keine Mindestversion |
 
 ---
 
