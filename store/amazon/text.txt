@@ -1,0 +1,11 @@
+Amazon in Saalburg: die Seite amazon.de in einem eigenen Fenster ohne Browserleiste. Sie können suchen, Angebote und Bewertungen lesen, den Einkaufswagen füllen, bestellen und Bestellungen, Sendungen und Rücksendungen verfolgen.
+
+Anmeldung: Sie melden sich selbst mit Ihrem Amazon-Konto an. Saalburg bringt kein Konto mit und kennt Ihre Zugangsdaten nicht. Die Anmeldung bleibt nach einem Neustart erhalten.
+
+Prime Video spielt in Saalburg nicht: Der Browser-Engine fehlt der Kopierschutz (Widevine), den Amazon für Filme und Serien verlangt. Ton ist abgeschaltet; Produktvideos laufen stumm.
+
+Rechte: nur Internet und Grafikkarte. Kein Ton, kein Drucken, keine Kamera, kein Mikrofon. Rechnungen und andere Downloads landen in den Dokumenten der App; von dort kommen sie über die Dateien-App zu anderen Apps.
+
+Steuerung durch Claude: Voreinstellung „bei Bedarf“. Claude fordert die Steuerung jedes Mal mit Begründung an, Sie bestätigen am Bildschirm; abschalten lässt sie sich in den Einstellungen. Zeigt Amazon eine Sicherheitsabfrage, beantworten Sie sie selbst.
+
+Eigene Sandbox und eigenes Browserprofil: Andere Apps sehen weder Ihre Anmeldung noch Ihre Bestellungen.
