@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612151746.**
+**Stand: Saalburg 202612170915.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -417,7 +417,7 @@ Verhalten:
   steht nicht in der Übersicht. Fenster mit Titel bekommen ihren Platz vor Fenstern ohne; den
   Fokus hat beim Start das Hauptfenster, Windows-Taste+Q schließt es. Fenster ohne Titel, die
   Eingaben nehmen und größer sind, schweben wie oben.
-- **Popups von Web-Apps** (ab Saalburg NEUE_VERSION): Weitere Fenster einer Web-App ohne
+- **Popups von Web-Apps** (ab Saalburg 202612170915): Weitere Fenster einer Web-App ohne
   Elternfenster (Chromium-Popups, auch mit xdg-decoration) schweben über dem App-Fenster, mit
   Rahmen und Kopfzeile der Oberfläche (Abschnitt 10). Native Apps betrifft das nicht.
 - **Eingaberegion** ⁴: `wl_surface.set_input_region` gilt (auch für Unterflächen). Außerhalb
@@ -894,8 +894,8 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   - Übersetzen und MediaRouter sind aus, ebenso das Secret-Portal (`DbusSecretPortal`);
   - `--password-store=gnome-libsecret` (Schlüsseldienst, siehe oben; vorher `basic`).
 - **Erweiterungen**: keine eigenen. Saalburg lädt nur seine eigenen: das Saalburg-Aussehen
-  (unten) und ab Saalburg NEUE_VERSION „im App-Fenster“ (nächster Punkt).
-- **Neue Tabs und Popups** (ab Saalburg NEUE_VERSION): Navigation bleibt im App-Fenster.
+  (unten) und ab Saalburg 202612170915 „im App-Fenster“ (nächster Punkt).
+- **Neue Tabs und Popups** (ab Saalburg 202612170915): Navigation bleibt im App-Fenster.
   - Was Chromium sonst als neuen Tab öffnet – Links mit `target="_blank"` (auch mit
     `rel="noopener"`), Strg-, Umschalt- und Mittelklick, „Link in neuem Tab öffnen“,
     `window.open(url)` ohne Fenstermerkmale, auch `w = window.open(); w.location = url` –, öffnet
@@ -1187,7 +1187,7 @@ nach dem Update.
 | 202612151016 | Steuerung bei Bedarf (Abschnitt 9): Ende ohne Befehl je App einstellbar (Einstellungen → Apps & Rechte: 10 min Voreinstellung, 30 min, 1 h, 4 h, bis zur Rückgabe – dann Sicherheitsnetz nach 8 h ohne Befehl); nur der Nutzer am Bildschirm. Apps brauchen dafür keine Mindestversion |
 | 202612151637 | Web-Apps und Browser ohne Warnleiste „nicht unterstütztes Befehlszeilen-Flag“ (Abschnitt 9); `navigator.webdriver` ohne Freigabe weiter `false`. Apps brauchen dafür keine Mindestversion |
 | 202612151746 | Web-Apps: Hinweise des Herausgebers für Claude (`claude_hinweise.txt` im Paket, Abschnitt 9) in den Anweisungen der Browser-Steuerung und in der Antwort auf `steuerung_anfordern`; zuletzt offene Seite ohne Anmelde-/2FA-/Einmal-Adressen (Abschnitt 10); Testplatz: Passwort-/Code-Felder genauer erkannt, Ablehnung nennt das Merkmal (Abschnitt 15). Keine Mindestversion nötig |
-| NEUE_VERSION | Web-Apps: Neue Tabs (`target="_blank"`, Strg-/Umschalt-/Mittelklick, `window.open` ohne Fenstermerkmale) öffnen im App-Fenster statt in einem Browserfenster mit Tabs (Zurück geht; Erweiterung „im App-Fenster“, nur Recht `webNavigation`); Popups mit Fenstermerkmalen behalten `window.opener` und schweben mit Rahmen und Kopfzeile über dem App-Fenster, ohne andere Fenster zu verdrängen; zu große Popups werden eingepasst (Abschnitte 5 und 10). Apps brauchen dafür keine Mindestversion |
+| 202612170915 | Web-Apps: Neue Tabs (`target="_blank"`, Strg-/Umschalt-/Mittelklick, `window.open` ohne Fenstermerkmale) öffnen im App-Fenster statt in einem Browserfenster mit Tabs (Zurück geht; Erweiterung „im App-Fenster“, nur Recht `webNavigation`); Popups mit Fenstermerkmalen behalten `window.opener` und schweben mit Rahmen und Kopfzeile über dem App-Fenster, ohne andere Fenster zu verdrängen; zu große Popups werden eingepasst (Abschnitte 5 und 10). Apps brauchen dafür keine Mindestversion |
 
 ---
 
