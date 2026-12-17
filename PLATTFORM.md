@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612170915.**
+**Stand: Saalburg 202612171102.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -952,6 +952,10 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   Die Schriftwahl des Nutzers (Einstellungen → Darstellung) steht in
   `/daten/system/schrift/fonts.conf` und gilt für Web-Apps beim nächsten Start. Eigene
   Schriftnamen oder `@font-face` in `aussehen.css` lehnt die Katalogprüfung ab.
+  Ab Saalburg 202612171102 ersetzt fontconfig gängige Windows- und Mac-Schriften so, dass Chromium
+  den Ersatz annimmt (Segoe UI, Calibri, Helvetica Neue u. ä. → Fließtext-Schrift, Consolas, Menlo
+  u. ä. → feste Schrift, Cambria und Georgia → DejaVu Serif); Seiten, die nur solche Namen ohne
+  allgemeine Familie nennen, erschienen vorher in Chromiums Standardschrift mit Serifen.
 
   `saalburg.css` setzt außerdem `color-scheme: dark`, Bildlaufleisten, Markierung und
   Fokusrahmen.
@@ -1188,6 +1192,7 @@ nach dem Update.
 | 202612151637 | Web-Apps und Browser ohne Warnleiste „nicht unterstütztes Befehlszeilen-Flag“ (Abschnitt 9); `navigator.webdriver` ohne Freigabe weiter `false`. Apps brauchen dafür keine Mindestversion |
 | 202612151746 | Web-Apps: Hinweise des Herausgebers für Claude (`claude_hinweise.txt` im Paket, Abschnitt 9) in den Anweisungen der Browser-Steuerung und in der Antwort auf `steuerung_anfordern`; zuletzt offene Seite ohne Anmelde-/2FA-/Einmal-Adressen (Abschnitt 10); Testplatz: Passwort-/Code-Felder genauer erkannt, Ablehnung nennt das Merkmal (Abschnitt 15). Keine Mindestversion nötig |
 | 202612170915 | Web-Apps: Neue Tabs (`target="_blank"`, Strg-/Umschalt-/Mittelklick, `window.open` ohne Fenstermerkmale) öffnen im App-Fenster statt in einem Browserfenster mit Tabs (Zurück geht; Erweiterung „im App-Fenster“, nur Recht `webNavigation`); Popups mit Fenstermerkmalen behalten `window.opener` und schweben mit Rahmen und Kopfzeile über dem App-Fenster, ohne andere Fenster zu verdrängen; zu große Popups werden eingepasst (Abschnitte 5 und 10). Apps brauchen dafür keine Mindestversion |
+| 202612171102 | Schriften: gängige Windows- und Mac-Schriften (Segoe UI, Calibri, Helvetica Neue …, Consolas, Menlo …, Cambria, Georgia) werden durch die gewählte Fließtext- bzw. feste Schrift oder DejaVu Serif ersetzt und von Chromium angenommen; Seiten, die nur solche Namen nennen, erscheinen nicht mehr in einer Serifenschrift (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
 
 ---
 
