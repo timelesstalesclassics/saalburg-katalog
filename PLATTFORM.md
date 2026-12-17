@@ -956,6 +956,11 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   den Ersatz annimmt (Segoe UI, Calibri, Helvetica Neue u. ä. → Fließtext-Schrift, Consolas, Menlo
   u. ä. → feste Schrift, Cambria und Georgia → DejaVu Serif); Seiten, die nur solche Namen ohne
   allgemeine Familie nennen, erschienen vorher in Chromiums Standardschrift mit Serifen.
+  Ab Saalburg NEUE_VERSION nimmt Chromium die Schriftwahl auch für seine eigenen Standardschriften
+  (Web-Apps und Browser, ab dem nächsten Start): Text ohne Schriftangabe und `sans-serif` erscheinen
+  in der Fließtext-Schrift, `monospace` in der festen Schrift, `serif` in Liberation Serif (bzw. im
+  Fließtext, wenn er selbst Serifen hat); Seiten mit eigenen Schriften ändern sich nicht, und eine
+  Schrift, die der Nutzer in Chromium selbst eingestellt hat, bleibt.
 
   `saalburg.css` setzt außerdem `color-scheme: dark`, Bildlaufleisten, Markierung und
   Fokusrahmen.
@@ -1193,6 +1198,7 @@ nach dem Update.
 | 202612151746 | Web-Apps: Hinweise des Herausgebers für Claude (`claude_hinweise.txt` im Paket, Abschnitt 9) in den Anweisungen der Browser-Steuerung und in der Antwort auf `steuerung_anfordern`; zuletzt offene Seite ohne Anmelde-/2FA-/Einmal-Adressen (Abschnitt 10); Testplatz: Passwort-/Code-Felder genauer erkannt, Ablehnung nennt das Merkmal (Abschnitt 15). Keine Mindestversion nötig |
 | 202612170915 | Web-Apps: Neue Tabs (`target="_blank"`, Strg-/Umschalt-/Mittelklick, `window.open` ohne Fenstermerkmale) öffnen im App-Fenster statt in einem Browserfenster mit Tabs (Zurück geht; Erweiterung „im App-Fenster“, nur Recht `webNavigation`); Popups mit Fenstermerkmalen behalten `window.opener` und schweben mit Rahmen und Kopfzeile über dem App-Fenster, ohne andere Fenster zu verdrängen; zu große Popups werden eingepasst (Abschnitte 5 und 10). Apps brauchen dafür keine Mindestversion |
 | 202612171102 | Schriften: gängige Windows- und Mac-Schriften (Segoe UI, Calibri, Helvetica Neue …, Consolas, Menlo …, Cambria, Georgia) werden durch die gewählte Fließtext- bzw. feste Schrift oder DejaVu Serif ersetzt und von Chromium angenommen; Seiten, die nur solche Namen nennen, erscheinen nicht mehr in einer Serifenschrift (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Schriften: Chromium (Web-Apps, Browser) nimmt die Schriftwahl für Text ohne Schriftangabe und `sans-serif` (Fließtext-Schrift), `monospace` (feste Schrift) und `serif` (Liberation Serif bzw. Fließtext mit Serifen), ab dem nächsten Start; eine in Chromium selbst eingestellte Schrift bleibt (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
 
 ---
 
