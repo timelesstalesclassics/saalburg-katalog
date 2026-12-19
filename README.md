@@ -88,6 +88,15 @@ Mindestversion dort),
 `laeufer = ja` (Läufer-App: läuft ohne Fenster nur, solange der Nutzer sie in den Einstellungen
 freigibt; nur `art = terminal`, ohne Steuerung, Verbindung, Fernzugriff, Ordner, Netzlaufwerk;
 siehe `PLATTFORM.md` Abschnitt 18),
+`dienst = exec /daten/apps/<kennung>/aktuell/<datei> dienst` (App-Dienst: läuft dauerhaft ohne
+Fenster, startet mit Saalburg, nach einem Absturz neu; gleiche Rechte wie die App; nur
+`art = terminal` oder `programm`, nicht mit `laeufer`, Kennung höchstens 24 Zeichen; siehe
+`PLATTFORM.md` Abschnitt 8),
+`netz_eingang = mqtt:tcp:1883 (Beschreibung)` (Verbindungen aus dem Heimnetz auf diesen Port,
+nur von privaten Adressen; höchstens 4, Port über 1024) und
+`netz_internet = api.example.com, api.example.org:8443` (Internet nur zu diesen Namen, über
+Saalburgs Proxy, nur TLS) – beide nicht mit `netzwerk = ja` oder `kvm`; siehe `PLATTFORM.md`
+Abschnitt 16),
 `werkzeug = ja` (Werkzeug-App: andere Apps dürfen ihr installiertes Paket nutzen),
 `werkzeuge = zig, wine =11.0-1, bau >=2.0` (Werkzeuge anderer Apps, höchstens 4; Saalburg blendet
 das installierte Paket der Werkzeug-App nur lesbar und ausführbar ein, Pfad in

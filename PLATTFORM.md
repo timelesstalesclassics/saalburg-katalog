@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612171348.**
+**Stand: Saalburg 202612191946.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -39,6 +39,10 @@ er **nur lesbar**.
 
 Eine Terminal-App mit `laeufer = ja` läuft ohne Terminal und ohne Fenster, nur solange der
 Nutzer sie freigibt (Läufer-App, Abschnitt 18, ab Saalburg 202611261345).
+
+Eine Terminal-App oder ein Programm kann zusätzlich einen **Dienst** haben (`dienst = <befehl>`,
+ab Saalburg 202612191946): einen Teil ohne Fenster, der dauerhaft läuft – auch wenn das Fenster
+zu ist (Abschnitt 8, „App-Dienst“).
 
 Eine weitere Art, `browser`, gibt es nur für den mitgelieferten Browser (Abschnitt 10); die
 Kennung `browser` ist für ihn reserviert, Pakete damit lehnt die App-Verwaltung ab (ab Saalburg 202611231841).
@@ -632,7 +636,12 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   (`zustand aktiv|rueckfall|aus|wartet`), nur zur Anzeige.
 - **TLS**: Die Wurzelzertifikate liegen in `/etc/ssl/certs/ca-certificates.crt`
   (Paket ca-certificates).
-- **Kein mDNS oder Avahi**, keine Firewall-Regeln pro App: Mit Netzrecht ist das Netz offen.
+- **Kein mDNS oder Avahi**, keine Firewall-Regeln pro App: Mit Netzrecht ist das Netz offen –
+  eine App mit `netzwerk = ja` läuft im Netz des Systems und kann auf Ports über 1024 lauschen,
+  dann auch über IPv6 und ohne Unterschied, woher die Verbindung kommt. Wer nur Verbindungen aus
+  dem Heimnetz annehmen und nur wenige Dienste im Internet erreichen soll, nimmt statt
+  `netzwerk = ja` die Angaben `netz_eingang` und `netz_internet` (ab Saalburg 202612191946,
+  Abschnitt 16).
 - **Begrenztes Netz**: Ohne `netzwerk = ja` kann eine App einzelne LAN-Ziele bekommen
   (`netz_ziele`, `netzwerk = lan:<adresse>:<port>`); sie erreicht dann nur diese – per TCP,
   mit `netz_ziele = name:udp…` auch per UDP, mit `…+broadcast` zusätzlich UDP-Broadcast ins
@@ -677,6 +686,41 @@ Angabe bleibt alles wie oben. Die Frist gilt für Entf in der Übersicht, Entfer
 Ausschalten; Windows-Taste+Q beendet ohnehin nie hart. Fragt die App beim Schließen nach (z. B.
 „Änderungen speichern?“), sieht der Nutzer das beim Ausschalten nicht – nach der Frist kommt
 `SIGTERM`. Eine App sollte sich also auch ohne Rückfrage sauber beenden können.
+
+### App-Dienst (`dienst`, ab Saalburg 202612191946)
+
+Für Apps, die arbeiten müssen, während ihr Fenster zu ist oder kein Platz frei ist – etwa ein
+Mitschneider, der Messwerte annimmt und speichert. Der Dienst ist ein zweiter Prozess der App
+ohne Fenster:
+
+- **app.conf**: `dienst = exec /daten/apps/<kennung>/aktuell/<programm> dienst` (höchstens 255
+  Zeichen). Nur bei `art = terminal` oder `programm`, nicht zusammen mit `laeufer`, Kennung
+  höchstens 24 Zeichen. Im Installationsdialog: „Läuft dauerhaft im Hintergrund“; bei einem
+  Update, das ihn neu bringt, ist das ein neues Recht.
+- **Wann er läuft**: ab der Installation und bei jedem Hochfahren, ohne dass jemand die App
+  öffnet; er wird nie eingefroren oder ausgelagert. Endet er von selbst, startet Saalburg ihn
+  neu (nach 2 s, 4 s, … höchstens 5 min; nach 10 min ohne Absturz wieder von vorn). Der Nutzer
+  kann ihn in den Einstellungen (Apps & Rechte, Liste „Dienste“ mit Zustand, Speicher und CPU)
+  anhalten; das gilt, bis er ihn wieder startet, auch über einen Neustart.
+- **Rechte und Daten**: dieselbe Kennung, dasselbe `$HOME`, derselbe `$XDG_RUNTIME_DIR`, dasselbe
+  Netz und dieselben Rechte wie das Fenster – nicht mehr. Dazu `SAALBURG_APP_DIENST=1`. Er soll
+  kein Fenster öffnen. Speichergrenze wie die App (Abschnitt 4), für den Dienst getrennt gezählt;
+  an ihr gilt der Speicherwächter wie für eine wache App. Ausgaben landen in `$HOME/dienst.log`
+  (beim Start ab 1 MB nach `dienst.log.1` verschoben).
+- **Fenster und Dienst** sprechen über einen eigenen Unix-Socket im Datenordner (`$HOME/…`), nicht
+  über `/tmp` und nicht über abstrakte Sockets (Saalburg trennt sie je Prozess-Start). Das Fenster
+  muss damit leben, dass der Dienst gerade neu startet oder angehalten ist.
+- **Claude und Fernzugriff** erreichen den Dienst, auch wenn das Fenster zu ist: Hat eine App einen
+  Dienst, lauscht **der Dienst** auf `$SAALBURG_APP_SOCKET` (Kanal zum MCP-Server, Abschnitt 9) und
+  `$SAALBURG_FERN_SOCKET` (Abschnitt 16); das Fenster nicht. Saalburg startet dafür kein Fenster.
+- **Beenden**: Anhalten, Update (die neue Fassung startet danach mit ihren Rechten; nicht,
+  solange die App „nicht unterbrechen“ meldet), Entfernen und Ausschalten schicken `SIGTERM` an
+  alle Prozesse des Dienstes; nach der Frist (`schliessen_frist`, sonst 10 s) endet er hart.
+  Auf `SIGTERM` speichern und enden.
+- **Sperren**: Meldet die App „nicht unterbrechen“ (unten), gilt das auch für ihren Dienst (kein
+  Ende durch den Speicherwächter, Vorrang beim Kernel); der Dienst darf es selbst melden
+  (`BESCHAEFTIGT`, Abschnitt 3 – er spricht als die App).
+- Auf dem Testplatz gibt es keine Dienste.
 
 **Wach bleiben** Apps, wenn:
 - ein Platz sie zeigt;
@@ -1111,10 +1155,10 @@ Schlüssel `saalburg-katalog` signiert.
   öffentlichen Katalog (die App-Verwaltung prüft Katalog, Herausgeber und Prüfsumme selbst),
   das **keine neuen Rechte** bringt, darf Claude allein einspielen. „Keine neuen Rechte“ heißt:
   gleiche `art` und `url`, kein Recht dazu (`netzwerk`, `gpu`, `ton`, `kvm`, `kamera`,
-  `webansicht`, `auslagern`, `laeufer`, `steuerung`, `verbindung`, `hintergrund`, `unterbrechung_sperren`,
+  `webansicht`, `auslagern`, `laeufer`, `dienst`, `steuerung`, `verbindung`, `hintergrund`, `unterbrechung_sperren`,
   `drucken`, `werkzeug`), Listen nur gleich oder kürzer (`ordner` – auch nicht von „lesen“ zu
   „lesen und schreiben“ –, `netz_ziele`, `netzwerk = lan:…`, `fernzugriff`,
-  `fernzugriff_sicher`, `netzlaufwerk`, `werkzeuge`), Speichergrenze nicht höher, keine andere
+  `fernzugriff_sicher`, `netzlaufwerk`, `werkzeuge`, `netz_eingang`, `netz_internet`), Speichergrenze nicht höher, keine andere
   `laufzeit`. Versionsbindungen von Werkzeugen dürfen sich ändern. Der Nutzer sieht danach in
   der Leiste „Claude hat … aktualisiert“. Auch Sammel-Updates teilen sich so: Updates ohne neue
   Rechte sofort, der Rest in einer Anfrage.
@@ -1199,6 +1243,7 @@ nach dem Update.
 | 202612170915 | Web-Apps: Neue Tabs (`target="_blank"`, Strg-/Umschalt-/Mittelklick, `window.open` ohne Fenstermerkmale) öffnen im App-Fenster statt in einem Browserfenster mit Tabs (Zurück geht; Erweiterung „im App-Fenster“, nur Recht `webNavigation`); Popups mit Fenstermerkmalen behalten `window.opener` und schweben mit Rahmen und Kopfzeile über dem App-Fenster, ohne andere Fenster zu verdrängen; zu große Popups werden eingepasst (Abschnitte 5 und 10). Apps brauchen dafür keine Mindestversion |
 | 202612171102 | Schriften: gängige Windows- und Mac-Schriften (Segoe UI, Calibri, Helvetica Neue …, Consolas, Menlo …, Cambria, Georgia) werden durch die gewählte Fließtext- bzw. feste Schrift oder DejaVu Serif ersetzt und von Chromium angenommen; Seiten, die nur solche Namen nennen, erscheinen nicht mehr in einer Serifenschrift (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
 | 202612171348 | Schriften: Chromium (Web-Apps, Browser) nimmt die Schriftwahl für Text ohne Schriftangabe und `sans-serif` (Fließtext-Schrift), `monospace` (feste Schrift) und `serif` (Liberation Serif bzw. Fließtext mit Serifen), ab dem nächsten Start; eine in Chromium selbst eingestellte Schrift bleibt (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
+| 202612191946 | App-Dienst (Abschnitt 8): app.conf `dienst = <befehl>` läuft dauerhaft ohne Fenster, ab der Installation und bei jedem Hochfahren, nie eingefroren, Neustart nach Absturz, anzuhalten in den Einstellungen (Liste „Dienste“); `SAALBURG_APP_DIENST=1`; Claude und Fernzugriff erreichen ihn über `$SAALBURG_APP_SOCKET`/`$SAALBURG_FERN_SOCKET`. Netz (Abschnitte 7 und 16): `netz_eingang` (Verbindungen aus dem Heimnetz auf einen Port, nur private IPv4-Quellen) und `netz_internet` (Internet nur zu benannten Diensten über Saalburgs Proxy, nur TLS) |
 
 ---
 
@@ -1515,6 +1560,48 @@ nftables-Regel), den alle ihre Prozesse (Fenster, MCP-Server) teilen.
 - Die Prozesse der App teilen sich im Raum ihre eigene Schleife (`127.0.0.1`); für Fenster und
   MCP-Server trotzdem `$SAALBURG_APP_SOCKET` nehmen (Abschnitt 9), das geht immer.
 - Änderungen gelten beim nächsten Start der App. Nur IPv4; vor Saalburg 202611301537 nur TCP.
+
+### Eingang aus dem Heimnetz (`netz_eingang`, ab Saalburg 202612191946)
+
+Für Apps, die Verbindungen von Geräten im Heimnetz annehmen (z. B. ein Messgerät, das per MQTT
+an die App sendet), ohne dafür ganz ins Netz zu müssen.
+
+- **app.conf**: `netz_eingang = mqtt:tcp:1883 (MQTT vom Messgerät)` – Name (`a–z 0–9 -`),
+  `tcp` oder `udp`, Port 1025–65535 (nicht 8443, 47800, 47801), optional eine Beschreibung;
+  höchstens 4. Nicht zusammen mit `netzwerk = ja` oder `kvm = ja`. Im Installationsdialog:
+  „Eingehend aus dem Heimnetz: … – nur von privaten Adressen im Heimnetz (auch VPN), nie aus dem
+  Internet“.
+- Die App bekommt einen Netz-Raum wie beim begrenzten Netz (auch ohne `netz_ziele`). Saalburg
+  nimmt Verbindungen an seinen eigenen Adressen auf diesem Port an und reicht sie in den Raum
+  weiter; die App lauscht dort ganz normal auf `0.0.0.0:<port>` und sieht die echte Adresse des
+  Geräts.
+- **Nur aus dem Heimnetz**: Absender mit privater IPv4-Adresse (10/8, 172.16/12, 192.168/16,
+  169.254/16 – nicht 100.64/10). Über das VPN des Routers zählt das wie das WLAN. Nur IPv4: über
+  IPv6 – auch eine Portfreigabe im Router – kommt nichts an. Von Saalburg selbst und aus anderen
+  Apps geht der Eingang nicht.
+- Ein Port gehört höchstens einer App; ist er schon belegt, startet die zweite nicht (Meldung im
+  Protokoll). Änderungen gelten beim nächsten Start der App.
+- Absichern bleibt Sache der App (Anmeldung, Prüfung der Daten): Jedes Gerät im Heimnetz kann
+  den Port erreichen.
+
+### Internet nach Namen (`netz_internet`, ab Saalburg 202612191946)
+
+Für Apps, die nur wenige feste Dienste im Internet brauchen (z. B. eine Preis- oder
+Wetter-Schnittstelle), statt `netzwerk = ja`.
+
+- **app.conf**: `netz_internet = api.example.com, api.example.org:8443` – Namen (keine
+  IP-Adressen, keine Platzhalter), ohne Port 443; höchstens 8. Nicht zusammen mit
+  `netzwerk = ja` oder `kvm = ja`. Im Installationsdialog: „Internet nur zu: …“.
+- Die App bekommt einen Netz-Raum und darin **nur einen Weg hinaus**: Saalburgs Proxy, Adresse in
+  `HTTPS_PROXY`/`https_proxy` (`http://<adresse>:3128`). Gängige HTTP-Bibliotheken nehmen ihn von
+  selbst; sonst `CONNECT <name>:<port> HTTP/1.1` an ihn schicken und danach TLS sprechen.
+- Der Proxy lässt nur `CONNECT` genau auf die Namen und Ports der Liste zu (sonst 403), löst den
+  Namen selbst auf (die App hat kein DNS) und verbindet nur mit öffentlichen Adressen (ein Name,
+  der auf eine Adresse im Heimnetz zeigt: 502). Danach muss **TLS** kommen, mit genau diesem
+  Namen als SNI – sonst schließt er, bevor das Ziel etwas sieht. Unverschlüsselt geht nichts.
+- Grenzen: höchstens 32 Verbindungen gleichzeitig, 10 s für Anfrage und TLS-Beginn, nach 15 min
+  ohne Daten geschlossen. Mit `netz_ziele` kombinierbar (LAN-Ziele direkt, Internet über den
+  Proxy).
 
 ### Netzlaufwerke (`netzlaufwerk`)
 
