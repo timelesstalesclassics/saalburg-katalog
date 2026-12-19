@@ -127,6 +127,13 @@ LAUFZEIT_AB = 202612052325
 LAUFZEIT_ERLAUBT = {"kennung", "version", "name", "beschreibung", "symbol", "farbe", "art", "kategorie", "saalburg"}
 LAUFZEIT_RE = re.compile(r"^([a-z0-9-]{1,31})(?:\s*>=\s*([0-9][0-9a-z.-]{0,30}))?$")
 BEKANNT |= {"laufzeit"}
+# App-Dienst und Netz-Raum mit Eingang/Internet nach Namen (PLATTFORM.md Abschnitte 8 und 16)
+BEKANNT |= {"dienst", "netz_eingang", "netz_internet"}
+# Mindestversion dafür: beim Veröffentlichen des System-Updates eintragen (NEUE_VERSION); bis dahin
+# prüft der Katalog nur die Werte
+DIENST_AB = 0
+EINGANG_RE = re.compile(r"^[a-z0-9-]{1,23}:(tcp|udp):[0-9]{4,5}( \([^()|]{1,58}\))?$")
+HOSTNAME_RE = re.compile(r"^(?=.{3,63}(:|$))[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z0-9-]*[a-z][a-z0-9-]*(:[0-9]{1,5})?$")
 
 # Saalburg-Version, ab der OSAPP2 (komprimierte Pakete) und werkzeug/werkzeuge gelten
 # (Versionstabelle in PLATTFORM.md)
@@ -310,6 +317,38 @@ def conf_lesen(text, ordnername):
         for k in ("steuerung", "verbindung", "fernzugriff", "fernzugriff_sicher", "ordner", "netzlaufwerk"):
             if k in werte and not (k == "steuerung" and werte[k] == "nein"):
                 fehler(f"{ordnername}: laeufer = ja geht nicht mit {k}")
+    # App-Dienst, Eingang aus dem Heimnetz, Internet nach Namen (wie Saalburg prüft)
+    if "dienst" in werte:
+        if werte.get("art", "terminal") not in ("terminal", "programm"):
+            fehler(f"{ordnername}: dienst nur mit art = terminal oder programm")
+        if werte.get("laeufer") == "ja":
+            fehler(f"{ordnername}: dienst geht nicht mit laeufer = ja")
+        if len(werte.get("kennung", "")) > 24:
+            fehler(f"{ordnername}: dienst: Kennung höchstens 24 Zeichen")
+        if not 0 < len(werte["dienst"]) <= 255:
+            fehler(f"{ordnername}: dienst = <Befehl> (höchstens 255 Zeichen)")
+    if "netz_eingang" in werte:
+        teile = [t.strip() for t in werte["netz_eingang"].split(",")]
+        gesehen = set()
+        for t in teile:
+            m = EINGANG_RE.match(t)
+            port = int(t.split(":")[2].split(" ")[0]) if m else 0
+            if not m or not 1024 < port <= 65535 or port in (8443, 47800, 47801) or (m.group(1), port) in gesehen:
+                fehler(f"{ordnername}: netz_eingang = name:tcp|udp:port (Beschreibung), Port 1025–65535 (nicht 8443, 47800, 47801), je einmal")
+            elif m:
+                gesehen.add((m.group(1), port))
+        if len(teile) > 4:
+            fehler(f"{ordnername}: netz_eingang: höchstens 4")
+    if "netz_internet" in werte:
+        teile = [t.strip().lower() for t in werte["netz_internet"].split(",")]
+        if len(teile) > 8 or any(not HOSTNAME_RE.match(t) or (":" in t and not 0 < int(t.rsplit(":", 1)[1]) <= 65535) for t in teile):
+            fehler(f"{ordnername}: netz_internet = Namen wie api.example.com oder api.example.com:8443 (keine IP-Adressen, höchstens 8)")
+    for k in ("netz_eingang", "netz_internet"):
+        if k in werte and (werte.get("netzwerk") == "ja" or werte.get("kvm") == "ja"):
+            fehler(f"{ordnername}: {k} geht nicht mit netzwerk = ja oder kvm = ja")
+    for k in ("dienst", "netz_eingang", "netz_internet"):
+        if k in werte and DIENST_AB and saalburg_von(werte) < DIENST_AB:
+            fehler(f"{ordnername}: {k} braucht saalburg = {DIENST_AB} (oder neuer)")
     # Speicherbereich: Angaben wie ram_max (Zahl mit M/G), nur mit passender Mindestversion
     for k in ("ram_mindestens", "ram_empfehlung", "ram_hoechstens"):
         if k in werte:
