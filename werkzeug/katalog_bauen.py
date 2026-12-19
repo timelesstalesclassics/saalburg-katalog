@@ -131,7 +131,7 @@ BEKANNT |= {"laufzeit"}
 BEKANNT |= {"dienst", "netz_eingang", "netz_internet"}
 # Mindestversion dafür: beim Veröffentlichen des System-Updates eintragen (NEUE_VERSION); bis dahin
 # prüft der Katalog nur die Werte
-DIENST_AB = 0
+DIENST_AB = 202612191946
 EINGANG_RE = re.compile(r"^[a-z0-9-]{1,23}:(tcp|udp):[0-9]{4,5}( \([^()|]{1,58}\))?$")
 HOSTNAME_RE = re.compile(r"^(?=.{3,63}(:|$))[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z0-9-]*[a-z][a-z0-9-]*(:[0-9]{1,5})?$")
 
