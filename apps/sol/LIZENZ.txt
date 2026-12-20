@@ -1,0 +1,43 @@
+Sol - Lizenz (Freeware)
+
+Copyright (c) 2026 timelesstalesclassics. Alle Rechte vorbehalten.
+
+1. Nutzung
+   Sie dürfen Sol kostenlos nutzen, privat und gewerblich, auf beliebig vielen
+   eigenen Geräten.
+
+2. Weitergabe
+   Bitte geben Sie Sol nicht selbst weiter, sondern verweisen Sie auf die offizielle
+   Bezugsquelle: den App-Store von Saalburg (https://github.com/timelesstalesclassics/saalburg-katalog).
+   Nur dort gibt es die geprüfte, signierte Fassung mit Updates.
+
+3. Keine Veränderung
+   Sie dürfen Sol nicht verändern, nicht zurückübersetzen (dekompilieren,
+   disassemblieren) und keine abgeleiteten Fassungen verbreiten - soweit das Gesetz dies
+   nicht ausdrücklich erlaubt.
+
+4. Fremde Bestandteile
+   Sol enthält Bestandteile anderer Urheber. Für sie gelten deren Lizenzen, siehe
+   QUELLEN.txt und den Ordner LIZENZEN. Diese Lizenz schränkt Ihre Rechte daraus nicht ein.
+
+5. Keine Gewähr
+   Sol wird ohne Gewähr bereitgestellt, so wie es ist. Gehaftet wird nur im
+   gesetzlich zwingenden Umfang, insbesondere bei Vorsatz und grober Fahrlässigkeit sowie
+   bei Verletzung von Leben, Körper oder Gesundheit.
+
+6. Alle Rechte, die hier nicht ausdrücklich eingeräumt werden, bleiben vorbehalten.
+
+
+------------------------------------------------------------------------------------------
+Sol - Licence (freeware), short English version
+
+Copyright (c) 2026 timelesstalesclassics. All rights reserved.
+
+You may use Sol free of charge, for private and commercial purposes, on any number
+of your own devices. Please do not redistribute it yourself; refer to the official source
+instead: https://github.com/timelesstalesclassics/saalburg-katalog . You may not modify, decompile or disassemble it, or
+distribute derived versions, except where the law expressly permits this. Third-party
+components are subject to their own licences (see QUELLEN.txt and the folder LIZENZEN); this licence does not
+restrict your rights under them. Sol is provided "as is", without warranty; liability
+is limited to the extent permitted by law. All rights not expressly granted are reserved.
+The German version above is the governing one.
