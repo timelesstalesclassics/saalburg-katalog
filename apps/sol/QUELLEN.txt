@@ -1,0 +1,10 @@
+# Quellen von Sol
+
+Eigener Code (Zig): MQTT-Empfänger, Mitschnitt, Auswertung, Verlauf und Anzeige. Sol nutzt nur
+Systemaufrufe, keine C-Bibliothek.
+
+Fremde Software, statisch im Programm:
+- Zig-Standardbibliothek und compiler_rt (https://ziglang.org), Zig 0.16.0, MIT-Lizenz;
+  Text in LIZENZEN/zig.txt.
+
+Zur Laufzeit nutzt Sol keine Bibliotheken des Systems.

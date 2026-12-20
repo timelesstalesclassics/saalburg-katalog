@@ -32,6 +32,7 @@ Bildschirm zustimmt; dabei zeigt das System Name, Version, Herausgeber und die R
 | `lexware-office` | Web-App | Ratio: Lexware Office (app.lexware.de) im eigenen Fenster (eigenes Lexware-Konto); Belege und Exporte über die Dokumente der App, ohne Ton; Steuerung durch Claude bei Bedarf |
 | `planetcnc` | Programm | PlanetCNC TNG für Windows unter Wine (Wayland, ohne X11); PlanetCNC selbst nicht enthalten (Zip von planet-cnc.com in die Dokumente); hält Unterbrechungen auf, solange ein Fräsprogramm läuft; Netz nur zur eingetragenen Steuerung (TCP, UDP, Broadcast) |
 | `zig` | Terminal | Zig 0.16.0 (Compiler, Build-System, `zig cc`) zum Bauen und Testen auf dem Gerät; MCP-Werkzeuge für Claude (`zig_bauen`, `zig_test` …), ohne Internet; Werkzeug-App (andere Apps nutzen Zig mit `werkzeuge = zig >=1.1`) |
+| `sol` | Terminal | Solaranlage lokal auswerten: nimmt die Werte eines open3e-Gateways per MQTT an (eingehend aus dem Heimnetz, Port 1883), zeigt Netz, Haus, Batterie und PV und führt einen Verlauf nach Jahren, Monaten und Tagen; Dienst im Hintergrund, sendet nichts an die Anlage (ohne Internet) |
 
 ## Eine App hinzufügen oder ändern
 
