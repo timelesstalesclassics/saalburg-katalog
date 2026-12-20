@@ -282,7 +282,10 @@ Jede installierte App läuft eingesperrt. Das lässt sich nicht abschalten.
 - **Landlock** wie in Abschnitt 3, ab Kernel-ABI 6 zusätzlich: abstrakte Unix-Sockets und
   Signale nur innerhalb der eigenen App.
 - **Netz**: Ohne Recht `netzwerk` bekommt die App einen eigenen Netz-Namensraum mit nur `lo`.
-  Lokale Server auf 127.0.0.1 gehen also, nach außen nichts.
+  Lokale Server auf 127.0.0.1 gehen also, nach außen nichts. Mit `netzwerk = ja` lebt sie im Netz
+  des Systems und darf ab Saalburg NEUE_VERSION **nicht lauschen**: Landlock lässt keinen TCP-Port
+  binden (`EACCES`, außer Port 0), und Eingehendes aus dem Netz an ihre Sockets verwirft Saalburg
+  (Abschnitt 7).
 - **cgroup** `/sys/fs/cgroup/apps/<kennung>`:
   - `memory.max` = Speichergrenze der App (Standard 1024 MB, Web-Apps 2048 MB). Ab Saalburg
     202611270915 bringt die App dafür einen **Bereich** mit, den Wert wählt der Nutzer
@@ -636,12 +639,26 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   (`zustand aktiv|rueckfall|aus|wartet`), nur zur Anzeige.
 - **TLS**: Die Wurzelzertifikate liegen in `/etc/ssl/certs/ca-certificates.crt`
   (Paket ca-certificates).
-- **Kein mDNS oder Avahi**, keine Firewall-Regeln pro App: Mit Netzrecht ist das Netz offen –
-  eine App mit `netzwerk = ja` läuft im Netz des Systems und kann auf Ports über 1024 lauschen,
-  dann auch über IPv6 und ohne Unterschied, woher die Verbindung kommt. Wer nur Verbindungen aus
-  dem Heimnetz annehmen und nur wenige Dienste im Internet erreichen soll, nimmt statt
-  `netzwerk = ja` die Angaben `netz_eingang` und `netz_internet` (ab Saalburg 202612191946,
-  Abschnitt 16).
+- **`netzwerk = ja` heißt nur ausgehend** (ab Saalburg NEUE_VERSION): Die App läuft im Netz des
+  Systems, verbindet sich frei (TCP, UDP, IPv4, IPv6, auch an Server auf `127.0.0.1`/`::1` des
+  Rechners), und Antworten auf ihre eigenen Verbindungen kommen an (DNS, QUIC, STUN …). Lauschen
+  geht nicht:
+  - `bind` an einen festen TCP-Port – an jeder Adresse, auch `127.0.0.1`, und an jedem Port, auch
+    über 1024 – scheitert mit `EACCES`. `bind` an Port 0 (zufälliger Port, z. B. vor `connect`)
+    geht.
+  - Neue eingehende Verbindungen und Datagramme aus dem Netz an Sockets der App verwirft Saalburg –
+    IPv4 und IPv6, TCP und UDP, gleich ob der Port fest (UDP) oder zufällig ist. Nur vom Rechner
+    selbst über `lo` kommt etwas an.
+  - Antworten von einer anderen Adresse als der angesprochenen kommen nicht an – z. B. auf einen
+    UDP-Broadcast im LAN. Für die Geräte-Suche im LAN `netz_ziele` mit `broadcast` nehmen
+    (Abschnitt 16). Kein mDNS oder Avahi, kein Multicast-Empfang.
+  - Die Ports des Systems (8443, 47800, 47801) vergibt der Kernel nie als zufälligen Port.
+
+  Wer Verbindungen annehmen soll (z. B. ein Messgerät, das per MQTT sendet), nimmt statt
+  `netzwerk = ja` die Angabe `netz_eingang` (nur aus dem Heimnetz) und für wenige Dienste im
+  Internet `netz_internet` (ab Saalburg 202612191946, Abschnitt 16). Vor Saalburg NEUE_VERSION
+  konnte eine App mit `netzwerk = ja` auf Ports über 1024 lauschen, auch über IPv6; eine solche
+  App startet danach weiter, ihr `bind` scheitert aber.
 - **Begrenztes Netz**: Ohne `netzwerk = ja` kann eine App einzelne LAN-Ziele bekommen
   (`netz_ziele`, `netzwerk = lan:<adresse>:<port>`); sie erreicht dann nur diese – per TCP,
   mit `netz_ziele = name:udp…` auch per UDP, mit `…+broadcast` zusätzlich UDP-Broadcast ins
@@ -1244,6 +1261,7 @@ nach dem Update.
 | 202612171102 | Schriften: gängige Windows- und Mac-Schriften (Segoe UI, Calibri, Helvetica Neue …, Consolas, Menlo …, Cambria, Georgia) werden durch die gewählte Fließtext- bzw. feste Schrift oder DejaVu Serif ersetzt und von Chromium angenommen; Seiten, die nur solche Namen nennen, erscheinen nicht mehr in einer Serifenschrift (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
 | 202612171348 | Schriften: Chromium (Web-Apps, Browser) nimmt die Schriftwahl für Text ohne Schriftangabe und `sans-serif` (Fließtext-Schrift), `monospace` (feste Schrift) und `serif` (Liberation Serif bzw. Fließtext mit Serifen), ab dem nächsten Start; eine in Chromium selbst eingestellte Schrift bleibt (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
 | 202612191946 | App-Dienst (Abschnitt 8): app.conf `dienst = <befehl>` läuft dauerhaft ohne Fenster, ab der Installation und bei jedem Hochfahren, nie eingefroren, Neustart nach Absturz, anzuhalten in den Einstellungen (Liste „Dienste“); `SAALBURG_APP_DIENST=1`; Claude und Fernzugriff erreichen ihn über `$SAALBURG_APP_SOCKET`/`$SAALBURG_FERN_SOCKET`. Netz (Abschnitte 7 und 16): `netz_eingang` (Verbindungen aus dem Heimnetz auf einen Port, nur private IPv4-Quellen) und `netz_internet` (Internet nur zu benannten Diensten über Saalburgs Proxy, nur TLS) |
+| NEUE_VERSION | Apps mit `netzwerk = ja` dürfen nicht lauschen; Eingehendes nur über `netz_eingang` (Abschnitte 4, 7 und 16): `bind` an einen festen TCP-Port scheitert mit `EACCES` (Port 0 geht), eingehende Verbindungen und Datagramme aus dem Netz an Sockets der App verwirft Saalburg (IPv4 und IPv6, TCP und UDP; Antworten auf eigene Verbindungen und `lo` bleiben); 8443, 47800, 47801 nie als zufälliger Port. Apps brauchen dafür keine Mindestversion – wer lauscht, stellt auf `netz_eingang` um (`saalburg = 202612191946`) |
 
 ---
 
@@ -1251,6 +1269,7 @@ nach dem Update.
 
 - [ ] Kennung aus Kleinbuchstaben, Ziffern, Bindestrich; `version` bei jeder Änderung erhöht.
 - [ ] Nur die Rechte, die nötig sind (`netzwerk`, `gpu`, `ton`, `drucken`, `ordner`, `hintergrund`).
+- [ ] Verbindungen annehmen nur über `netz_eingang`, nicht mit `netzwerk = ja` (Abschnitt 7).
 - [ ] Läuft unter musl, ohne glibc, ohne X11, ohne D-Bus und ohne Tondienst.
 - [ ] Schreibt nur nach `$HOME`, `$TMPDIR` und `$XDG_RUNTIME_DIR`. Was der Nutzer sehen oder
       weitergeben soll, kommt nach `$HOME/Dokumente`; Öffnen/Speichern woanders über
@@ -1564,7 +1583,9 @@ nftables-Regel), den alle ihre Prozesse (Fenster, MCP-Server) teilen.
 ### Eingang aus dem Heimnetz (`netz_eingang`, ab Saalburg 202612191946)
 
 Für Apps, die Verbindungen von Geräten im Heimnetz annehmen (z. B. ein Messgerät, das per MQTT
-an die App sendet), ohne dafür ganz ins Netz zu müssen.
+an die App sendet), ohne dafür ganz ins Netz zu müssen. Ab Saalburg NEUE_VERSION ist das der
+einzige Weg, Verbindungen aus dem Netz anzunehmen – mit `netzwerk = ja` darf eine App nicht
+lauschen (Abschnitt 7).
 
 - **app.conf**: `netz_eingang = mqtt:tcp:1883 (MQTT vom Messgerät)` – Name (`a–z 0–9 -`),
   `tcp` oder `udp`, Port 1025–65535 (nicht 8443, 47800, 47801), optional eine Beschreibung;
@@ -1633,7 +1654,8 @@ Bildschirm ein, sie sind für Apps und Claude unsichtbar.
    `netzwerk = ja`.
 2. Den lokalen Server statt an `127.0.0.1:<port>` an `$SAALBURG_FERN_SOCKET` binden (Unix-Socket;
    z. B. `socketserver.UnixStreamServer` oder `aiohttp.web.UnixSite`). Für das eigene Fenster
-   kann er zusätzlich weiter auf 127.0.0.1 hören.
+   kann er zusätzlich weiter auf 127.0.0.1 hören (im eigenen Netz-Raum; mit `netzwerk = ja` ab
+   Saalburg NEUE_VERSION nur an einem zufälligen Port, Abschnitt 7).
 3. Alle Links und `fetch`-Pfade relativ (oder mit `X-Forwarded-Prefix` davor); die Seite liegt
    am Gerät unter `https://<Saalburg>:8443/apps/<kennung>/`.
 4. Gerät aus `X-Saalburg-Geraet`/`-Name` anzeigen (z. B. „Stopp vom iPhone“), Bereich
@@ -1759,7 +1781,9 @@ VM-Läufer) –, aber nur, wenn der Nutzer es ausdrücklich erlaubt. Ab Saalburg
 **Bedingungen** (Katalog und App-Verwaltung lehnen sonst ab): `art = terminal`, kein
 `steuerung = claude`, keine `verbindung`, kein `fernzugriff`/`fernzugriff_sicher`, keine
 `ordner`, kein `netzlaufwerk`. Meist zusammen mit `kvm = ja` und `netzwerk = ja` (dann nur
-Internet, Abschnitt 17). Nur installierte Apps, nicht auf dem Testplatz.
+Internet, Abschnitt 17; im eigenen Netz-Raum darf die App Ports binden, z. B. für Weiterleitungen
+von QEMU). Ohne `kvm` gilt für `netzwerk = ja` Abschnitt 7: nicht lauschen (ab Saalburg
+NEUE_VERSION). Nur installierte Apps, nicht auf dem Testplatz.
 
 **Freigabe**: Der Nutzer gibt die App in den Einstellungen → Apps & Rechte auf ihrer Karte frei:
 1, 4 oder 8 Stunden, bis zu einem Zeitpunkt (höchstens 31 Tage) oder unbegrenzt; „Beenden“
