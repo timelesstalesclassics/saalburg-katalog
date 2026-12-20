@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612202033.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -686,6 +686,7 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 | Wieder sichtbar | sofort aufgetaut | |
 | Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart | `close` beachten, Stand speichern, beenden |
 | Entfernen (Store-Seite³ oder `app entfernen`) | Der Nutzer wählt „Daten behalten“ (Standard) oder „Auch Daten löschen“. Läuft die App, wird sie vorher wie beim Schließen beendet (erst freundlich, nach 3 s hart); nach der Bestätigung am Bildschirm wird `/daten/apps/<kennung>` gelöscht, `$HOME` bleibt bzw. wird mit gelöscht | Daten so in `$HOME` ablegen, dass eine Neuinstallation sie wieder nutzen kann (Version mitspeichern, ältere Stände lesen können) |
+| Update der App (Store, Claude, `app installieren`, `app zurueck`; ab Saalburg NEUE_VERSION) | Läuft die App, enden ihre Fenster wie beim Entfernen (erst freundlich, nach 3 s hart; mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`), der Dienst ebenso; dann startet der Dienst der neuen Fassung, danach öffnet das Fenster mit der neuen Fassung auf demselben Platz. Ausnahmen unten (Update ohne Rückfrage, „nicht unterbrechen“, Web-Apps) | Stand so in `$HOME` halten, dass die neue Fassung ihn übernimmt (alte Formate lesen können); auf `close`/`SIGTERM` speichern |
 | Ausschalten oder Neustart | `SIGTERM`, bis zu **12 s** Frist, danach hart. Mit `schliessen_frist` ⁴: zuerst `xdg_toplevel.close` an alle Fenster der App (unter Wine `WM_CLOSE`), `SIGTERM` erst nach der Frist; Saalburg wartet entsprechend länger | auf `SIGTERM` (bzw. `close`) speichern und enden |
 | Nach dem Neustart | Saalburg öffnet die App wieder auf ihrem Platz (Web-Apps mit der letzten Seite derselben Herkunft) | Stand beim Start wiederherstellen |
 | Die App meldet „nicht unterbrechen“ (`unterbrechung_sperren = ja`, ab Saalburg 202611301537) | Kein Einfrieren und Auslagern, kein Ende durch den Speicherwächter, keine System-Updates und Neustarts; Ausschalten nur nach Rückfrage (unten) | nur so lange melden, wie eine Unterbrechung wirklich schadet |
@@ -696,11 +697,39 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 Strg+I die Store-Seite der markierten App. Mitgelieferte Apps haben keinen Knopf.
 ⁴ ab Saalburg 202611261611.
 
+**Update einer laufenden App** (ab Saalburg NEUE_VERSION): Nach einem Update läuft keine alte
+Fassung neben der neuen weiter – auch nicht ein Fenster, das Saalburg nach einem Neustart aus der
+Sitzung wieder geöffnet hat. Vorher lief ein offenes Fenster mit der alten Fassung weiter, bis man es
+schloss.
+
+- Fenster und Dienst der alten Fassung werden beendet (wie beim Entfernen, siehe Tabelle). Der
+  Dienst der neuen Fassung startet erst, wenn kein Prozess der alten mehr läuft – ein Port aus
+  `netz_eingang` ist dann frei. Danach öffnet das Fenster mit der neuen Fassung auf seinem Platz;
+  war es nicht zu sehen, ohne den Fokus zu nehmen. Fenster ohne Platz (nur in der Übersicht)
+  werden beendet, aber nicht wieder geöffnet.
+- **Ungespeicherte Arbeit**: Es gilt dasselbe wie beim Entfernen. Die App bekommt `close` (Wine:
+  `WM_CLOSE`), ohne `schliessen_frist` nach 3 s das harte Ende. Wer beim Schließen nachfragt
+  („Änderungen speichern?“), braucht `schliessen_frist` – besser: laufend speichern und sich ohne
+  Rückfrage beenden können.
+- **Update ohne Rückfrage** (Claude allein, Abschnitt 12): Ist die App zu sehen oder hat sie den
+  Fokus, wird der Wechsel aufgeschoben, bis der Nutzer sie schließt, sie 10 s nicht zu sehen ist
+  oder er in der Leiste „Update … bereit · neu starten“ klickt. Bis dahin laufen Fenster **und**
+  Dienst mit der alten Fassung – nie gemischt. Hat der Nutzer das Update bestätigt (Dialog,
+  „Aktualisieren“ im Store), wechselt Saalburg sofort.
+- **„Nicht unterbrechen“**: Solange die App es meldet, wartet der Wechsel; danach gilt er wie ein
+  Update ohne Rückfrage.
+- **Web-Apps**: Chromium startet nur neu, wenn sich etwas geändert hat, das beim Start gilt (Adresse,
+  Rechte, `aussehen.css`/`.js`, alle übrigen Angaben außer `version`, `name`, `beschreibung`,
+  `symbol`, `farbe`, `reihe`, `kategorie`, `saalburg`; `claude_hinweise.txt` zählt nicht). Sonst
+  läuft die App einfach weiter.
+- Ein MCP-Server, der ohne Fenster für Claude läuft, bleibt bis zum Ende seiner Verbindung bei der
+  alten Fassung. Test-Apps auf dem Testplatz sind nicht betroffen.
+
 **Schließ-Frist** (`schliessen_frist = <Sekunden>`, 1–120, ab Saalburg 202611261611): für Apps,
 die beim Beenden aufräumen müssen und `SIGTERM` nicht als Bitte verstehen – z. B. Windows-
 Programme unter Wine, die bei `SIGTERM` sofort enden, ohne `WM_CLOSE` zu verarbeiten. Ohne die
-Angabe bleibt alles wie oben. Die Frist gilt für Entf in der Übersicht, Entfernen und
-Ausschalten; Windows-Taste+Q beendet ohnehin nie hart. Fragt die App beim Schließen nach (z. B.
+Angabe bleibt alles wie oben. Die Frist gilt für Entf in der Übersicht, Entfernen, Updates (ab
+Saalburg NEUE_VERSION) und Ausschalten; Windows-Taste+Q beendet ohnehin nie hart. Fragt die App beim Schließen nach (z. B.
 „Änderungen speichern?“), sieht der Nutzer das beim Ausschalten nicht – nach der Frist kommt
 `SIGTERM`. Eine App sollte sich also auch ohne Rückfrage sauber beenden können.
 
@@ -731,7 +760,9 @@ ohne Fenster:
   Dienst, lauscht **der Dienst** auf `$SAALBURG_APP_SOCKET` (Kanal zum MCP-Server, Abschnitt 9) und
   `$SAALBURG_FERN_SOCKET` (Abschnitt 16); das Fenster nicht. Saalburg startet dafür kein Fenster.
 - **Beenden**: Anhalten, Update (die neue Fassung startet danach mit ihren Rechten; nicht,
-  solange die App „nicht unterbrechen“ meldet), Entfernen und Ausschalten schicken `SIGTERM` an
+  solange die App „nicht unterbrechen“ meldet; ab Saalburg NEUE_VERSION erst, wenn kein Fenster der
+  alten Fassung mehr läuft, und bei einem aufgeschobenen Update ohne Rückfrage zusammen mit dem
+  Fenster, siehe „Update einer laufenden App“), Entfernen und Ausschalten schicken `SIGTERM` an
   alle Prozesse des Dienstes; nach der Frist (`schliessen_frist`, sonst 10 s) endet er hart.
   Auf `SIGTERM` speichern und enden.
 - **Sperren**: Meldet die App „nicht unterbrechen“ (unten), gilt das auch für ihren Dienst (kein
@@ -1178,7 +1209,9 @@ Schlüssel `saalburg-katalog` signiert.
   `fernzugriff_sicher`, `netzlaufwerk`, `werkzeuge`, `netz_eingang`, `netz_internet`), Speichergrenze nicht höher, keine andere
   `laufzeit`. Versionsbindungen von Werkzeugen dürfen sich ändern. Der Nutzer sieht danach in
   der Leiste „Claude hat … aktualisiert“. Auch Sammel-Updates teilen sich so: Updates ohne neue
-  Rechte sofort, der Rest in einer Anfrage.
+  Rechte sofort, der Rest in einer Anfrage. Ab Saalburg NEUE_VERSION unterbricht ein solches
+  Update keine App, die der Nutzer gerade benutzt: Der Wechsel wartet, bis sie geschlossen oder
+  10 s nicht zu sehen ist oder der Nutzer „neu starten“ klickt (Abschnitt 8).
 - **Am Bildschirm oder auf dem iPhone**: neue Apps und Updates mit neuen Rechten aus dem
   öffentlichen Katalog. Die Anfrage zeigt App, Herausgeber, Version und Rechte (bei Updates
   den Unterschied) und verfällt nach 5 Minuten; die erste Antwort gilt.
@@ -1262,6 +1295,7 @@ nach dem Update.
 | 202612171348 | Schriften: Chromium (Web-Apps, Browser) nimmt die Schriftwahl für Text ohne Schriftangabe und `sans-serif` (Fließtext-Schrift), `monospace` (feste Schrift) und `serif` (Liberation Serif bzw. Fließtext mit Serifen), ab dem nächsten Start; eine in Chromium selbst eingestellte Schrift bleibt (Abschnitt 10). Apps brauchen dafür keine Mindestversion |
 | 202612191946 | App-Dienst (Abschnitt 8): app.conf `dienst = <befehl>` läuft dauerhaft ohne Fenster, ab der Installation und bei jedem Hochfahren, nie eingefroren, Neustart nach Absturz, anzuhalten in den Einstellungen (Liste „Dienste“); `SAALBURG_APP_DIENST=1`; Claude und Fernzugriff erreichen ihn über `$SAALBURG_APP_SOCKET`/`$SAALBURG_FERN_SOCKET`. Netz (Abschnitte 7 und 16): `netz_eingang` (Verbindungen aus dem Heimnetz auf einen Port, nur private IPv4-Quellen) und `netz_internet` (Internet nur zu benannten Diensten über Saalburgs Proxy, nur TLS) |
 | 202612202033 | Apps mit `netzwerk = ja` dürfen nicht lauschen; Eingehendes nur über `netz_eingang` (Abschnitte 4, 7 und 16): `bind` an einen festen TCP-Port scheitert mit `EACCES` (Port 0 geht), eingehende Verbindungen und Datagramme aus dem Netz an Sockets der App verwirft Saalburg (IPv4 und IPv6, TCP und UDP; Antworten auf eigene Verbindungen und `lo` bleiben); 8443, 47800, 47801 nie als zufälliger Port. Apps brauchen dafür keine Mindestversion – wer lauscht, stellt auf `netz_eingang` um (`saalburg = 202612191946`) |
+| NEUE_VERSION | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = NEUE_VERSION` oder kommt ohne sie aus |
 
 ---
 
@@ -1602,6 +1636,20 @@ lauschen (Abschnitt 7).
   Apps geht der Eingang nicht.
 - Ein Port gehört höchstens einer App; ist er schon belegt, startet die zweite nicht (Meldung im
   Protokoll). Änderungen gelten beim nächsten Start der App.
+- **Adresse des Rechners im Heimnetz** (ab Saalburg NEUE_VERSION, nur mit `netz_eingang`): Im
+  Netz-Raum sieht die App nur ihre eigene Raumadresse. Damit sie sagen kann, was im Gerät
+  einzutragen ist, bekommt sie die Adressen, unter denen Geräte im Heimnetz den Rechner erreichen,
+  nur lesend:
+  - beim Start `SAALBURG_HEIMNETZ_ADRESSE` – IPv4-Adressen mit Komma ohne Leerzeichen, die erste
+    ist die bevorzugte; leer, wenn der Rechner gerade keine hat;
+  - `$XDG_RUNTIME_DIR/heimnetz-adresse` – dieselben Adressen, je Zeile eine (leere Datei: keine).
+    Saalburg ersetzt die Datei (neue Datei, umbenannt), sobald sich die Adressen ändern (neue
+    Adresse per DHCP, Kabel statt WLAN). Ein Dienst, der länger läuft, liest die Datei bei Bedarf
+    neu oder beobachtet den Ordner mit inotify (`IN_MOVED_TO`); die Umgebung gilt erst beim
+    nächsten Start.
+  - Nur private Adressen (10/8, 172.16/12, 192.168/16), höchstens 4; ein Anschluss mit fester
+    Adresse nur für einzelne Ziele (Abschnitt 7) steht zuletzt. IPv6 gibt es nicht (der Eingang
+    ist nur IPv4).
 - Absichern bleibt Sache der App (Anmeldung, Prüfung der Daten): Jedes Gerät im Heimnetz kann
   den Port erreichen.
 
@@ -1798,7 +1846,9 @@ Freigabe aus.
   stdout/stderr nach `$HOME/laeufer.log`) in der Sandbox der App. Endet die App von selbst,
   startet Saalburg sie frühestens nach 30 s neu, solange die Freigabe gilt.
 - Endet die Freigabe (Ablauf, „Beenden“, Ausschalten): `SIGTERM` an die Prozessgruppe, nach 15 s
-  `cgroup.kill`. Auf `SIGTERM` Laufendes sauber abbrechen und enden.
+  `cgroup.kill`. Auf `SIGTERM` Laufendes sauber abbrechen und enden. Ebenso nach einem Update (ab
+  Saalburg NEUE_VERSION; nicht, solange eine App „nicht unterbrechen“ meldet) – danach startet die
+  neue Fassung gleich, solange die Freigabe gilt.
 - Sie wird nie wegen Unsichtbarkeit eingefroren (kein Fenster), wohl aber bei Nutzung (unten).
 
 **Zustand** `/run/laeufer/<kennung>/zustand` (nur lesbar, wird ersetzt – bei Bedarf neu lesen,
