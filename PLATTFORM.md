@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612211731.**
+**Stand: Saalburg 202612212043.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1299,6 +1299,7 @@ nach dem Update.
 | 202612202033 | Apps mit `netzwerk = ja` dürfen nicht lauschen; Eingehendes nur über `netz_eingang` (Abschnitte 4, 7 und 16): `bind` an einen festen TCP-Port scheitert mit `EACCES` (Port 0 geht), eingehende Verbindungen und Datagramme aus dem Netz an Sockets der App verwirft Saalburg (IPv4 und IPv6, TCP und UDP; Antworten auf eigene Verbindungen und `lo` bleiben); 8443, 47800, 47801 nie als zufälliger Port. Apps brauchen dafür keine Mindestversion – wer lauscht, stellt auf `netz_eingang` um (`saalburg = 202612191946`) |
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
 | 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
+| 202612212043 | Fernzugriff (Abschnitt 16): Anmeldung des Geräts und Cookies der Apps mit `SameSite=Lax` (vorher `Strict`; nach der Zertifikatswarnung oder einem Link aus einer anderen App stand „nicht gekoppelt“ bis zum Neuladen); POST/PUT/DELETE … nur von der eigenen Seite, auch nicht ohne `Origin`/`Sec-Fetch-Site`; Zertifizierungsstelle des Fernzugriffs nur für private Adressen (Namensbeschränkung), Profil zum Installieren auf dem iPhone. Apps brauchen dafür keine Mindestversion; wer auf GET etwas ändert, stellt auf POST um |
 
 ---
 
@@ -1581,10 +1582,18 @@ merken davon nichts.
 - **Cookies**: Alle Apps teilen sich einen Ursprung. Saalburg setzt deshalb vor jeden
   Cookie-Namen der App ihre Kennung, legt `Path` unter `/apps/<kennung>/`, entfernt `Domain` und
   gibt ihr nur ihre eigenen zurück (für die App unsichtbar). `__Host-` wird zu `__Secure-`.
+  `SameSite` ist immer `Lax` (ab 202612212043; eine Angabe der App wie `Strict` oder `None` wird
+  ersetzt) – wie die Anmeldung des Geräts selbst: Öffnet der Nutzer die App über einen Link aus
+  einer anderen App oder nach der Zertifikatswarnung, gehen Anmeldung und Cookies der App mit.
 - **Was Saalburg ablehnt**: Anfragen fremder Seiten (`Sec-Fetch-Site` same-site/cross-site außer
   Navigation, fremder `Origin` bei POST/PUT/…), Abrufe aus der Seite einer anderen App (Referer
   unter `/apps/<andere>/`, außer Navigation), Pfade mit `..`, `%2F`, `%00`. Die App bekommt sie
-  nie zu sehen. Eine vollständige Trennung wie zwischen fremden Websites ist das nicht (gleicher
+  nie zu sehen. Ab 202612212043 kommt alles außer GET, HEAD und OPTIONS nur an, wenn der Browser
+  zeigt, dass es von der eigenen Seite stammt (`Sec-Fetch-Site: same-origin`, sonst gleicher
+  `Origin` bzw. `Referer`); eine Anfrage ganz ohne diese Angaben wird abgelehnt (Browser schicken
+  sie bei POST, `fetch` und Formularen von selbst). WebSockets nicht von fremdem `Origin`.
+- **GET ändert nichts**: Navigation von außen (Link, Lesezeichen, QR-Code) kommt angemeldet an.
+  Was etwas auslöst oder speichert, gehört in POST/PUT/DELETE – nie in einen GET-Link. Eine vollständige Trennung wie zwischen fremden Websites ist das nicht (gleicher
   Ursprung): Fernzugriff nur für Apps, denen der Nutzer vertraut; Steuerfunktionen immer in
   `fernzugriff_sicher`.
 - **Fehler, die das Gerät sieht** (Seite plus Kopf `X-Saalburg-Fehler`): `401` nicht gekoppelt,
