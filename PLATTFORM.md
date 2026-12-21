@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612202249.**
+**Stand: Saalburg 202612211731.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -686,7 +686,7 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 | Wieder sichtbar | sofort aufgetaut | |
 | Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart | `close` beachten, Stand speichern, beenden |
 | Entfernen (Store-Seite³ oder `app entfernen`) | Der Nutzer wählt „Daten behalten“ (Standard) oder „Auch Daten löschen“. Läuft die App, wird sie vorher wie beim Schließen beendet (erst freundlich, nach 3 s hart); nach der Bestätigung am Bildschirm wird `/daten/apps/<kennung>` gelöscht, `$HOME` bleibt bzw. wird mit gelöscht | Daten so in `$HOME` ablegen, dass eine Neuinstallation sie wieder nutzen kann (Version mitspeichern, ältere Stände lesen können) |
-| Update der App (Store, Claude, `app installieren`, `app zurueck`; ab Saalburg 202612202249) | Läuft die App, enden ihre Fenster wie beim Entfernen (erst freundlich, nach 3 s hart; mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`), der Dienst ebenso; dann startet der Dienst der neuen Fassung, danach öffnet das Fenster mit der neuen Fassung auf demselben Platz. Ausnahmen unten (Update ohne Rückfrage, „nicht unterbrechen“, Web-Apps) | Stand so in `$HOME` halten, dass die neue Fassung ihn übernimmt (alte Formate lesen können); auf `close`/`SIGTERM` speichern |
+| Update der App (Store, Claude, `app installieren`, `app zurueck`; ab Saalburg 202612202249) | Läuft die App, enden ihre Fenster (erst freundlich; nach `schliessen_frist` ⁴ – ab 202612211731 ohne Angabe 10 s, davor 3 s hart – `SIGTERM`, 3 s später hart), der Dienst ebenso; dann startet der Dienst der neuen Fassung, danach öffnet das Fenster mit der neuen Fassung auf demselben Platz. Ausnahmen unten (Update ohne Rückfrage, „nicht unterbrechen“, Web-Apps) | Stand so in `$HOME` halten, dass die neue Fassung ihn übernimmt (alte Formate lesen können); auf `close`/`SIGTERM` speichern |
 | Ausschalten oder Neustart | `SIGTERM`, bis zu **12 s** Frist, danach hart. Mit `schliessen_frist` ⁴: zuerst `xdg_toplevel.close` an alle Fenster der App (unter Wine `WM_CLOSE`), `SIGTERM` erst nach der Frist; Saalburg wartet entsprechend länger | auf `SIGTERM` (bzw. `close`) speichern und enden |
 | Nach dem Neustart | Saalburg öffnet die App wieder auf ihrem Platz (Web-Apps mit der letzten Seite derselben Herkunft) | Stand beim Start wiederherstellen |
 | Die App meldet „nicht unterbrechen“ (`unterbrechung_sperren = ja`, ab Saalburg 202611301537) | Kein Einfrieren und Auslagern, kein Ende durch den Speicherwächter, keine System-Updates und Neustarts; Ausschalten nur nach Rückfrage (unten) | nur so lange melden, wie eine Unterbrechung wirklich schadet |
@@ -706,11 +706,13 @@ schloss.
   Dienst der neuen Fassung startet erst, wenn kein Prozess der alten mehr läuft – ein Port aus
   `netz_eingang` ist dann frei. Danach öffnet das Fenster mit der neuen Fassung auf seinem Platz;
   war es nicht zu sehen, ohne den Fokus zu nehmen. Fenster ohne Platz (nur in der Übersicht)
-  werden beendet, aber nicht wieder geöffnet.
-- **Ungespeicherte Arbeit**: Es gilt dasselbe wie beim Entfernen. Die App bekommt `close` (Wine:
-  `WM_CLOSE`), ohne `schliessen_frist` nach 3 s das harte Ende. Wer beim Schließen nachfragt
-  („Änderungen speichern?“), braucht `schliessen_frist` – besser: laufend speichern und sich ohne
-  Rückfrage beenden können.
+  öffnen ab 202612211731 wieder nur in der Übersicht, ohne Platz und ohne Fokus; davor wurden sie
+  beendet, aber nicht wieder geöffnet.
+- **Ungespeicherte Arbeit**: Die App bekommt `close` (Wine: `WM_CLOSE`) und Zeit zum Speichern:
+  ab 202612211731 die `schliessen_frist`, ohne Angabe **10 s**; danach `SIGTERM`, 3 s später das
+  harte Ende. Davor galt dasselbe wie beim Entfernen (ohne `schliessen_frist` nach 3 s hart), und
+  das Entfernen bleibt so. Wer beim Schließen nachfragt („Änderungen speichern?“), braucht
+  `schliessen_frist` – besser: laufend speichern und sich ohne Rückfrage beenden können.
 - **Update ohne Rückfrage** (Claude allein, Abschnitt 12): Ist die App zu sehen oder hat sie den
   Fokus, wird der Wechsel aufgeschoben, bis der Nutzer sie schließt, sie 10 s nicht zu sehen ist
   oder er in der Leiste „Update … bereit · neu starten“ klickt. Bis dahin laufen Fenster **und**
@@ -1296,6 +1298,7 @@ nach dem Update.
 | 202612191946 | App-Dienst (Abschnitt 8): app.conf `dienst = <befehl>` läuft dauerhaft ohne Fenster, ab der Installation und bei jedem Hochfahren, nie eingefroren, Neustart nach Absturz, anzuhalten in den Einstellungen (Liste „Dienste“); `SAALBURG_APP_DIENST=1`; Claude und Fernzugriff erreichen ihn über `$SAALBURG_APP_SOCKET`/`$SAALBURG_FERN_SOCKET`. Netz (Abschnitte 7 und 16): `netz_eingang` (Verbindungen aus dem Heimnetz auf einen Port, nur private IPv4-Quellen) und `netz_internet` (Internet nur zu benannten Diensten über Saalburgs Proxy, nur TLS) |
 | 202612202033 | Apps mit `netzwerk = ja` dürfen nicht lauschen; Eingehendes nur über `netz_eingang` (Abschnitte 4, 7 und 16): `bind` an einen festen TCP-Port scheitert mit `EACCES` (Port 0 geht), eingehende Verbindungen und Datagramme aus dem Netz an Sockets der App verwirft Saalburg (IPv4 und IPv6, TCP und UDP; Antworten auf eigene Verbindungen und `lo` bleiben); 8443, 47800, 47801 nie als zufälliger Port. Apps brauchen dafür keine Mindestversion – wer lauscht, stellt auf `netz_eingang` um (`saalburg = 202612191946`) |
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
+| 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1448,9 +1451,23 @@ fand die Test-App solche Pfade nicht („not found“).
 - Nach außen nur **Internet** (IPv4, NAT). LAN, private, Link-lokale und Multicast-Adressen
   sind gesperrt. Namensauflösung geht über die DNS-Server des Rechners aus
   `/run/netz/resolv.conf` (Quad9 oder die des Netzes; nur Port 53 an genau diesen Adressen).
-- Ohne `netzwerk = ja`: nur die eigene Schleife, kein Weg nach außen.
+- Ohne `netzwerk = ja`: nur die eigene Schleife, kein Weg nach außen – außer mit `netz_internet`.
+- **`netz_internet`** (ab 202612211731): wie bei einer echten Installation (Abschnitt 16) – derselbe
+  Proxy (`HTTPS_PROXY`/`https_proxy`) mit derselben Namensliste und denselben Regeln (nur `CONNECT`
+  zu den genannten Namen, TLS mit passendem SNI, nur öffentliche Ziele), sonst nichts: kein DNS,
+  kein direktes Internet, kein LAN. Vorher bekam eine Test-App damit gar kein Netz. So lässt sich
+  der Weg über den Proxy zu einem echten Dienst vor einer Veröffentlichung auf dem echten Rechner
+  prüfen.
+- **`netz_eingang`** gilt auf dem Testplatz **nicht**: kein Eingang aus dem Heimnetz, kein Port,
+  keine `SAALBURG_HEIMNETZ_ADRESSE`. Testpakete sind nicht geprüft, ihre Fotos und Protokolle gehen
+  hinaus, und ein Port gehört höchstens einer App – Daten echter Geräte kämen sonst in eine
+  ungeprüfte App, und sie könnte einer installierten App den Port wegnehmen. Den Eingang prüft man
+  mit saalburg-test (QEMU) und nach der Installation.
 - LAN-Ziele (`netz_ziele`, `netzwerk = lan:…`), Netzlaufwerke und Fernzugriff (Abschnitt 16)
   bekommen Test-Apps nie, auch wenn ihre `app.conf` sie nennt.
+- Die Antwort auf `installieren` nennt das Netz ausdrücklich (ab 202612211731), z. B. „Netz Internet
+  nur zu api.example.com über den Proxy wie installiert, kein LAN; netz_eingang gilt auf dem
+  Testplatz nicht (kein Eingang aus dem Heimnetz)“; davor stand dort nur „Netz nein“.
 
 Archive aus `entpacken.conf` packt der Ablauf „Testpaket“ wie der Katalog aus; wird das Testpaket
 dadurch größer als 90 MB (z. B. Apps mit Wine, Compiler, Laufzeit), lehnt er es mit Hinweis ab –
@@ -1522,6 +1539,16 @@ Web-Oberfläche einer App. Der Nutzer schaltet den Fernzugriff in den Einstellun
 aus), koppelt Geräte per QR-Code (Einmalcode, danach ein Gerätetoken) und kann sie jederzeit
 entfernen. Saalburg spricht HTTPS auf **einem Port** (8443): Startseite unter `/`, jede App unter
 `/apps/<kennung>/`.
+
+Adresse und Kopplung (ab 202612211731): Anzeige, QR-Code und Zertifikat tragen die Adressen des
+Rechners im Heimnetz, die bevorzugte zuerst – dieselben wie `SAALBURG_HEIMNETZ_ADRESSE`, nie die
+eines Netz-Raums (vorher konnte mit einer App mit `netz_eingang` eine solche Adresse im QR-Code
+stehen). Kopplung, Zertifikat und Freigaben überstehen Neustarts: Das Serverzertifikat ändert sich
+nicht wegen einer anderen Reihenfolge der Adressen oder wegen App-Räumen, nur wenn eine neue
+Adresse dazukommt (dann von derselben Zertifizierungsstelle; ein Gerät, das ihr vertraut, merkt
+nichts). Ein Gerät ist für eine Adresse gekoppelt; bekommt der Rechner im Heimnetz eine andere,
+wird über sie neu gekoppelt – deshalb im Router eine feste Adresse für den Rechner vergeben. Apps
+merken davon nichts.
 
 - **app.conf**:
   - `fernzugriff = /, /api` – Pfade, die gekoppelte Geräte erreichen dürfen (Präfixe; `/` = alles).
