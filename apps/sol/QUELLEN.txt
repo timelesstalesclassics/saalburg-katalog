@@ -8,7 +8,11 @@ Fremde Software, statisch im Programm:
 - Zig-Standardbibliothek und compiler_rt (https://ziglang.org), Zig 0.16.0, MIT-Lizenz;
   Text in LIZENZEN/zig.txt.
 
-Zur Laufzeit nutzt Sol keine Bibliotheken des Systems.
+Das Fenster zeichnet Sol selbst (eigener Code, ohne Browser und ohne Grafikbibliothek); es spricht
+Wayland direkt mit der Oberfläche von Saalburg.
+
+Zur Laufzeit nutzt Sol keine Bibliotheken des Systems. Die Schrift (DejaVu Sans) liest Sol aus dem
+System; sie wird nicht mitgeliefert.
 
 Daten zur Laufzeit: Einstrahlung von Open-Meteo.com, Lizenz CC BY 4.0
 (https://open-meteo.com). Sol nennt die Quelle auf der Seite Prognose.
