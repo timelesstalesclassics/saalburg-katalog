@@ -1,13 +1,13 @@
 Sol wertet eine Solaranlage mit Batteriespeicher auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway, ein kleines Board am CAN-Bus des Wechselrichters, per MQTT im Heimnetz. Erprobt ist Sol an einem Viessmann Vitocharge VX3.
 
-Ein Dienst im Hintergrund nimmt die Werte an, auch wenn kein Fenster offen ist. Das Fenster zeigt Netz, Haus, Batterie und PV: Bezug oder Einspeisung, Ladestand, Laden oder Entladen, die Erzeugung von heute und die Zählerstände.
+Ein Dienst im Hintergrund nimmt die Werte an, auch wenn kein Fenster offen ist. Das Fenster zeigt Netz, Haus, Batterie und PV: Bezug oder Einspeisung, Ladestand, Erzeugung von heute, Zählerstände.
 
-Die Taste v zeigt den Verlauf: Jahre, Monate und Tage mit Erzeugung, Verbrauch, Netzbezug, Einspeisung und Autarkie. Sol führt ihn selbst in Viertelstunden. Wer vorher eine GridBox hatte, liest deren Datenexport ein und hat die früheren Jahre dabei.
+Die Taste v zeigt den Verlauf nach Jahren, Monaten und Tagen: Erzeugung, Verbrauch, Netzbezug, Einspeisung, Autarkie. Sol führt ihn selbst; der Datenexport einer GridBox lässt sich einlesen.
 
-Was das Board meldet, steht zusätzlich als Textdatei in den Dokumenten der App, eine Datei je Tag.
+Die Taste p zeigt die Sonnenprognose für drei Tage. Die Einstrahlung kommt von Open-Meteo.com (CC BY 4.0); dorthin geht nur der grob gerundete Standort. Standort und Dachflächen stehen in Einstellungen.txt in den Dokumenten der App.
 
-Claude kann Stand und Verlauf über die Saalburg-Verbindung abfragen – nur lesend.
+Claude kann Stand, Verlauf und Prognose abfragen – nur lesend.
 
-Sol liest nur: Es sendet nichts an die Anlage und stellt nichts um. Ins Internet geht es nicht; es nimmt allein die Verbindung des Boards aus dem Heimnetz an.
+Sol sendet nichts an die Anlage. Ins Internet geht es nur zu Open-Meteo, aus dem Heimnetz nimmt es nur die Verbindung des Boards an.
 
 Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen, Port 1883, ohne Anmeldung.
