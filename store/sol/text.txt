@@ -1,13 +1,15 @@
-Sol wertet eine Solaranlage mit Batteriespeicher auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway, ein kleines Board am CAN-Bus des Wechselrichters, per MQTT im Heimnetz. Erprobt ist Sol an einem Viessmann Vitocharge VX3.
+Sol wertet eine Solaranlage mit Batteriespeicher auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway (ein Board am CAN-Bus des Wechselrichters) per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
 
-Ein Dienst im Hintergrund nimmt die Werte an, auch wenn kein Fenster offen ist. Das Fenster zeigt Netz, Haus, Batterie und PV: Bezug oder Einspeisung, Ladestand, Erzeugung von heute, Zählerstände.
+Ein Dienst nimmt die Werte an, auch ohne offenes Fenster. Das Fenster zeigt Netz, Haus, Batterie und PV.
 
-Die Taste v zeigt den Verlauf nach Jahren, Monaten und Tagen: Erzeugung, Verbrauch, Netzbezug, Einspeisung, Autarkie. Sol führt ihn selbst; der Datenexport einer GridBox lässt sich einlesen.
+Taste v: der Verlauf nach Jahren, Monaten und Tagen (Erzeugung, Verbrauch, Bezug, Einspeisung, Autarkie). Der Datenexport einer GridBox lässt sich einlesen.
 
-Die Taste p zeigt die Sonnenprognose für drei Tage. Die Einstrahlung kommt von Open-Meteo.com (CC BY 4.0); dorthin geht nur der grob gerundete Standort. Standort und Dachflächen stehen in Einstellungen.txt in den Dokumenten der App.
+Taste p: die Sonnenprognose für drei Tage, mit Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der grob gerundete Standort. Standort und Dachflächen stehen in Einstellungen.txt in den Dokumenten.
 
-Claude kann Stand, Verlauf und Prognose abfragen – nur lesend.
+Taste t: die Strompreise von Tibber für heute und morgen. Der Zugangsschlüssel wird im Fenster eingegeben, bleibt auf dem Rechner und geht nur an Tibber.
 
-Sol sendet nichts an die Anlage. Ins Internet geht es nur zu Open-Meteo, aus dem Heimnetz nimmt es nur die Verbindung des Boards an.
+Claude kann Stand, Verlauf, Prognose und Preise abfragen – nur lesend.
 
-Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen, Port 1883, ohne Anmeldung.
+Sol sendet nichts an die Anlage. Ins Internet geht es nur zu Open-Meteo und Tibber; aus dem Heimnetz nimmt es nur das Board an.
+
+Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen (das Fenster nennt sie), Port 1883, ohne Anmeldung.

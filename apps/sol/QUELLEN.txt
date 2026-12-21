@@ -1,7 +1,7 @@
 # Quellen von Sol
 
-Eigener Code (Zig): MQTT-Empfänger, Mitschnitt, Auswertung, Verlauf, Sonnenprognose, Verbindung zu
-Claude und Anzeige. Sol nutzt nur Systemaufrufe, keine C-Bibliothek. Die Verschlüsselung (TLS) für den
+Eigener Code (Zig): MQTT-Empfänger, Mitschnitt, Auswertung, Verlauf, Sonnenprognose, Strompreise,
+Verbindung zu Claude und Anzeige. Sol nutzt nur Systemaufrufe, keine C-Bibliothek. Die Verschlüsselung (TLS) für den
 Abruf der Prognose stammt aus der Zig-Standardbibliothek.
 
 Fremde Software, statisch im Programm:
@@ -12,3 +12,4 @@ Zur Laufzeit nutzt Sol keine Bibliotheken des Systems.
 
 Daten zur Laufzeit: Einstrahlung von Open-Meteo.com, Lizenz CC BY 4.0
 (https://open-meteo.com). Sol nennt die Quelle auf der Seite Prognose.
+Strompreise von Tibber (https://developer.tibber.com), mit dem Zugangsschlüssel des Nutzers.
