@@ -1,12 +1,14 @@
 Sol wertet eine Solaranlage mit Batteriespeicher auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway (ein Board am CAN-Bus des Wechselrichters) per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
 
-Ein Dienst nimmt die Werte an, auch ohne offenes Fenster. Das Fenster zeigt Netz, Haus, Batterie und PV.
+Ein Dienst nimmt die Werte an, auch ohne Fenster. Das Fenster zeigt Netz, Haus, Batterie und PV.
 
 Taste v: der Verlauf nach Jahren, Monaten und Tagen (Erzeugung, Verbrauch, Bezug, Einspeisung, Autarkie). Der Datenexport einer GridBox lässt sich einlesen.
 
-Taste p: die Sonnenprognose für drei Tage, mit Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der grob gerundete Standort. Standort und Dachflächen stehen in Einstellungen.txt in den Dokumenten.
+Taste p: die Sonnenprognose für drei Tage, mit Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der gerundete Standort.
 
-Taste t: die Strompreise von Tibber für heute und morgen. Der Zugangsschlüssel wird im Fenster eingegeben, bleibt auf dem Rechner und geht nur an Tibber.
+Taste t: die Strompreise von Tibber für heute und morgen. Der Zugangsschlüssel bleibt auf dem Rechner und geht nur an Tibber.
+
+Auf dem iPhone: Über den Fernzugriff von Saalburg zeigt eine Seite Werte, Report und Geräte – nur zum Ansehen.
 
 Claude kann Stand, Verlauf, Prognose und Preise abfragen – nur lesend.
 
