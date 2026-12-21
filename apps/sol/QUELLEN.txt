@@ -12,4 +12,6 @@ Zur Laufzeit nutzt Sol keine Bibliotheken des Systems.
 
 Daten zur Laufzeit: Einstrahlung von Open-Meteo.com, Lizenz CC BY 4.0
 (https://open-meteo.com). Sol nennt die Quelle auf der Seite Prognose.
+Ortssuche von Open-Meteo.com (geocoding-api.open-meteo.com), Ortsdaten von GeoNames
+(https://www.geonames.org), Lizenz CC BY 4.0.
 Strompreise von Tibber (https://developer.tibber.com), mit dem Zugangsschlüssel des Nutzers.
