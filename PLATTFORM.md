@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612212043.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1300,6 +1300,7 @@ nach dem Update.
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
 | 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
 | 202612212043 | Fernzugriff (Abschnitt 16): Anmeldung des Geräts und Cookies der Apps mit `SameSite=Lax` (vorher `Strict`; nach der Zertifikatswarnung oder einem Link aus einer anderen App stand „nicht gekoppelt“ bis zum Neuladen); POST/PUT/DELETE … nur von der eigenen Seite, auch nicht ohne `Origin`/`Sec-Fetch-Site`; Zertifizierungsstelle des Fernzugriffs nur für private Adressen (Namensbeschränkung), Profil zum Installieren auf dem iPhone. Apps brauchen dafür keine Mindestversion; wer auf GET etwas ändert, stellt auf POST um |
+| NEUE_VERSION | Testplatz (Abschnitt 15): Web-Test-Apps – `mcp tools/list` liefert die Werkzeuge der Browser-Steuerung (Antworten bis 6000 Byte statt still verworfen über 2 KB); die Browser-Steuerung ist frei, solange der Testplatz verbunden ist, damit gehen `mcp tools/call` und `tippen` mit der Passwortfeld-Prüfung. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1502,7 +1503,13 @@ abgelehnt; Argumente mit 4–8-stelligen Ziffernfolgen werden nicht übergeben (
 auch keine Eingabe in Passwort-/Code-Felder); in Antworten werden Bilder, Ton und
 Binärdaten entfernt (für Bilder `foto` benutzen), Werte unter `cookie`, `token`, `password`,
 `authorization`, `session` u. Ä. ersetzt und alle Texte gefiltert; was kein JSON ist, kommt
-nicht an.
+nicht an. Antworten gehen bis 6000 Byte hinaus (danach gekürzt mit Hinweis). Bei Web-Test-Apps
+ist der MCP-Server die Browser-Steuerung von Saalburg; sie ist frei, solange der Block den
+Testplatz damit verbindet (`mcp`, oder `tippen`/`taste` mit der Passwortfeld-Prüfung), danach
+wieder gesperrt – nur währenddessen sehen Seiten `navigator.webdriver = true`. Bis Saalburg
+NEUE_VERSION kam die Werkzeugliste (`mcp tools/list`, gut 3 KB) wie jede Antwort über 2 KB nicht
+an, und `tippen` in Web-Test-Apps scheiterte an der Prüfung („Prüfung nicht möglich“), solange die
+echte App gleicher Kennung nicht auf Steuerung „ja“ stand.
 
 **Anmeldung**: Je App stellt der Eigentümer eine Stufe ein.
 - *abgemeldet* (Standard): alles kommt beim Chat an.
