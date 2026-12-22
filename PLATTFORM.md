@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612212043.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -614,6 +614,18 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   bekommt keinen Zugang zu Bluetooth selbst (kein D-Bus, kein Koppeln). Die Loopback-Karte in
   der Geräteliste (bis Saalburg 202612011939 „Bluetooth“, ab 202612012354 „Weiche“) ist Teil
   dieses Wegs und nicht zum direkten Öffnen gedacht.
+- **Programme mit eigener glibc** (ab Saalburg NEUE_VERSION): Bringt eine App ihre glibc samt
+  alsa-lib (`libasound.so.2`) selbst mit – etwa ein eigenes Chromium für glibc oder Wine-Programme
+  –, öffnet auch sie einfach `default`: Saalburgs Standardgerät liegt als libc-unabhängiges Modul
+  im System und wird über `/etc/asound.conf` mit festem Pfad geladen; die alsa-lib der App liest
+  diese Datei wie die des Systems. Verzögerung und Stoppen (oben) gelten genauso. Die App braucht
+  dafür nur das Recht `ton`; nichts muss in ihr Paket, kein eigenes `~/.asoundrc`, kein
+  `ALSA_CONFIG_PATH`. Die alsa-lib der App muss `/usr/share/alsa/alsa.conf` als Konfiguration
+  nehmen (Vorgabe fast aller Distributionen). Davor kannte eine glibc-alsa-lib das Gerät nicht
+  („Unknown PCM saalburg“); als Behelf ging ein `~/.asoundrc` mit
+  `pcm.!default { type plug slave.pcm "saalburg_laut" }` – ohne Verzögerung hinter der Weiche und
+  ohne Stopp-Signal. Wer ältere Systeme unterstützt, behält den Behelf nur dort
+  (`saalburg_laut` ist ein interner Name und kann sich ändern).
 - **Lautstärke** regelt das System (Regler „Saalburg“, Tasten der Tastatur). Eine App sollte
   keine Hardware-Regler stellen.
 - **Aufnahme ist für alle gesperrt**, auch für Claude.
@@ -1300,6 +1312,7 @@ nach dem Update.
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
 | 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
 | 202612212043 | Fernzugriff (Abschnitt 16): Anmeldung des Geräts und Cookies der Apps mit `SameSite=Lax` (vorher `Strict`; nach der Zertifikatswarnung oder einem Link aus einer anderen App stand „nicht gekoppelt“ bis zum Neuladen); POST/PUT/DELETE … nur von der eigenen Seite, auch nicht ohne `Origin`/`Sec-Fetch-Site`; Zertifizierungsstelle des Fernzugriffs nur für private Adressen (Namensbeschränkung), Profil zum Installieren auf dem iPhone. Apps brauchen dafür keine Mindestversion; wer auf GET etwas ändert, stellt auf POST um |
+| NEUE_VERSION | Ton (Abschnitt 6): Programme mit eigener glibc und alsa-lib spielen über `default` mit Verzögerung und Stoppen wie alle (Standardgerät als libc-unabhängiges Modul, Pfad fest in `/etc/asound.conf`); der Behelf mit `~/.asoundrc` auf `saalburg_laut` ist nicht mehr nötig. Apps brauchen dafür keine Mindestversion; wer den Behelf weglässt, setzt `saalburg = NEUE_VERSION` |
 
 ---
 
