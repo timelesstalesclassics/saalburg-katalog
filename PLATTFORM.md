@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612212043.**
+**Stand: Saalburg 202612222018.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -140,7 +140,14 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
 Der Terminal-Emulator ist xterm-256color-kompatibel, genug für bash, nano, less und Claude Code:
 - 256 Farben und Truecolor, fett, kursiv, unterstrichen, invers, durchgestrichen;
 - zweiter Bildschirm und Verlauf;
-- breite Zeichen und Zeilenumbruch.
+- breite Zeichen und Zeilenumbruch;
+- Einfügen mit Bracketed Paste (Modus 2004): Saalburg setzt die Klammern `ESC[200~` … `ESC[201~`
+  nur, solange das Programm Zeichen für Zeichen liest (Terminal nicht im Zeilenmodus, also ohne
+  `ICANON`). Bleibt der Modus stehen, weil ein Programm endet, ohne ihn zurückzusetzen, und liest
+  danach eines im Zeilenmodus (Shell ohne Zeilen-Editor, `read`, ein Skript), kommt der Text ohne
+  Klammern an (ab Saalburg 202612222018; vorher mit, der erste und der letzte eingefügte Befehl
+  scheiterten). Programme, die den Modus selbst setzen (readline, Claude Code, nano, vim), merken
+  keinen Unterschied.
 
 Schließt der Nutzer das Fenster, bekommt das Programm `SIGHUP`.
 
@@ -213,6 +220,8 @@ saalburg speichern export.pdf "Export sichern" # Datei aus ~/Dokumente an einen 
 saalburg melden "Fertig" "Export abgeschlossen"
 saalburg drucken ~/Dokumente/bericht.pdf       # Recht drucken, Bestätigung am Bildschirm
 saalburg beschaeftigt an "Programm läuft"      # Recht unterbrechung_sperren (Abschnitt 8); aus: saalburg beschaeftigt aus
+saalburg link https://example.org/hilfe        # Leiste: ein Klick des Nutzers öffnet den Browser (ab 202612222018)
+xdg-open https://example.org/hilfe             # dasselbe (ab 202612222018); andere Ziele: Rückgabe 3
 notify-send "Titel" "Text"                     # geht als Meldung (Optionen werden übergangen)
 ```
 
@@ -220,6 +229,7 @@ notify-send "Titel" "Text"                     # geht als Meldung (Optionen werd
 import sys; sys.path.insert(0, "/usr/lib/osproto")
 import saalburg_dienst as sb   # oeffnen(titel), speichern(datei, titel), melden(titel, text), drucken(pfad),
                                # beschaeftigt(an, grund) – liefert bei an „HH:MM“ (gilt bis)
+                               # link(url) – True, wenn die Adresse auch in der Zwischenablage liegt
 ```
 
 Rückgabe von `saalburg`: 0 = OK (Pfad bzw. Ziel auf stdout), 1 = abgebrochen, 2 = Fehler
@@ -234,6 +244,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `RECHNEN_RECHNER`, `RECHNEN_STARTEN <json>`, `RECHNEN_STATUS [nr]`, `RECHNEN_ABHOLEN <nr>`, `RECHNEN_ABBRECHEN <nr>` (Mindestversion: Abschnitt 13) | Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – nur mit `auslagern = ja` und eingeschaltetem Recht (Abschnitt 20) | `OK <json>`, `NICHT_VERFUEGBAR <Grund>` oder `FEHLER …` |
 | `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
 | `LINK_OEFFNEN <url>` (ab Saalburg 202612141952) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn) – nur auf ausdrücklichen Wunsch des Nutzers in der App, nie automatisch beim Klick (Abschnitt 22). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
+| `LINK <url>` (ab Saalburg 202612222018) | Eine Webadresse für den Nutzer: Die Leiste zeigt „<App>: <Adresse> · im Browser öffnen“ (30 s); erst ein Klick des Nutzers darauf öffnet sie als neuen Tab im Browser von Saalburg. Hat die App gerade die Tastatur, liegt die Adresse zusätzlich in der Zwischenablage. Nur `http://`/`https://` ohne Leer- und Steuerzeichen, höchstens 8000 Zeichen; zählt wie `MELDEN` (höchstens eine je Sekunde). Auch für Test-Apps auf dem Testplatz | `OK kopiert`, `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
 - **Warten**: Öffnen und Speichern antworten erst, wenn der Nutzer gewählt hat (auch nach
@@ -614,6 +625,18 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
   bekommt keinen Zugang zu Bluetooth selbst (kein D-Bus, kein Koppeln). Die Loopback-Karte in
   der Geräteliste (bis Saalburg 202612011939 „Bluetooth“, ab 202612012354 „Weiche“) ist Teil
   dieses Wegs und nicht zum direkten Öffnen gedacht.
+- **Programme mit eigener glibc** (ab Saalburg 202612222018): Bringt eine App ihre glibc samt
+  alsa-lib (`libasound.so.2`) selbst mit – etwa ein eigenes Chromium für glibc oder Wine-Programme
+  –, öffnet auch sie einfach `default`: Saalburgs Standardgerät liegt als libc-unabhängiges Modul
+  im System und wird über `/etc/asound.conf` mit festem Pfad geladen; die alsa-lib der App liest
+  diese Datei wie die des Systems. Verzögerung und Stoppen (oben) gelten genauso. Die App braucht
+  dafür nur das Recht `ton`; nichts muss in ihr Paket, kein eigenes `~/.asoundrc`, kein
+  `ALSA_CONFIG_PATH`. Die alsa-lib der App muss `/usr/share/alsa/alsa.conf` als Konfiguration
+  nehmen (Vorgabe fast aller Distributionen). Davor kannte eine glibc-alsa-lib das Gerät nicht
+  („Unknown PCM saalburg“); als Behelf ging ein `~/.asoundrc` mit
+  `pcm.!default { type plug slave.pcm "saalburg_laut" }` – ohne Verzögerung hinter der Weiche und
+  ohne Stopp-Signal. Wer ältere Systeme unterstützt, behält den Behelf nur dort
+  (`saalburg_laut` ist ein interner Name und kann sich ändern).
 - **Lautstärke** regelt das System (Regler „Saalburg“, Tasten der Tastatur). Eine App sollte
   keine Hardware-Regler stellen.
 - **Aufnahme ist für alle gesperrt**, auch für Claude.
@@ -680,10 +703,10 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 
 | Ereignis | Was passiert | Was die App tun sollte |
 |---|---|---|
-| Start | Ladeanzeige („startet …“) bis zum ersten Fenster | schnell ein erstes Fenster zeigen |
+| Start | Ladeanzeige („startet …“) bis zum ersten Fenster. Ab Saalburg 202612222018: kommt nach 20 s kein Fenster und ist die App eingefroren oder rechnet seit 8 s nicht, steht dort „reagiert nicht · hier klicken: neu starten“ (Leiste: „App neu starten“); solange sie rechnet, bleibt es bei „startet …“ | schnell ein erstes Fenster zeigen; lange Vorbereitung (z. B. beim ersten Start) rechnend erledigen oder früh ein Fenster mit Fortschritt zeigen |
 | Unsichtbar seit 10 s | `cgroup.freeze`: keine Rechenzeit, Speicher bleibt | Zeitgeber und Netzverbindungen müssen ein Einfrieren überstehen |
 | Unsichtbar seit 2 min oder Speicher knapp | Speicher wird ausgelagert (`memory.reclaim`, verschlüsselte Auslagerung auf der SSD) | nichts, die Seiten kommen bei Bedarf zurück |
-| Wieder sichtbar | sofort aufgetaut | |
+| Wieder sichtbar | sofort aufgetaut. Ab Saalburg 202612222018: Wählt der Nutzer in der Übersicht den **App-Eintrag** einer App, die schon ein Fenster hat, das nicht zu sehen ist, kommt dieses Fenster zurück – es startet keine zweite Instanz. Jeder neue Prozess der App (Start, Link an den Browser) wird erst nach dem Auftauen gestartet | nach dem Auftauen zügig auf den Ping (`xdg_wm_base.ping`) antworten und neu zeichnen; wer 10 s nicht antwortet, bekommt in der Leiste „App neu starten“ (beendet nach einem Klick des Nutzers alle Prozesse der App hart, dann Neustart; nie angeboten, solange die App „nicht unterbrechen“ meldet) |
 | Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart | `close` beachten, Stand speichern, beenden |
 | Entfernen (Store-Seite³ oder `app entfernen`) | Der Nutzer wählt „Daten behalten“ (Standard) oder „Auch Daten löschen“. Läuft die App, wird sie vorher wie beim Schließen beendet (erst freundlich, nach 3 s hart); nach der Bestätigung am Bildschirm wird `/daten/apps/<kennung>` gelöscht, `$HOME` bleibt bzw. wird mit gelöscht | Daten so in `$HOME` ablegen, dass eine Neuinstallation sie wieder nutzen kann (Version mitspeichern, ältere Stände lesen können) |
 | Update der App (Store, Claude, `app installieren`, `app zurueck`; ab Saalburg 202612202249) | Läuft die App, enden ihre Fenster (erst freundlich; nach `schliessen_frist` ⁴ – ab 202612211731 ohne Angabe 10 s, davor 3 s hart – `SIGTERM`, 3 s später hart), der Dienst ebenso; dann startet der Dienst der neuen Fassung, danach öffnet das Fenster mit der neuen Fassung auf demselben Platz. Ausnahmen unten (Update ohne Rückfrage, „nicht unterbrechen“, Web-Apps) | Stand so in `$HOME` halten, dass die neue Fassung ihn übernimmt (alte Formate lesen können); auf `close`/`SIGTERM` speichern |
@@ -1101,8 +1124,15 @@ Laufzeit `chromium` (Abschnitt 21), wie bei den Web-Apps.
   auf den sichtbaren Tab; dazu `tabs`, `tab_wechseln`, `tab_neu`, `tab_schliessen`. Ab Saalburg
   202612072147 ohne Neustart (wie Web-Apps); davor kamen beim Neustart für die Steuerung alle
   Tabs wieder.
-- Apps können den Browser nicht aufrufen (kein `xdg-open`); Links für den Nutzer als Text
-  zeigen oder in die Zwischenablage legen.
+- **Links aus Apps** (ab Saalburg 202612222018): Apps starten keinen Browser, auch keinen in ihrer
+  eigenen Sandbox. `xdg-open <URL>` (Wine, GTK, Qt, Pythons `webbrowser` rufen es auf) und
+  `saalburg link <URL>` geben eine `http(s)`-Adresse an Saalburg (Dienst `LINK`, Abschnitt 3): Die
+  Leiste zeigt sie, ein Klick des Nutzers öffnet sie als neuen Tab im Browser; hat die App gerade
+  die Tastatur, liegt sie auch in der Zwischenablage. Andere Ziele (Dateien, `file:`, `mailto:`)
+  lehnt `xdg-open` mit Rückgabe 3 ab. Bis dahin startete `xdg-open` über xdg-utils ein Chromium mit
+  den Rechten der App (ohne Netzrecht: „ERR_INTERNET_DISCONNECTED“), ab Saalburg 202612062219 gab
+  es in Apps gar kein `xdg-open`. Wer ältere Systeme unterstützt, legt Links zusätzlich in die
+  Zwischenablage oder zeigt sie als Text.
 
 
 ---
@@ -1300,6 +1330,11 @@ nach dem Update.
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
 | 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
 | 202612212043 | Fernzugriff (Abschnitt 16): Anmeldung des Geräts und Cookies der Apps mit `SameSite=Lax` (vorher `Strict`; nach der Zertifikatswarnung oder einem Link aus einer anderen App stand „nicht gekoppelt“ bis zum Neuladen); POST/PUT/DELETE … nur von der eigenen Seite, auch nicht ohne `Origin`/`Sec-Fetch-Site`; Zertifizierungsstelle des Fernzugriffs nur für private Adressen (Namensbeschränkung), Profil zum Installieren auf dem iPhone. Apps brauchen dafür keine Mindestversion; wer auf GET etwas ändert, stellt auf POST um |
+| 202612222018 | Terminal (Abschnitt 2, Terminal-Apps): Einfügen mit Bracketed Paste nur noch mit Klammern, solange das Programm zeichenweise liest; ein stehen gebliebener Modus 2004 bringt Programmen im Zeilenmodus keine `ESC[200~`/`ESC[201~` mehr. Apps brauchen dafür keine Mindestversion |
+| 202612222018 | Links aus Apps (Abschnitte 3 und 10): `xdg-open` und `saalburg link <URL>` (Dienst `LINK`, Python `saalburg_dienst.link`) zeigen eine `http(s)`-Adresse in der Leiste, ein Klick des Nutzers öffnet sie im Browser von Saalburg; hat die App die Tastatur, liegt sie auch in der Zwischenablage. Kein Browser in der Sandbox der App; andere Ziele lehnt `xdg-open` ab (Rückgabe 3). Wer `saalburg link` direkt nutzt, setzt `saalburg = 202612222018`; `xdg-open` braucht keine Mindestversion |
+| 202612222018 | Testplatz (Abschnitt 15): `mcp`-Antworten bis 6000 Byte statt still verworfen über 2 KB – bei Web-Test-Apps liefert `mcp tools/list` jetzt die Werkzeuge der Browser-Steuerung. Apps brauchen dafür keine Mindestversion |
+| 202612222018 | Ton (Abschnitt 6): Programme mit eigener glibc und alsa-lib spielen über `default` mit Verzögerung und Stoppen wie alle (Standardgerät als libc-unabhängiges Modul, Pfad fest in `/etc/asound.conf`); der Behelf mit `~/.asoundrc` auf `saalburg_laut` ist nicht mehr nötig. Apps brauchen dafür keine Mindestversion; wer den Behelf weglässt, setzt `saalburg = 202612222018` |
+| 202612222018 | Lebenszyklus (Abschnitt 8): Der App-Eintrag in der Übersicht holt ein vorhandenes, nicht sichtbares Fenster der App zurück, statt eine zweite Instanz zu starten; vor jedem neuen Prozess einer eingefrorenen App taut Saalburg sie auf (vorher fror ein zweiter Start einer Web-App, deren Fenster nur in der Übersicht lag, sofort mit ein – „startet …“ ohne Ende). Hängt eine App beim Start oder antwortet ein sichtbares Fenster 10 s nicht auf den Ping: „reagiert nicht“ mit „App neu starten“. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1502,7 +1537,10 @@ abgelehnt; Argumente mit 4–8-stelligen Ziffernfolgen werden nicht übergeben (
 auch keine Eingabe in Passwort-/Code-Felder); in Antworten werden Bilder, Ton und
 Binärdaten entfernt (für Bilder `foto` benutzen), Werte unter `cookie`, `token`, `password`,
 `authorization`, `session` u. Ä. ersetzt und alle Texte gefiltert; was kein JSON ist, kommt
-nicht an.
+nicht an. Antworten gehen bis 6000 Byte hinaus (danach gekürzt mit Hinweis). Bei Web-Test-Apps
+ist der MCP-Server die Browser-Steuerung von Saalburg (Werkzeuge wie bei der Steuerung durch
+Claude, Abschnitt 9). Vor Saalburg 202612222018 kam jede Antwort über 2 KB nicht an – darunter die
+Werkzeugliste der Browser-Steuerung (`mcp tools/list`), vom Block kam nur „ok“.
 
 **Anmeldung**: Je App stellt der Eigentümer eine Stufe ein.
 - *abgemeldet* (Standard): alles kommt beim Chat an.
