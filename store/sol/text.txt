@@ -4,7 +4,7 @@ Ein Dienst nimmt die Werte an, auch ohne Fenster. Das Fenster:
 
 Zuhause: Solarstrom, Batterie, Haus, Strompreis von heute und morgen, Prognose für drei Tage, das Jahr.
 
-Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Bezug und Kosten. Der Export einer GridBox lässt sich einlesen.
+Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Bezug und Kosten. Der Export einer GridBox ist einlesbar.
 
 „Zahlen“ zeigt zu jedem Diagramm die Werte.
 
@@ -12,6 +12,8 @@ Die Prognose nutzt Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der ge
 
 iPhone (Seite über den Fernzugriff) und Claude (Stand, Verlauf, Prognose, Preise): nur lesend.
 
-Steuern (Erprobung): Auf Bestätigung am Bildschirm hebt Sol über das Board die Notstromreserve für eine gewählte Dauer an (bis 100 %); dann lädt das Gerät aus dem Netz. Danach stellt Sol sie selbst zurück. Das Board muss Schreiben selbst freigeben.
+Planer: schlägt vor, wann Laden aus dem Netz lohnt. Sendet nichts.
+
+Steuern (Erprobung): Nach Bestätigung am Bildschirm hebt Sol die Notstromreserve für eine Dauer an; das Gerät lädt aus dem Netz. Danach stellt Sol sie zurück. Das Board muss Schreiben freigeben.
 
 Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen (Seite Geräte nennt sie), Port 1883, ohne Anmeldung.
