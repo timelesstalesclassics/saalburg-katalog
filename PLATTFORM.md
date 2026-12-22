@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612212043.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -140,7 +140,14 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
 Der Terminal-Emulator ist xterm-256color-kompatibel, genug für bash, nano, less und Claude Code:
 - 256 Farben und Truecolor, fett, kursiv, unterstrichen, invers, durchgestrichen;
 - zweiter Bildschirm und Verlauf;
-- breite Zeichen und Zeilenumbruch.
+- breite Zeichen und Zeilenumbruch;
+- Einfügen mit Bracketed Paste (Modus 2004): Saalburg setzt die Klammern `ESC[200~` … `ESC[201~`
+  nur, solange das Programm Zeichen für Zeichen liest (Terminal nicht im Zeilenmodus, also ohne
+  `ICANON`). Bleibt der Modus stehen, weil ein Programm endet, ohne ihn zurückzusetzen, und liest
+  danach eines im Zeilenmodus (Shell ohne Zeilen-Editor, `read`, ein Skript), kommt der Text ohne
+  Klammern an (ab Saalburg NEUE_VERSION; vorher mit, der erste und der letzte eingefügte Befehl
+  scheiterten). Programme, die den Modus selbst setzen (readline, Claude Code, nano, vim), merken
+  keinen Unterschied.
 
 Schließt der Nutzer das Fenster, bekommt das Programm `SIGHUP`.
 
@@ -1300,6 +1307,7 @@ nach dem Update.
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
 | 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
 | 202612212043 | Fernzugriff (Abschnitt 16): Anmeldung des Geräts und Cookies der Apps mit `SameSite=Lax` (vorher `Strict`; nach der Zertifikatswarnung oder einem Link aus einer anderen App stand „nicht gekoppelt“ bis zum Neuladen); POST/PUT/DELETE … nur von der eigenen Seite, auch nicht ohne `Origin`/`Sec-Fetch-Site`; Zertifizierungsstelle des Fernzugriffs nur für private Adressen (Namensbeschränkung), Profil zum Installieren auf dem iPhone. Apps brauchen dafür keine Mindestversion; wer auf GET etwas ändert, stellt auf POST um |
+| NEUE_VERSION | Terminal (Abschnitt 2, Terminal-Apps): Einfügen mit Bracketed Paste nur noch mit Klammern, solange das Programm zeichenweise liest; ein stehen gebliebener Modus 2004 bringt Programmen im Zeilenmodus keine `ESC[200~`/`ESC[201~` mehr. Apps brauchen dafür keine Mindestversion |
 
 ---
 
