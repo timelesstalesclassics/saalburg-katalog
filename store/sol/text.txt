@@ -1,14 +1,12 @@
 Sol wertet eine Solaranlage mit Batterie auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway (Board am CAN-Bus) per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
 
-Ein Dienst nimmt die Werte an, auch ohne Fenster.
-
 Zuhause: Solarstrom, Batterie, Haus, Strompreis von heute und morgen, Prognose für drei Tage, das Jahr.
 
-Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Bezug und Kosten. Der Export einer GridBox ist einlesbar.
+Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Bezug und Kosten.
 
 Die Prognose nutzt Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der gerundete Standort. Preise von Tibber; der Schlüssel bleibt auf dem Rechner.
 
-iPhone (Seite über den Fernzugriff): nur lesend. Claude liest Stand, Verlauf, Prognose, Preise und kann einen Testplan einreichen; freigeben kann nur ein Mensch am Rechner. Bisher Trockenlauf.
+iPhone (Seite über den Fernzugriff): nur lesend. Claude liest Stand, Verlauf, Prognose, Preise und kann einen Testplan einreichen. Freigeben kann ihn nur ein Mensch: am Rechner oder in der Verwaltung der iPhone-Seite (heikler Bereich, je Gerät freizugeben). Bisher Trockenlauf.
 
 Planer: schlägt vor, wann Laden aus dem Netz lohnt. Sendet nichts.
 
