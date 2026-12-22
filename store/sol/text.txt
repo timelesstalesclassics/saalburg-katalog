@@ -1,21 +1,17 @@
-Sol wertet eine Solaranlage mit Batteriespeicher auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway (ein Board am CAN-Bus des Wechselrichters) per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
+Sol wertet eine Solaranlage mit Batterie auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway (Board am CAN-Bus) per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
 
 Ein Dienst nimmt die Werte an, auch ohne Fenster. Das Fenster:
 
-Zuhause: Solarstrom, Batterie, Haus, Strompreis von heute und morgen, Sonnenprognose für drei Tage, das Jahr nach Monaten.
+Zuhause: Solarstrom, Batterie, Haus, Strompreis von heute und morgen, Prognose für drei Tage, das Jahr.
 
-Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Netzbezug und Kosten. Der Export einer GridBox lässt sich einlesen.
+Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Bezug und Kosten. Der Export einer GridBox lässt sich einlesen.
 
-Geräte und Mehr: Wechselrichter, Batterie, Netz, Board, Einstellungen.
+„Zahlen“ zeigt zu jedem Diagramm die Werte.
 
-Der Knopf „Zahlen“ zeigt zu jedem Diagramm die Werte.
+Die Prognose nutzt Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der gerundete Standort. Preise von Tibber; der Schlüssel bleibt auf dem Rechner.
 
-Die Prognose nutzt Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der gerundete Standort. Die Preise kommen von Tibber; der Zugangsschlüssel bleibt auf dem Rechner.
+iPhone (Seite über den Fernzugriff) und Claude (Stand, Verlauf, Prognose, Preise): nur lesend.
 
-Auf dem iPhone zeigt eine Seite über den Fernzugriff dieselben Werte – nur zum Ansehen.
-
-Claude kann Stand, Verlauf, Prognose und Preise abfragen – nur lesend.
-
-Sol sendet nichts an die Anlage.
+Steuern (neu, zum Erproben): Auf Bestätigung am Bildschirm sendet Sol dem Board eines von vier festen Kommandos – Werte lesen, kurz aus dem Netz laden, 0 W halten, beenden. Das Board muss Schreiben selbst freigeben. Sonst geht nichts an die Anlage.
 
 Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen (Seite Geräte nennt sie), Port 1883, ohne Anmeldung.
