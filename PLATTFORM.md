@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612212043.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -213,6 +213,8 @@ saalburg speichern export.pdf "Export sichern" # Datei aus ~/Dokumente an einen 
 saalburg melden "Fertig" "Export abgeschlossen"
 saalburg drucken ~/Dokumente/bericht.pdf       # Recht drucken, Bestätigung am Bildschirm
 saalburg beschaeftigt an "Programm läuft"      # Recht unterbrechung_sperren (Abschnitt 8); aus: saalburg beschaeftigt aus
+saalburg link https://example.org/hilfe        # Leiste: ein Klick des Nutzers öffnet den Browser (ab NEUE_VERSION)
+xdg-open https://example.org/hilfe             # dasselbe (ab NEUE_VERSION); andere Ziele: Rückgabe 3
 notify-send "Titel" "Text"                     # geht als Meldung (Optionen werden übergangen)
 ```
 
@@ -220,6 +222,7 @@ notify-send "Titel" "Text"                     # geht als Meldung (Optionen werd
 import sys; sys.path.insert(0, "/usr/lib/osproto")
 import saalburg_dienst as sb   # oeffnen(titel), speichern(datei, titel), melden(titel, text), drucken(pfad),
                                # beschaeftigt(an, grund) – liefert bei an „HH:MM“ (gilt bis)
+                               # link(url) – True, wenn die Adresse auch in der Zwischenablage liegt
 ```
 
 Rückgabe von `saalburg`: 0 = OK (Pfad bzw. Ziel auf stdout), 1 = abgebrochen, 2 = Fehler
@@ -234,6 +237,7 @@ UTF-8-Zeile mit `\n`, die Antwort ist eine Zeile (`OK …`, `ABBRUCH`, `FEHLER <
 | `RECHNEN_RECHNER`, `RECHNEN_STARTEN <json>`, `RECHNEN_STATUS [nr]`, `RECHNEN_ABHOLEN <nr>`, `RECHNEN_ABBRECHEN <nr>` (Mindestversion: Abschnitt 13) | Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – nur mit `auslagern = ja` und eingeschaltetem Recht (Abschnitt 20) | `OK <json>`, `NICHT_VERFUEGBAR <Grund>` oder `FEHLER …` |
 | `BESCHAEFTIGT an <Grund>` / `BESCHAEFTIGT aus` (ab Saalburg 202611301537) | „gerade nicht unterbrechen“ melden bzw. aufheben – nur mit `unterbrechung_sperren = ja`, nur für die App selbst; erneutes `an` verlängert (Abschnitt 8) | `OK bis HH:MM`, `OK` oder `FEHLER …` |
 | `LINK_OEFFNEN <url>` (ab Saalburg 202612141952) | Einen Link im Browser von Saalburg öffnen (neuer Tab, Browser kommt nach vorn) – nur auf ausdrücklichen Wunsch des Nutzers in der App, nie automatisch beim Klick (Abschnitt 22). Nur `http://`/`https://` und nur eine Adresse, die der Nutzer in den letzten 2 Minuten in einer Webansicht dieser App geklickt hat (Abschnitt 22) – keine App öffnet so von sich aus Seiten | `OK` oder `FEHLER …` |
+| `LINK <url>` (ab Saalburg NEUE_VERSION) | Eine Webadresse für den Nutzer: Die Leiste zeigt „<App>: <Adresse> · im Browser öffnen“ (30 s); erst ein Klick des Nutzers darauf öffnet sie als neuen Tab im Browser von Saalburg. Hat die App gerade die Tastatur, liegt die Adresse zusätzlich in der Zwischenablage. Nur `http://`/`https://` ohne Leer- und Steuerzeichen, höchstens 8000 Zeichen; zählt wie `MELDEN` (höchstens eine je Sekunde). Auch für Test-Apps auf dem Testplatz | `OK kopiert`, `OK` oder `FEHLER …` |
 | `DRUCKEN <Name>` + Datei als Deskriptor (`SCM_RIGHTS`) | nur PDF, JPEG, PNG bis 100 MB, Recht `drucken`; der Nutzer bestätigt am Bildschirm (passt der Inhalt nicht zur Endung, gleich `FEHLER`, ohne Frage). Nimmt der Drucker das Format direkt an, geht die Datei unverändert hin; sonst wandelt Saalburg PDF und PNG in einem eingesperrten Prozess (ohne Netz, nur eigener Arbeitsordner, Zeit- und Speichergrenzen) in JPEG-Seiten um (300 dpi, höchstens 100 Seiten; ab Saalburg 202611241934, vorher Fehler). Geht die Umwandlung nicht, antwortet der Dienst mit `FEHLER`. | `OK`, `ABBRUCH` oder `FEHLER …` |
 
 - **Warten**: Öffnen und Speichern antworten erst, wenn der Nutzer gewählt hat (auch nach
@@ -1101,8 +1105,15 @@ Laufzeit `chromium` (Abschnitt 21), wie bei den Web-Apps.
   auf den sichtbaren Tab; dazu `tabs`, `tab_wechseln`, `tab_neu`, `tab_schliessen`. Ab Saalburg
   202612072147 ohne Neustart (wie Web-Apps); davor kamen beim Neustart für die Steuerung alle
   Tabs wieder.
-- Apps können den Browser nicht aufrufen (kein `xdg-open`); Links für den Nutzer als Text
-  zeigen oder in die Zwischenablage legen.
+- **Links aus Apps** (ab Saalburg NEUE_VERSION): Apps starten keinen Browser, auch keinen in ihrer
+  eigenen Sandbox. `xdg-open <URL>` (Wine, GTK, Qt, Pythons `webbrowser` rufen es auf) und
+  `saalburg link <URL>` geben eine `http(s)`-Adresse an Saalburg (Dienst `LINK`, Abschnitt 3): Die
+  Leiste zeigt sie, ein Klick des Nutzers öffnet sie als neuen Tab im Browser; hat die App gerade
+  die Tastatur, liegt sie auch in der Zwischenablage. Andere Ziele (Dateien, `file:`, `mailto:`)
+  lehnt `xdg-open` mit Rückgabe 3 ab. Bis dahin startete `xdg-open` über xdg-utils ein Chromium mit
+  den Rechten der App (ohne Netzrecht: „ERR_INTERNET_DISCONNECTED“), ab Saalburg 202612062219 gab
+  es in Apps gar kein `xdg-open`. Wer ältere Systeme unterstützt, legt Links zusätzlich in die
+  Zwischenablage oder zeigt sie als Text.
 
 
 ---
@@ -1300,6 +1311,7 @@ nach dem Update.
 | 202612202249 | Update einer laufenden App (Abschnitt 8): Fenster und Dienst der alten Fassung enden wie beim Entfernen, dann startet der Dienst der neuen Fassung, danach öffnet das Fenster auf demselben Platz (auch aus der wiederhergestellten Sitzung); Updates ohne Rückfrage warten, solange die App benutzt wird (Leiste „neu starten“); Web-Apps nur bei Änderungen, die beim Start gelten; Läufer-Apps starten mit der neuen Fassung neu (Abschnitt 18). `netz_eingang`: `SAALBURG_HEIMNETZ_ADRESSE` und `$XDG_RUNTIME_DIR/heimnetz-adresse` (Abschnitt 16). Installationsdialog bricht lange Zeilen um statt sie abzuschneiden. Apps brauchen dafür keine Mindestversion; wer die Heimnetz-Adresse braucht, setzt `saalburg = 202612202249` oder kommt ohne sie aus |
 | 202612211731 | Testplatz (Abschnitt 15): Test-Apps mit `netz_internet` bekommen denselben Proxy mit derselben Namensliste wie eine echte Installation; `netz_eingang` gilt dort nicht, die Antwort auf `installieren` sagt es. Update einer laufenden App (Abschnitt 8): Zeit zum Speichern `schliessen_frist`, ohne Angabe 10 s (Entfernen unverändert); Fenster, die nur in der Übersicht lagen, öffnen wieder dort. Bestätigungsdialog: „Bestätigen“ wirkt in geblätterten Dialogen erst, wenn das Ende zu sehen war. Fernzugriff (Abschnitt 16): Adressen im Heimnetz statt Raumadressen, Kopplung und Zertifikat über Neustarts stabil. Apps brauchen dafür keine Mindestversion |
 | 202612212043 | Fernzugriff (Abschnitt 16): Anmeldung des Geräts und Cookies der Apps mit `SameSite=Lax` (vorher `Strict`; nach der Zertifikatswarnung oder einem Link aus einer anderen App stand „nicht gekoppelt“ bis zum Neuladen); POST/PUT/DELETE … nur von der eigenen Seite, auch nicht ohne `Origin`/`Sec-Fetch-Site`; Zertifizierungsstelle des Fernzugriffs nur für private Adressen (Namensbeschränkung), Profil zum Installieren auf dem iPhone. Apps brauchen dafür keine Mindestversion; wer auf GET etwas ändert, stellt auf POST um |
+| NEUE_VERSION | Links aus Apps (Abschnitte 3 und 10): `xdg-open` und `saalburg link <URL>` (Dienst `LINK`, Python `saalburg_dienst.link`) zeigen eine `http(s)`-Adresse in der Leiste, ein Klick des Nutzers öffnet sie im Browser von Saalburg; hat die App die Tastatur, liegt sie auch in der Zwischenablage. Kein Browser in der Sandbox der App; andere Ziele lehnt `xdg-open` ab (Rückgabe 3). Wer `saalburg link` direkt nutzt, setzt `saalburg = NEUE_VERSION`; `xdg-open` braucht keine Mindestversion |
 
 ---
 
