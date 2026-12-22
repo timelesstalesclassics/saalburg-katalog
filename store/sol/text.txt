@@ -12,6 +12,6 @@ Die Prognose nutzt Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der ge
 
 iPhone (Seite über den Fernzugriff) und Claude (Stand, Verlauf, Prognose, Preise): nur lesend.
 
-Steuern (neu, zum Erproben): Auf Bestätigung am Bildschirm sendet Sol dem Board eines von vier festen Kommandos – Werte lesen, kurz aus dem Netz laden, 0 W halten, beenden. Das Board muss Schreiben selbst freigeben. Sonst geht nichts an die Anlage.
+Steuern (Erprobung): Auf Bestätigung am Bildschirm setzt Sol über das Board die Notstromreserve (20 bis 100 %). Liegt sie über dem Ladestand, lädt das Gerät aus dem Netz. Das Board muss Schreiben selbst freigeben. Sonst geht nichts an die Anlage.
 
 Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen (Seite Geräte nennt sie), Port 1883, ohne Anmeldung.
