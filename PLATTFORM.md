@@ -106,7 +106,8 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
   bleibt dann fest. GID wie UID.
 - **Zusatzgruppen**: `wayland` (9000), mit Recht `ton` zusätzlich `audio` (18), mit
   eingeschaltetem Recht `kvm` zusätzlich `kvm` (34, ab Saalburg 202611260908), mit
-  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg 202611302023). Mehr gibt
+  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg 202611302023), für Web-Apps
+  und mit `schluesseldienst = ja` zusätzlich `schluesselbus` (9012, ab Saalburg NEUE_VERSION). Mehr gibt
   es nicht: kein `video`, kein `input`.
 - **Arbeitsordner beim Start**: `$HOME`.
 - **Umgebung** (vollständig, sonst nichts):
@@ -127,6 +128,7 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
   | `SAALBURG_DIENST` | `/run/wayland/saalburg-dienst`: Dienst der Oberfläche (Öffnen, Speichern, Meldungen, Drucken, siehe 3) ¹ |
   | `SAALBURG_APP_SOCKET` | `$XDG_RUNTIME_DIR/app.sock`: Kanal zwischen laufender App und ihrem MCP-Server (siehe 9) ¹ |
   | `SAALBURG_WERKZEUG_<KENNUNG>` | nur mit `werkzeuge = …`: Ordner der genutzten Version der Werkzeug-App, z. B. `SAALBURG_WERKZEUG_ZIG=/daten/apps/zig/1.1` (Kennung groß, `-` wird `_`; Abschnitt 19, ab Saalburg 202611261611) |
+  | `DBUS_SESSION_BUS_ADDRESS` | nur mit `schluesseldienst = ja`: `unix:path=/run/schluessel/bus` (Schlüsseldienst, Abschnitt 10; ab Saalburg NEUE_VERSION) |
 
   ¹ ab Saalburg 202611230126 (Abschnitt 13); vorher `TMPDIR=/daten/appdaten/<kennung>/tmp`.
 
@@ -176,6 +178,7 @@ Landlock sperrt alles, was nicht ausdrücklich freigegeben ist:
 | `/dev/snd`, `/daten/system/ton` | nur mit Recht `ton` (siehe 6) |
 | `/dev/kvm` | nur mit eingeschaltetem Recht `kvm` (Abschnitt 17, ab Saalburg 202611260908); `/dev/kvm` gehört `root:kvm` mit `0660` |
 | `/dev/video*` (Kameras: `/dev/video0` … `/dev/video63`) | lesen, schreiben, ioctl nur mit eingeschaltetem Recht `kamera` (ab Saalburg 202611302023); die Knoten gehören `root:kamera` mit `0660`. Freigegeben sind die Knoten, die beim Start der App da sind: eine später eingesteckte Kamera sieht die App erst nach einem Neustart. `/sys/class/video4linux` ist wie ganz `/sys` lesbar. Nie: `/dev/media*` (nur root), `/dev/v4l-subdev*`, Mikrofon |
+| `/run/schluessel` (Schlüsseldienst) | nur Web-Apps und Programme mit `schluesseldienst = ja` (Abschnitt 10; ab Saalburg NEUE_VERSION, davor war der Socket für jede App erreichbar, aber nicht zugesagt) |
 | `ordner = /daten/x, /daten/y (lesen)` | schreiben bzw. lesen; nur unter `/daten`, nie unter `/daten/claude`, `/daten/system`, `/daten/appdaten`, `/daten/apps`; höchstens 4 |
 
 **Nicht** erreichbar sind unter anderem das `/tmp` des Systems, `/daten/claude`, die Daten
@@ -996,8 +999,9 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     einem neuen.
   - Der „Bus“ unter `/run/schluessel/bus` ist kein allgemeiner D-Bus: Er kennt nur den Secret
     Service (für jeden anderen Namen „nicht vorhanden“, also z. B. keine Benachrichtigungen
-    oder Portale) und leitet nichts zwischen Programmen weiter. Native Apps sollen ihn nicht
-    benutzen; eigene Geheimnisse legt eine App in ihrem `$HOME` ab.
+    oder Portale) und leitet nichts zwischen Programmen weiter. Native Apps erreichen ihn nur mit
+    `schluesseldienst = ja` (nächster Unterabschnitt); andere eigene Geheimnisse legt eine App in
+    ihrem `$HOME` ab.
   - Grenze: Wer die ganze Saalburg-Platte hat, hat auch die Geheimnisse (die Platte ist nicht
     verschlüsselt). Geschützt ist das Profil, wenn es allein kopiert wird, und vor anderen Apps.
 - **Flags, die Saalburg setzt**:
@@ -1089,6 +1093,65 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   - Keine Web-Benachrichtigungen ans System (Chromium kennt den Dienst nicht), kein
     Teilen-Dialog, keine Kamera, kein Mikrofon.
   - Keine Erweiterungen aus dem Web Store.
+
+### Schlüsseldienst für Programme mit eigenem Chromium (`schluesseldienst = ja`, ab Saalburg NEUE_VERSION)
+
+Ein natives Programm (`art = programm`), das sein eigenes Chromium mitbringt, bekommt mit
+`schluesseldienst = ja` denselben Schutz wie eine Web-App. Ohne ihn bleibt nur
+`--password-store=basic`: Cookies und Passwörter liegen dann als `v10` mit einem öffentlich bekannten
+Schlüssel im Profil, und wer das Profil kopiert, hat die Anmeldungen.
+
+**Was die App bekommt**
+- `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/schluessel/bus` und den Zugang zu diesem Socket (Gruppe
+  `schluesselbus`). Ohne die Angabe gibt es beides nicht (`EACCES`).
+- Ein eigenes Geheimnis. Der Dienst nimmt die UID, die der Kernel für die Verbindung meldet; was die
+  App selbst über sich angibt, zählt nicht. An das Geheimnis einer anderen App kommt sie nie.
+- **Lebenslauf**: Ein Update und das Entfernen ohne Daten behalten das Geheimnis, Entfernen mit Daten löscht es.
+  Eine Test-App (Abschnitt 15) hat ein eigenes, auch wenn dieselbe Kennung echt installiert ist.
+- **Dialog**: „Eigener Schlüssel (Schlüsseldienst)“. Bringt erst ein Update die Angabe mit, ist das ein
+  neues Recht, das der Nutzer am Bildschirm bestätigt. Einen Schalter in den Einstellungen gibt es
+  nicht: Ohne den Schlüssel wären die Anmeldungen im Profil verloren.
+
+**Was die App mitbringt**: `libdbus-1.so.3`, passend zu ihrer libc (Chromium ist dagegen gelinkt).
+`libsecret`, glib-Dienste oder ein D-Bus-Dienst sind nicht nötig. Voraussetzung ist ein Chromium, das
+den Secret Service selbst anspricht; geprüft ist Fassung 158, mit musl und mit glibc. Fassungen und andere
+Programme, die über `libsecret` gehen, funktionieren nicht: Der Dienst kennt nur den Weg von Chromium,
+Einträge anlegen oder ändern kann niemand.
+
+**Starten** – vor jedem Start zuerst der Umzug, dann Chromium:
+
+```sh
+#!/bin/sh
+# Noch ohne LD_LIBRARY_PATH: chromium-profil ist ein Programm des Systems (musl)
+PROFIL="$HOME/profil"                       # der Ordner aus --user-data-dir
+/usr/lib/osproto/chromium-profil schluessel "$PROFIL"
+[ $? = 3 ] && exit 1                        # nicht starten, siehe unten
+exec /daten/apps/<kennung>/aktuell/chrome --password-store=gnome-libsecret \
+     --user-data-dir="$PROFIL" …
+```
+
+- `chromium-profil schluessel <profil>` schlüsselt vorhandene `v10`-Einträge (Cookies, Passwörter,
+  Anmelde-Token) auf den Schlüssel der App um. Wer bisher mit `basic` lief, bleibt angemeldet. Der
+  Aufruf bleibt dauerhaft im Startweg: Ist der Dienst beim allerersten Start nicht da, schreibt Chromium `v10`,
+  und der nächste Start holt das nach.
+- Nur aufrufen, wenn mit diesem Profil **kein Chromium läuft** (ein zweiter Start, der nur das
+  offene Fenster holt, lässt ihn weg).
+- **Rückgabe 0**: starten. **Rückgabe 1**: Fehler, z. B. Profilordner nicht beschreibbar; ins
+  Protokoll schreiben, starten ist erlaubt.
+- **Rückgabe 3**: Der Dienst antwortet nicht (gewartet wird bis zu 20 s), das Profil hat aber schon
+  einen Schlüssel. **Chromium nicht starten**, auch nicht ersatzweise mit `basic`: Es könnte die
+  Anmeldungen nicht lesen und verwürfe sie. Saalburg meldet in der Leiste „Anmeldungen gesperrt“; hat
+  die App ein eigenes Fenster, zeigt sie dort dasselbe („Bitte Saalburg neu starten“). Nie das Profil
+  löschen.
+- `LD_LIBRARY_PATH` einer mitgebrachten glibc erst **nach** diesem Aufruf setzen (oder ihn mit
+  `env -u LD_LIBRARY_PATH` starten): Sonst lädt das Programm des Systems die falschen
+  Bibliotheken und startet nicht.
+- **Kein Weg zurück ohne neue Anmeldung**: Eine ältere Fassung der App mit `basic` kann `v11` nicht
+  lesen. Das gilt auch für `app zurueck`.
+- Prüfen: In `Default/Cookies` (SQLite) beginnt `encrypted_value` mit `v11`.
+
+In der `app.conf` dazu `saalburg = NEUE_VERSION`: Ältere Systeme kennen die Angabe nicht und lehnen das
+Paket ab.
 
 ### Mitgelieferter Browser (ab Saalburg 202611231841)
 
@@ -1335,6 +1398,7 @@ nach dem Update.
 | 202612222018 | Testplatz (Abschnitt 15): `mcp`-Antworten bis 6000 Byte statt still verworfen über 2 KB – bei Web-Test-Apps liefert `mcp tools/list` jetzt die Werkzeuge der Browser-Steuerung. Apps brauchen dafür keine Mindestversion |
 | 202612222018 | Ton (Abschnitt 6): Programme mit eigener glibc und alsa-lib spielen über `default` mit Verzögerung und Stoppen wie alle (Standardgerät als libc-unabhängiges Modul, Pfad fest in `/etc/asound.conf`); der Behelf mit `~/.asoundrc` auf `saalburg_laut` ist nicht mehr nötig. Apps brauchen dafür keine Mindestversion; wer den Behelf weglässt, setzt `saalburg = 202612222018` |
 | 202612222018 | Lebenszyklus (Abschnitt 8): Der App-Eintrag in der Übersicht holt ein vorhandenes, nicht sichtbares Fenster der App zurück, statt eine zweite Instanz zu starten; vor jedem neuen Prozess einer eingefrorenen App taut Saalburg sie auf (vorher fror ein zweiter Start einer Web-App, deren Fenster nur in der Übersicht lag, sofort mit ein – „startet …“ ohne Ende). Hängt eine App beim Start oder antwortet ein sichtbares Fenster 10 s nicht auf den Ping: „reagiert nicht“ mit „App neu starten“. Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Schlüsseldienst für Programme mit eigenem Chromium (Abschnitt 10): app.conf `schluesseldienst = ja` (nur `art = programm`, steht im Installationsdialog) gibt `DBUS_SESSION_BUS_ADDRESS` und ein eigenes Geheimnis für `--password-store=gnome-libsecret`; Umzug alter Profile mit `/usr/lib/osproto/chromium-profil schluessel <profil>`. `/run/schluessel` ist nur noch für Web-Apps und Programme mit dieser Angabe erreichbar. Test-Apps: Entfernen mit Daten löscht auch ihr Geheimnis. Wer die Angabe nutzt, setzt `saalburg = NEUE_VERSION` |
 
 ---
 
