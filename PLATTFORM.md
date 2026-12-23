@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612222018.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -907,7 +907,21 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     Restzeit; ein Klick darauf beendet die Steuerung).
 - **Web-Apps** brauchen keinen eigenen Server, sie bekommen die Browser-Steuerung des Systems:
   - Werkzeuge: `seite_lesen`, `bildschirmfoto`, `klicken`, `eingeben`, `taste`, `oeffnen`,
-    `scrollen`, `warten`, `zurueck`, `javascript`;
+    `scrollen`, `warten`, `zurueck`, `javascript`, ab Saalburg NEUE_VERSION `datei_anhaengen`;
+  - **Dateien anhängen** (`datei_anhaengen`, ab Saalburg NEUE_VERSION): legt eine Datei aus den
+    Dokumenten der App in die Seite, ohne Dateidialog. `datei` ist der Name in den Dokumenten (vorher
+    `app datei kopieren claude:/<datei> app.<kennung>:/`), das Ziel wie bei `klicken` (`nr`,
+    `selektor`, `text` oder `x`/`y`): ein `<input type="file">` oder der Knopf, der sonst den Dateidialog
+    öffnet. Die Seite sieht dasselbe wie bei einer Auswahl durch den Nutzer (`change`, `files`);
+    abgeschickt ist damit nur, was die Seite von selbst hochlädt.
+    - Voraussetzung: der Schalter „Dokumente“ der App (Voreinstellung aus) und, bei „bei Bedarf“, eine
+      erteilte Steuerung. Schaltet der Nutzer „Dokumente“ aus, endet der laufende Server binnen
+      weniger Sekunden. Nach dem Einschalten verbindet sich Claude neu (`/mcp`).
+    - Nur echte Dateien in den Dokumenten: keine Links, nichts Verstecktes, kein `..`, keine absoluten
+      Pfade.
+    - Der Dateidialog für den Nutzer bleibt, wie er ist. Ziehen und Ablegen (Drop-Fläche ohne Dateifeld)
+      und `showOpenFilePicker()` bedient das Werkzeug nicht.
+    - Test-Apps auf dem Testplatz: nicht freigegeben, das Werkzeug meldet das.
   - **Hinweise für Claude** (ab Saalburg 202612151746): Eine Web-App kann im Paket die Datei
     `claude_hinweise.txt` mitbringen (`apps/<kennung>/claude_hinweise.txt` im Katalog), z. B.
     „Kaufen, bestellen, bezahlen: nie eigenständig, nur nachdem der Nutzer es im Chat
@@ -1335,6 +1349,7 @@ nach dem Update.
 | 202612222018 | Testplatz (Abschnitt 15): `mcp`-Antworten bis 6000 Byte statt still verworfen über 2 KB – bei Web-Test-Apps liefert `mcp tools/list` jetzt die Werkzeuge der Browser-Steuerung. Apps brauchen dafür keine Mindestversion |
 | 202612222018 | Ton (Abschnitt 6): Programme mit eigener glibc und alsa-lib spielen über `default` mit Verzögerung und Stoppen wie alle (Standardgerät als libc-unabhängiges Modul, Pfad fest in `/etc/asound.conf`); der Behelf mit `~/.asoundrc` auf `saalburg_laut` ist nicht mehr nötig. Apps brauchen dafür keine Mindestversion; wer den Behelf weglässt, setzt `saalburg = 202612222018` |
 | 202612222018 | Lebenszyklus (Abschnitt 8): Der App-Eintrag in der Übersicht holt ein vorhandenes, nicht sichtbares Fenster der App zurück, statt eine zweite Instanz zu starten; vor jedem neuen Prozess einer eingefrorenen App taut Saalburg sie auf (vorher fror ein zweiter Start einer Web-App, deren Fenster nur in der Übersicht lag, sofort mit ein – „startet …“ ohne Ende). Hängt eine App beim Start oder antwortet ein sichtbares Fenster 10 s nicht auf den Ping: „reagiert nicht“ mit „App neu starten“. Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Web-Apps (Abschnitt 9): neues Werkzeug `datei_anhaengen` der Browser-Steuerung – Claude legt eine Datei aus den Dokumenten der App in ein Dateifeld der Seite (nur mit dem Schalter „Dokumente“). Apps brauchen dafür keine Mindestversion |
 
 ---
 
