@@ -1,0 +1,16 @@
+Theatrum – Prime Video im eigenen Fenster für Saalburg
+
+Theatrum ist keine App von Amazon und keine von Google. Prime Video und Widevine sind Dienste
+bzw. Marken ihrer Inhaber.
+
+- Das Fenster zeigt nur Prime Video auf amazon.de und Amazons Anmeldung. Andere Adressen
+  erscheinen in Saalburgs Leiste („im Browser öffnen“).
+- Der Browser (Chromium für glibc aus Debian 13, siehe QUELLEN.txt) liegt im Paket und kommt
+  mit jedem Update der App neu. Er läuft in der Sandbox der App.
+- Widevine ist nicht enthalten. Theatrum lädt es nach „Ja“ von Google (update.googleapis.com,
+  dl.google.com), prüft SHA-256 und Googles Signaturen und legt es unter
+  $HOME/profil/WidevineCdm ab. Etwa einmal pro Woche sieht es nach einer neueren Version.
+- Passwörter speichert Theatrum nicht. Die Anmeldung (Cookies) bleibt im Profil der App.
+- Höchstens einmal am Tag sieht Theatrum bei deb.debian.org nach, ob es ein Sicherheitsupdate für
+  den Browser gibt, und warnt dann im Fenster.
+- Protokolle: theatrum.log und chromium.log im Datenordner.
