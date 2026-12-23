@@ -1114,7 +1114,7 @@ Schlüssel im Profil, und wer das Profil kopiert, hat die Anmeldungen.
 
 **Was die App mitbringt**: `libdbus-1.so.3`, passend zu ihrer libc (Chromium ist dagegen gelinkt).
 `libsecret`, glib-Dienste oder ein D-Bus-Dienst sind nicht nötig. Voraussetzung ist ein Chromium, das
-den Secret Service selbst anspricht; geprüft ist Fassung 158, mit musl und mit glibc. Fassungen und andere
+den Secret Service selbst anspricht; geprüft sind die Fassungen 156 und 158 mit glibc und 158 mit musl. Fassungen und andere
 Programme, die über `libsecret` gehen, funktionieren nicht: Der Dienst kennt nur den Weg von Chromium,
 Einträge anlegen oder ändern kann niemand.
 
@@ -1144,8 +1144,8 @@ exec /daten/apps/<kennung>/aktuell/chrome --password-store=gnome-libsecret \
   die App ein eigenes Fenster, zeigt sie dort dasselbe („Bitte Saalburg neu starten“). Nie das Profil
   löschen.
 - `LD_LIBRARY_PATH` einer mitgebrachten glibc erst **nach** diesem Aufruf setzen (oder ihn mit
-  `env -u LD_LIBRARY_PATH` starten): Sonst lädt das Programm des Systems die falschen
-  Bibliotheken und startet nicht.
+  `env -u LD_LIBRARY_PATH` starten): Liegt dort auch eine `libsqlite3.so.0` für glibc, lädt das
+  Programm des Systems diese und startet nicht (Rückgabe 127).
 - **Kein Weg zurück ohne neue Anmeldung**: Eine ältere Fassung der App mit `basic` kann `v11` nicht
   lesen. Das gilt auch für `app zurueck`.
 - Prüfen: In `Default/Cookies` (SQLite) beginnt `encrypted_value` mit `v11`.
