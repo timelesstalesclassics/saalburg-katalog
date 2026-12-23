@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612231849.**
+**Stand: Saalburg NEUE_VERSION.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -703,11 +703,11 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 
 | Ereignis | Was passiert | Was die App tun sollte |
 |---|---|---|
-| Start | Ladeanzeige („startet …“) bis zum ersten Fenster. Ab Saalburg 202612222018: kommt nach 20 s kein Fenster und ist die App eingefroren oder rechnet seit 8 s nicht, steht dort „reagiert nicht · hier klicken: neu starten“ (Leiste: „App neu starten“); solange sie rechnet, bleibt es bei „startet …“ | schnell ein erstes Fenster zeigen; lange Vorbereitung (z. B. beim ersten Start) rechnend erledigen oder früh ein Fenster mit Fortschritt zeigen |
+| Start | Ladeanzeige („startet …“) bis zum ersten Fenster. Ab Saalburg 202612222018: kommt nach 20 s kein Fenster und ist die App eingefroren oder rechnet seit 8 s nicht, steht dort „reagiert nicht · hier klicken: neu starten“ (Leiste: „App neu starten“); solange sie rechnet, bleibt es bei „startet …“. Ab Saalburg NEUE_VERSION: Endet die App, ohne ein Fenster gezeigt zu haben, steht nach 2 s „hat sich beendet, ohne ein Fenster zu zeigen · hier klicken: neu starten“ auf dem Platz, bis der Nutzer etwas tut (davor wurde er nach 60 s leer). Beendet sich die vorige Instanz noch, wartet der neue Start auf ihr Ende | schnell ein erstes Fenster zeigen; lange Vorbereitung (z. B. beim ersten Start) rechnend erledigen oder früh ein Fenster mit Fortschritt zeigen |
 | Unsichtbar seit 10 s | `cgroup.freeze`: keine Rechenzeit, Speicher bleibt | Zeitgeber und Netzverbindungen müssen ein Einfrieren überstehen |
 | Unsichtbar seit 2 min oder Speicher knapp | Speicher wird ausgelagert (`memory.reclaim`, verschlüsselte Auslagerung auf der SSD) | nichts, die Seiten kommen bei Bedarf zurück |
 | Wieder sichtbar | sofort aufgetaut. Ab Saalburg 202612222018: Wählt der Nutzer in der Übersicht den **App-Eintrag** einer App, die schon ein Fenster hat, das nicht zu sehen ist, kommt dieses Fenster zurück – es startet keine zweite Instanz. Jeder neue Prozess der App (Start, Link an den Browser) wird erst nach dem Auftauen gestartet | nach dem Auftauen zügig auf den Ping (`xdg_wm_base.ping`) antworten und neu zeichnen; wer 10 s nicht antwortet, bekommt in der Leiste „App neu starten“ (beendet nach einem Klick des Nutzers alle Prozesse der App hart, dann Neustart; nie angeboten, solange die App „nicht unterbrechen“ meldet) |
-| Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart | `close` beachten, Stand speichern, beenden |
+| Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart. Ein Dienst (`dienst`) läuft weiter. Ab Saalburg NEUE_VERSION: Der eigene MCP-Server zählt dabei nicht als laufende App; nach Entf bekommt auch er `SIGTERM` (nach 3 s hart) und darf sich für Claude danach neu starten. Öffnet der Nutzer die App gleich wieder, während ihr Fenster noch nachfragt, kommt nach 3 s dieses Fenster zurück | `close` beachten, Stand speichern, beenden |
 | Entfernen (Store-Seite³ oder `app entfernen`) | Der Nutzer wählt „Daten behalten“ (Standard) oder „Auch Daten löschen“. Läuft die App, wird sie vorher wie beim Schließen beendet (erst freundlich, nach 3 s hart); nach der Bestätigung am Bildschirm wird `/daten/apps/<kennung>` gelöscht, `$HOME` bleibt bzw. wird mit gelöscht | Daten so in `$HOME` ablegen, dass eine Neuinstallation sie wieder nutzen kann (Version mitspeichern, ältere Stände lesen können) |
 | Update der App (Store, Claude, `app installieren`, `app zurueck`; ab Saalburg 202612202249) | Läuft die App, enden ihre Fenster (erst freundlich; nach `schliessen_frist` ⁴ – ab 202612211731 ohne Angabe 10 s, davor 3 s hart – `SIGTERM`, 3 s später hart), der Dienst ebenso; dann startet der Dienst der neuen Fassung, danach öffnet das Fenster mit der neuen Fassung auf demselben Platz. Ausnahmen unten (Update ohne Rückfrage, „nicht unterbrechen“, Web-Apps) | Stand so in `$HOME` halten, dass die neue Fassung ihn übernimmt (alte Formate lesen können); auf `close`/`SIGTERM` speichern |
 | Ausschalten oder Neustart | `SIGTERM`, bis zu **12 s** Frist, danach hart. Mit `schliessen_frist` ⁴: zuerst `xdg_toplevel.close` an alle Fenster der App (unter Wine `WM_CLOSE`), `SIGTERM` erst nach der Frist; Saalburg wartet entsprechend länger | auf `SIGTERM` (bzw. `close`) speichern und enden |
@@ -747,8 +747,9 @@ schloss.
   Rechte, `aussehen.css`/`.js`, alle übrigen Angaben außer `version`, `name`, `beschreibung`,
   `symbol`, `farbe`, `reihe`, `kategorie`, `saalburg`; `claude_hinweise.txt` zählt nicht). Sonst
   läuft die App einfach weiter.
-- Ein MCP-Server, der ohne Fenster für Claude läuft, bleibt bis zum Ende seiner Verbindung bei der
-  alten Fassung. Test-Apps auf dem Testplatz sind nicht betroffen.
+- Ein MCP-Server der alten Fassung, auch ohne Fenster, endet ab Saalburg NEUE_VERSION mit dem Wechsel
+  (`SIGTERM`, nach 3 s hart); Claude verbindet sich mit der neuen neu. Davor blieb er bis zum Ende
+  seiner Verbindung bei der alten Fassung. Test-Apps auf dem Testplatz sind nicht betroffen.
 
 **Schließ-Frist** (`schliessen_frist = <Sekunden>`, 1–120, ab Saalburg 202611261611): für Apps,
 die beim Beenden aufräumen müssen und `SIGTERM` nicht als Bitte verstehen – z. B. Windows-
@@ -1350,6 +1351,7 @@ nach dem Update.
 | 202612222018 | Ton (Abschnitt 6): Programme mit eigener glibc und alsa-lib spielen über `default` mit Verzögerung und Stoppen wie alle (Standardgerät als libc-unabhängiges Modul, Pfad fest in `/etc/asound.conf`); der Behelf mit `~/.asoundrc` auf `saalburg_laut` ist nicht mehr nötig. Apps brauchen dafür keine Mindestversion; wer den Behelf weglässt, setzt `saalburg = 202612222018` |
 | 202612222018 | Lebenszyklus (Abschnitt 8): Der App-Eintrag in der Übersicht holt ein vorhandenes, nicht sichtbares Fenster der App zurück, statt eine zweite Instanz zu starten; vor jedem neuen Prozess einer eingefrorenen App taut Saalburg sie auf (vorher fror ein zweiter Start einer Web-App, deren Fenster nur in der Übersicht lag, sofort mit ein – „startet …“ ohne Ende). Hängt eine App beim Start oder antwortet ein sichtbares Fenster 10 s nicht auf den Ping: „reagiert nicht“ mit „App neu starten“. Apps brauchen dafür keine Mindestversion |
 | 202612231849 | Web-Apps (Abschnitt 9): neues Werkzeug `datei_anhaengen` der Browser-Steuerung – Claude legt eine Datei aus den Dokumenten der App in ein Dateifeld der Seite (nur mit dem Schalter „Dokumente“). Apps brauchen dafür keine Mindestversion |
+| NEUE_VERSION | Lebenszyklus (Abschnitt 8): Beenden und gleich wieder öffnen klappt auch, solange Claude mit der App verbunden ist (der MCP-Server hält sie nicht mehr offen, ein neuer Start wartet auf das Ende der vorigen Instanz); MCP-Server der alten Fassung enden beim Update; ein Start ohne Fenster hinterlässt eine Meldung mit „neu starten“. Endet ein MCP-Server bei „bei Bedarf“ mehrmals kurz nacheinander, verbindet sich Claude mit wachsendem Abstand und nach dem vierten Mal binnen einer Minute nicht mehr von selbst neu. Apps brauchen dafür keine Mindestversion |
 
 ---
 
