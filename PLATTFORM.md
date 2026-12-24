@@ -2178,6 +2178,16 @@ saalburg  = 202611261611
 "$SAALBURG_WERKZEUG_ZIG/zig/zig" build -Dtarget=x86_64-linux-musl   # Cache in $HOME/.cache/zig
 ```
 
+Zig-App ab Version 2.0 enthält zwei Fassungen; der bisherige Pfad behält seinen Compiler:
+
+| Pfad | Zig | Angabe |
+|---|---|---|
+| `$SAALBURG_WERKZEUG_ZIG/zig/zig` | 0.16.0 | `werkzeuge = zig >=1.1` (wie bisher, nichts zu ändern) |
+| `$SAALBURG_WERKZEUG_ZIG/zig-0.17/zig` | 0.17.1 | `werkzeuge = zig >=2.0` |
+
+Die Projektdatei `.zig-version` gilt nur im Terminal und in den MCP-Werkzeugen der Zig-App. Eine
+nutzende App wählt die Fassung über den Pfad.
+
 **Noch nicht**: ein Sysroot mit Kopfdateien des Systems (Wayland, EGL, GLES, ALSA) für native
 Apps auf dem Gerät. Bis dahin baut man native Apps mit `saalburg-test sysroot` auf dem Rechner.
 
