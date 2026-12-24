@@ -10,7 +10,9 @@ bzw. Marken ihrer Inhaber.
 - Widevine ist nicht enthalten. Theatrum lädt es nach „Ja“ von Google (update.googleapis.com,
   dl.google.com), prüft SHA-256 und Googles Signaturen und legt es unter
   $HOME/profil/WidevineCdm ab. Etwa einmal pro Woche sieht es nach einer neueren Version.
-- Passwörter speichert Theatrum nicht. Die Anmeldung (Cookies) bleibt im Profil der App.
+- Passwörter speichert Theatrum nicht. Die Anmeldung (Cookies) bleibt im Profil der App,
+  verschlüsselt mit einem eigenen Schlüssel von Saalburg. Eine ältere Fassung als 1.1 kann sie
+  danach nicht mehr lesen.
 - Höchstens einmal am Tag sieht Theatrum bei deb.debian.org nach, ob es ein Sicherheitsupdate für
   den Browser gibt, und warnt dann im Fenster.
 - Protokolle: theatrum.log und chromium.log im Datenordner.

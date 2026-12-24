@@ -37,6 +37,8 @@ import widevine  # noqa: E402
 
 HOME = os.environ["HOME"]
 PROFIL = os.path.join(HOME, "profil")
+HINWEIS_PROFIL = os.path.join(HOME, ".cache", "hinweis-profil")  # leer, nur für hinweis.html
+SCHLUESSEL = "/usr/lib/osproto/chromium-profil"  # Programm von Saalburg (musl)
 GLIBC = os.path.join(PAKET, "glibc")
 CHROMIUM = os.path.join(PAKET, "chromium", "chromium")
 WIDEVINE_PRUEFEN = 7 * 86400  # so oft nach einer neuen Widevine-Version sehen
@@ -124,9 +126,27 @@ def saalburg(*args):
         pass
 
 
+def schluessel_bereit():
+    """Vor jedem Start von Chromium mit PROFIL, solange keines damit läuft: Saalburg schlüsselt
+    vorhandene Anmeldungen auf den eigenen Schlüssel der App um (PLATTFORM.md, Abschnitt 10).
+    False: Chromium darf mit diesem Profil nicht starten, es würde die Anmeldungen verwerfen."""
+    try:
+        # Umgebung der App, ohne das LD_LIBRARY_PATH aus umgebung(): das Programm ist aus dem System.
+        e = {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}
+        rc = subprocess.run([SCHLUESSEL, "schluessel", PROFIL], env=e, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode
+    except OSError as f:
+        log(f"Schlüsseldienst: {type(f).__name__}")
+        return False
+    if rc:
+        log(f"Schlüsseldienst: Rückgabe {rc}")
+    return rc in (0, 1)  # 1: Umzug ging nicht, starten ist trotzdem erlaubt
+
+
 def umgebung():
     behalten = ("HOME", "USER", "LOGNAME", "XDG_RUNTIME_DIR", "TMPDIR", "PATH", "TZ",
-                "WAYLAND_DISPLAY")
+                "WAYLAND_DISPLAY",
+                "DBUS_SESSION_BUS_ADDRESS")  # nur der Schlüsseldienst, kein allgemeiner D-Bus
     e = {k: os.environ[k] for k in behalten if k in os.environ}
     e.update({
         "LD_LIBRARY_PATH": f"{GLIBC}/lib",
@@ -140,14 +160,14 @@ def umgebung():
         "XDG_CONFIG_HOME": f"{HOME}/.config",
         "XDG_CACHE_HOME": f"{HOME}/.cache",
         "LANG": "C.UTF-8", "LANGUAGE": "de",
-        "DBUS_SESSION_BUS_ADDRESS": "disabled:",  # Saalburg hat keinen D-Bus
     })
     return e
 
 
 def einstellungen_schreiben(skalierung):
-    """Einstellungen im Profil: Rahmen von Saalburg, keine Passwörter speichern (native Apps
-    haben keinen Schlüsseldienst), keine Frage nach der letzten Sitzung, Zoom wie Saalburg."""
+    """Einstellungen im Profil: Rahmen von Saalburg, keine Passwörter speichern (Theatrum braucht
+    nur Cookies, die der Schlüsseldienst schützt), keine Frage nach der letzten Sitzung, Zoom wie
+    Saalburg."""
     ordner = os.path.join(PROFIL, "Default")
     os.makedirs(ordner, mode=0o700, exist_ok=True)
     pfad = os.path.join(ordner, "Preferences")
@@ -185,10 +205,16 @@ def einstellungen_schreiben(skalierung):
     os.replace(neu, pfad)
 
 
+def eigene_seite(name, farben):
+    with open(os.path.join(PAKET, name), encoding="utf-8") as f:
+        seite = string.Template(f.read()).substitute(farben)
+    return "data:text/html;charset=utf-8;base64," + base64.b64encode(seite.encode()).decode()
+
+
 class Fenster:
     """Ein Chromium-Lauf mit genau einem Fenster."""
 
-    def __init__(self, url, frei=False):
+    def __init__(self, url, frei=False, profil=PROFIL):
         self.frei = frei              # Theatrums eigene Seite: keine Adressprüfung nötig
         self.haupt = None             # Sitzung der Hauptseite
         self.haupt_ziel = None
@@ -199,19 +225,28 @@ class Fenster:
         self._gesteuert = False
         self.neuer_browser = None
         self._ziel = url
-        args = [CHROMIUM, f"--app={LEER if frei else url}", f"--user-data-dir={PROFIL}",
+        args = [CHROMIUM, f"--app={LEER if frei else url}", f"--user-data-dir={profil}",
                 "--ozone-platform=wayland", "--class=theatrum",
                 "--remote-debugging-pipe", "--disable-blink-features=AutomationControlled",
                 "--no-first-run", "--no-default-browser-check", "--hide-crash-restore-bubble",
                 "--disable-component-update", "--disable-background-networking",
-                "--disable-breakpad", "--disable-sync", "--password-store=basic",
+                "--disable-breakpad", "--disable-sync",
+                "--password-store=" + ("gnome-libsecret" if profil == PROFIL else "basic"),
                 "--lang=de", "--force-dark-mode",
                 "--disable-features=Translate,MediaRouter,DbusSecretPortal,Vulkan,GlobalMediaControls"]
-        self.b = cdp.Browser(args, umgebung(), _protokoll("chromium.log"), self._ereignis)
+        env = umgebung()
+        if profil != PROFIL:
+            # Hängt der Schlüsseldienst, würde sonst auch das Hinweisfenster auf ihn warten.
+            env["DBUS_SESSION_BUS_ADDRESS"] = "disabled:"
+        self.b = cdp.Browser(args, env, _protokoll("chromium.log"), self._ereignis)
         # Neue Seiten hält Chromium an, bis Theatrum ihre Schranke gesetzt hat.
-        self.b.rufen("Target.setAutoAttach", {
-            "autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True,
-            "filter": [{"type": "page"}]}, zeit=60)
+        try:
+            self.b.rufen("Target.setAutoAttach", {
+                "autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True,
+                "filter": [{"type": "page"}]}, zeit=60)
+        except cdp.CdpFehler:
+            self.beenden(0)  # sonst bliebe ein hängender Browser ohne Theatrum zurück
+            raise
         threading.Thread(target=self._erste_seite, daemon=True).start()
 
     def _erste_seite(self):
@@ -436,12 +471,17 @@ class Theatrum:
                 log(f"Warnung nicht gezeigt: {e}")
             saalburg("melden", "Theatrum", f"Sicherheitsupdate für den Browser: {neue}")
 
+    def gesperrt(self, farben):
+        """Kein Schlüssel, also kein Chromium mit PROFIL: Hinweis in einem leeren Profil zeigen,
+        bis der Nutzer das Fenster schließt."""
+        saalburg("melden", "Theatrum", "Anmeldungen gesperrt. Bitte Saalburg neu starten.")
+        os.makedirs(HINWEIS_PROFIL, mode=0o700, exist_ok=True)
+        self.fenster = Fenster(eigene_seite("hinweis.html", farben), frei=True, profil=HINWEIS_PROFIL)
+        self.fenster.b.prozess.wait()
+
     def frage(self, farben):
         """„Widevine herunterladen?“ – False, wenn der Nutzer das Fenster schließt."""
-        with open(os.path.join(PAKET, "frage.html"), encoding="utf-8") as f:
-            seite = string.Template(f.read()).substitute(farben)
-        url = "data:text/html;charset=utf-8;base64," + base64.b64encode(seite.encode()).decode()
-        f = self.fenster = Fenster(url, frei=True)
+        f = self.fenster = Fenster(eigene_seite("frage.html", farben), frei=True)
         antwort = None
         while antwort not in ("ja", "nein"):
             if f.b.zu or f.b.prozess.poll() is not None:
@@ -575,10 +615,16 @@ class Theatrum:
         self.dienst()
         log(f"Start, Chromium {version_chromium()}")
         widevine.aufraeumen(PROFIL)
+        if not schluessel_bereit():
+            self.gesperrt(farben)
+            return
         if not widevine.installiert(PROFIL):
             if not self.frage(farben):
                 return
             einstellungen_schreiben(aussehen.skalierung(farben))
+            if not schluessel_bereit():
+                self.gesperrt(farben)
+                return
         else:
             threading.Thread(target=self.widevine_auffrischen, daemon=True).start()
         self.fenster = Fenster(adressen.START)
