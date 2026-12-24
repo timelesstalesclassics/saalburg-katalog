@@ -1,15 +1,17 @@
 Sol wertet eine Solaranlage mit Batterie auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway (Board am CAN-Bus) per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
 
-Zuhause: Solarstrom, Batterie, Haus, Strompreis von heute und morgen, Prognose für drei Tage, das Jahr.
+Zuhause: Solarstrom, Batterie, Haus, Strompreise, Prognose für drei Tage, das Jahr.
 
-Report: Tag, Woche, Monat oder Jahr mit Erzeugung, Verbrauch, Bezug und Kosten.
+Report: Tag, Woche, Monat, Jahr mit Erzeugung, Verbrauch, Bezug und Kosten.
+
+Abrechnung: Hochrechnung des Monats, Tibbers Monatswerte, Ersparnis durch den Planer.
 
 Die Prognose nutzt Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der gerundete Standort. Preise von Tibber; der Schlüssel bleibt auf dem Rechner.
 
-iPhone und PC (Seite über den Fernzugriff): nur lesend. Claude liest Stand, Verlauf, Prognose, Preise und kann einen Testplan einreichen. Freigeben kann ihn nur ein Mensch: am Rechner oder in der Verwaltung der iPhone-Seite (je Gerät freizugeben). Ohne „schreiben = ja“ im Plan: Trockenlauf.
+iPhone und PC (Seite über den Fernzugriff): Anzeige nur lesend. Einstellen, Reserve anheben, Freigaben: in der Verwaltung, nur von freigegebenen Geräten. Claude liest mit und kann Testpläne einreichen; freigeben kann nur ein Mensch.
 
-Planer: schlägt vor, wann Laden aus dem Netz lohnt.
+Planer: schlägt vor, wann Laden aus dem Netz lohnt; übernehmen kann nur ein Mensch.
 
-Steuern (Erprobung): Nach Bestätigung am Bildschirm hebt Sol die Notstromreserve für eine Dauer an; das Gerät lädt aus dem Netz. Danach stellt Sol sie zurück.
+Steuern (Erprobung): Nach Bestätigung hebt Sol die Notstromreserve für eine Dauer an (das Gerät lädt aus dem Netz) und stellt sie danach zurück.
 
-Einrichten: im Board als MQTT-Server die Adresse dieses Rechners eintragen (Seite Geräte nennt sie), Port 1883, ohne Anmeldung.
+Einrichten: im Board als MQTT-Server diesen Rechner eintragen (Adresse: Seite Geräte), Port 1883, ohne Anmeldung.

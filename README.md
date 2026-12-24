@@ -83,6 +83,10 @@ Abschnitt 4),
 Chromium-Ansicht im eigenen Fenster zeigen, ohne Skripte, Cookies und Netz; aus, bis der Nutzer es
 in den Einstellungen einschaltet; erst ab der Version in `PLATTFORM.md` Abschnitt 22, Baustein
 `beispiele/saalburg_webansicht.zig`),
+`schluesseldienst = ja` (nur `art = programm`, für Programme mit eigenem Chromium: eigener
+Schlüssel vom Schlüsseldienst des Systems, damit Cookies und Passwörter nicht mit Chromiums festem
+Schlüssel im Profil liegen; steht im Installationsdialog; siehe `PLATTFORM.md` Abschnitt 10,
+Mindestversion dort),
 `auslagern = ja` (darf Rechenarbeit an einen gekoppelten Saalburg-Rechner geben – ein Programm
 aus dem eigenen Paket, Dateien aus Paket und Datenordner, Ergebnis zurück in den Datenordner;
 aus, bis der Nutzer es in den Einstellungen einschaltet; siehe `PLATTFORM.md` Abschnitt 20,
