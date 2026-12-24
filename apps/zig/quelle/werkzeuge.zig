@@ -36,6 +36,9 @@ const ANLEITUNG = std.fmt.comptimePrint(
     \\   (das Ausführbar-Bit geht beim Kopieren verloren: danach `chmod +x`).
     \\Zig-Fassung: Ein Projekt legt sie mit einer Datei .zig-version fest (eine Zeile, z. B. {1s};
     \\gilt auch für Unterordner). Die Angabe version="{1s}" geht vor, ohne beides gilt {0s}.
+    \\Der erste Aufruf von init oder build mit {0s} dauert deutlich länger und zeigt dabei nichts an:
+    \\Zig übersetzt dann einmal sein Build-System (ebenso nach cache_leeren mit alles=true). Nicht
+    \\abbrechen, sonst beginnt es von vorn.
     \\Neues Projekt direkt hier: `zig` mit argumente=["init"], ordner="<name>".
     \\Abhängigkeiten mit url in build.zig.zon lädt Zig hier nicht (kein Netz): als .path-Abhängigkeit
     \\ins Projekt legen. Caches liegen außerhalb der Dokumente (cache_leeren gibt Platz frei).

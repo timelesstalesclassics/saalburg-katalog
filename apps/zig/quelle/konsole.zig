@@ -80,7 +80,8 @@ pub fn starten(a: sys.Allocator, umgebung: sys.Umgebung) !u8 {
         \\  {[akzent]s}zig-0.16{[grau]s} / {[akzent]s}zig-0.17{[grau]s}     genau diese Fassung
         \\  {[akzent]s}echo 0.16.0 > .zig-version{[grau]s}   Fassung für diesen Ordner festlegen
         \\
-        \\{[text]s}Für Saalburg-Apps: {[akzent]s}-Dtarget=x86_64-linux-musl -Dcpu=x86_64_v2{[text]s}
+        \\{[text]s}Der erste Aufruf von zig init oder zig build dauert deutlich länger (Zig übersetzt sein Build-System).
+        \\Für Saalburg-Apps: {[akzent]s}-Dtarget=x86_64-linux-musl -Dcpu=x86_64_v2{[text]s}
         \\Claude baut über die Verbindung der App (Einstellungen → Steuerung durch Claude).
         \\Kein Internet: Abhängigkeiten als .path ins Projekt legen.  {[grau]s}exit beendet.{[aus]s}
         \\

@@ -166,18 +166,18 @@ class TestZig(unittest.TestCase):
         """Neues Projekt mit build.zig und eine einzelne Datei, beide mit dieser Fassung"""
         kurz = fassung.replace(".", "")
         p = f"{self.projekt}/p{kurz}"
-        self.gut("zig", argumente=["init"], ordner=p, version=fassung)
+        self.gut("zig", argumente=["init"], ordner=p, version=fassung, zeitlimit_s=3600)
         self.datei(f"p{kurz}/.zig-version", fassung + "\n")
-        text = self.gut("zig_bauen", projekt=p, ziel="saalburg", optimierung="ReleaseSafe", zeitlimit_s=1800)
+        text = self.gut("zig_bauen", projekt=p, ziel="saalburg", optimierung="ReleaseSafe", zeitlimit_s=3600)
         self.assertIn("zig-out/bin/", text)
         self.assertIn(f"Zig {fassung}", text)
         self.gut("programm_ausfuehren", projekt=p, zeitlimit_s=60)
-        self.gut("zig_test", projekt=p, zeitlimit_s=1800)
+        self.gut("zig_test", projekt=p, zeitlimit_s=3600)
         d = self.datei(f"d{kurz}/hallo.zig", HALLO)
         self.gut("zig_fmt", projekt=d, version=fassung)
-        self.gut("zig_bauen", projekt=d, version=fassung, zeitlimit_s=1800)
+        self.gut("zig_bauen", projekt=d, version=fassung, zeitlimit_s=3600)
         self.assertIn(f"Hallo, Saalburg! Zig {fassung}", self.gut("programm_ausfuehren", projekt=f"{self.projekt}/d{kurz}"))
-        self.gut("zig_test", projekt=d, version=fassung, filter="addieren", zeitlimit_s=1800)
+        self.gut("zig_test", projekt=d, version=fassung, filter="addieren", zeitlimit_s=3600)
         kaputt = self.datei(f"d{kurz}/kaputt.zig", "pub fn main() void { undefinierter_name(); }\n")
         self.assertIn("undefinierter_name", self.schlecht("zig_bauen", projekt=kaputt, version=fassung))
         # keine Caches in den Dokumenten

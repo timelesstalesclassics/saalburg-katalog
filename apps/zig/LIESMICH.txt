@@ -13,6 +13,8 @@ Fassung wählen
                Sie gilt auch für alle Unterordner; „#“ beginnt einen Kommentar.
     Terminal:  zig nimmt die Fassung des Projekts, sonst 0.17.1; zig-0.16 und zig-0.17 genau diese.
     Claude:    Angabe version der Werkzeuge; sie geht vor der Datei.
+    Erster Aufruf: zig init und zig build übersetzen mit 0.17.1 einmal das Build-System von Zig. Das
+               dauert deutlich länger und zeigt nichts an; danach liegt es im Cache.
     Eine Fassung, die es hier nicht gibt, ist ein Fehler, kein stiller Wechsel.
 
 Zig in anderen Apps (Werkzeug-App, werkzeug = ja)
