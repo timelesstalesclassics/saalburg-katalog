@@ -1,9 +1,9 @@
 OSKAT1
 schluessel: saalburg-katalog
-signatur: bb3be6eae7efd58a38a6acc9f75935d8a9bf9c1d7fb93c91c31407ec026e786527d3f52430427725b8d11d6c0764a685d578a4403e34a8d070a321f8553d8a03
+signatur: cdb6025c34e74d2ad800073a4744dcdee03b9c7d8ca69d4b1b9a05ac79c8561fc882e93da042d9247d509d51ee04ee135b64414b45487147523edd12d6948003
 
 katalog = Saalburg-Apps
-stand = 001798092366
+stand = 001798096430
 app = amazon|1.1|Amazon|2224|d05480f886d875c7cd8ffb39d19fc7bfc4f4ce2fe34b8e32e56f8f62d01f8f7c|pakete/amazon-1.1.osapp|Amazon.de im eigenen Fenster: suchen, stöbern, bestellen und Bestellungen verfolgen (mit eigenem Amazon-Konto). Ohne Ton, Prime Video spielt nicht. Steuerung durch Claude bei Bedarf.
 app = brevo|1.1|Brevo|10416|f656c45ef61db532eb1852a2b2602453eb4aa27bf867a4627fc0a4f2a5575be4|pakete/brevo-1.1.osapp|Brevo im eigenen Fenster: Newsletter, E-Mail-Kampagnen, Kontakte und Statistiken (mit Brevo-Konto). Exporte in den Dokumenten der App. Steuerung durch Claude bei Bedarf.
 app = chromium|158.0.8127.107.0|Chromium|202036606|a5a2252d5a622f6cea6c8c2e01b9617ae5cb6323be6319fd419239458927c333|https://github.com/timelesstalesclassics/saalburg-katalog/releases/download/chromium-158.0.8127.107.0/chromium-158.0.8127.107.0.osapp|Browser-Engine für Web-Apps, den Browser und Claude: Chromium 158.0.8127.107 aus Alpine 3.24, Sprachen Deutsch und Englisch.

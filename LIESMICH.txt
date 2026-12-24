@@ -1,2 +1,2 @@
-Signierte Pakete und Katalog von Saalburg, gebaut aus 592e6857b29f4e1c5f95284cd8ef296175304022.
+Signierte Pakete und Katalog von Saalburg, gebaut aus 4b368f4e55e18d106c44870b7fedf765008d4edb.
 Große Pakete und Werkzeug-Apps liegen als Release-Anhang (anhaenge.txt).
