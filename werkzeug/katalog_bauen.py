@@ -112,6 +112,11 @@ BEKANNT |= {"auslagern"}
 # NEUE_VERSION steht; bis dahin lehnt der Bau Apps mit webansicht = ja ab (kein System kennt es)
 WEBANSICHT_AB = 202612141952
 BEKANNT |= {"webansicht"}
+# Schlüsseldienst für Programme mit eigenem Chromium (PLATTFORM.md Abschnitt 10): app.conf
+# schluesseldienst = ja, nur art = programm. Beim Veröffentlichen des System-Updates die Nummer
+# eintragen, die in PLATTFORM.md statt NEUE_VERSION steht; bis dahin lehnt der Bau die Angabe ab
+SCHLUESSELDIENST_AB = 202612240615
+BEKANNT |= {"schluesseldienst"}
 UNTERBRECHUNG_DATEI_RE = re.compile(r"^[A-Za-z0-9._/-]{1,127}$")
 # Laufzeiten (art = laufzeit, PLATTFORM.md Abschnitt 21): reservierte Kennung → App-Arten, die sie
 # automatisch brauchen. Ab LAUFZEIT_AB (beim Veröffentlichen des System-Updates die Nummer aus
@@ -295,6 +300,13 @@ def conf_lesen(text, ordnername):
             fehler(f"{ordnername}: webansicht = ja nur bei art = programm")
         if saalburg_von(werte) < WEBANSICHT_AB:
             fehler(f"{ordnername}: webansicht = ja braucht saalburg = {WEBANSICHT_AB} (oder neuer, PLATTFORM.md Abschnitt 22)")
+    if werte.get("schluesseldienst", "nein") not in ("ja", "nein"):
+        fehler(f"{ordnername}: schluesseldienst = ja oder nein")
+    if werte.get("schluesseldienst") == "ja" and werte.get("art", "terminal") != "programm":
+        fehler(f"{ordnername}: schluesseldienst = ja nur bei art = programm (Web-Apps haben ihn immer)")
+    if werte.get("schluesseldienst") == "ja" and saalburg_von(werte) < SCHLUESSELDIENST_AB:
+        fehler(f"{ordnername}: schluesseldienst = ja braucht saalburg = {SCHLUESSELDIENST_AB} (oder neuer, PLATTFORM.md Abschnitt 10)"
+               if SCHLUESSELDIENST_AB < 999999999999 else f"{ordnername}: schluesseldienst = ja: das System-Update dafür ist noch nicht veröffentlicht")
     # Rechenaufträge für Apps: ja/nein, erst ab der Version, die es kennt (ältere lehnen die Angabe ab)
     if werte.get("auslagern", "nein") not in ("ja", "nein"):
         fehler(f"{ordnername}: auslagern = ja oder nein")

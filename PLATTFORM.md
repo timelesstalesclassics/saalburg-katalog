@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612231849.**
+**Stand: Saalburg 202612240615.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -106,7 +106,8 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
   bleibt dann fest. GID wie UID.
 - **Zusatzgruppen**: `wayland` (9000), mit Recht `ton` zusätzlich `audio` (18), mit
   eingeschaltetem Recht `kvm` zusätzlich `kvm` (34, ab Saalburg 202611260908), mit
-  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg 202611302023). Mehr gibt
+  eingeschaltetem Recht `kamera` zusätzlich `kamera` (9011, ab Saalburg 202611302023), für Web-Apps
+  und mit `schluesseldienst = ja` zusätzlich `schluesselbus` (9012, ab Saalburg 202612240615). Mehr gibt
   es nicht: kein `video`, kein `input`.
 - **Arbeitsordner beim Start**: `$HOME`.
 - **Umgebung** (vollständig, sonst nichts):
@@ -127,6 +128,7 @@ Einstellungen → Apps & Rechte und im App-Store gleich:
   | `SAALBURG_DIENST` | `/run/wayland/saalburg-dienst`: Dienst der Oberfläche (Öffnen, Speichern, Meldungen, Drucken, siehe 3) ¹ |
   | `SAALBURG_APP_SOCKET` | `$XDG_RUNTIME_DIR/app.sock`: Kanal zwischen laufender App und ihrem MCP-Server (siehe 9) ¹ |
   | `SAALBURG_WERKZEUG_<KENNUNG>` | nur mit `werkzeuge = …`: Ordner der genutzten Version der Werkzeug-App, z. B. `SAALBURG_WERKZEUG_ZIG=/daten/apps/zig/1.1` (Kennung groß, `-` wird `_`; Abschnitt 19, ab Saalburg 202611261611) |
+  | `DBUS_SESSION_BUS_ADDRESS` | nur mit `schluesseldienst = ja`: `unix:path=/run/schluessel/bus` (Schlüsseldienst, Abschnitt 10; ab Saalburg 202612240615) |
 
   ¹ ab Saalburg 202611230126 (Abschnitt 13); vorher `TMPDIR=/daten/appdaten/<kennung>/tmp`.
 
@@ -176,6 +178,7 @@ Landlock sperrt alles, was nicht ausdrücklich freigegeben ist:
 | `/dev/snd`, `/daten/system/ton` | nur mit Recht `ton` (siehe 6) |
 | `/dev/kvm` | nur mit eingeschaltetem Recht `kvm` (Abschnitt 17, ab Saalburg 202611260908); `/dev/kvm` gehört `root:kvm` mit `0660` |
 | `/dev/video*` (Kameras: `/dev/video0` … `/dev/video63`) | lesen, schreiben, ioctl nur mit eingeschaltetem Recht `kamera` (ab Saalburg 202611302023); die Knoten gehören `root:kamera` mit `0660`. Freigegeben sind die Knoten, die beim Start der App da sind: eine später eingesteckte Kamera sieht die App erst nach einem Neustart. `/sys/class/video4linux` ist wie ganz `/sys` lesbar. Nie: `/dev/media*` (nur root), `/dev/v4l-subdev*`, Mikrofon |
+| `/run/schluessel` (Schlüsseldienst) | nur Web-Apps und Programme mit `schluesseldienst = ja` (Abschnitt 10; ab Saalburg 202612240615, davor war der Socket für jede App erreichbar, aber nicht zugesagt) |
 | `ordner = /daten/x, /daten/y (lesen)` | schreiben bzw. lesen; nur unter `/daten`, nie unter `/daten/claude`, `/daten/system`, `/daten/appdaten`, `/daten/apps`; höchstens 4 |
 
 **Nicht** erreichbar sind unter anderem das `/tmp` des Systems, `/daten/claude`, die Daten
@@ -703,11 +706,11 @@ Terminals stehen (`terminal_grund`) und setzen Text-, Akzent- und Meldungsfarben
 
 | Ereignis | Was passiert | Was die App tun sollte |
 |---|---|---|
-| Start | Ladeanzeige („startet …“) bis zum ersten Fenster. Ab Saalburg 202612222018: kommt nach 20 s kein Fenster und ist die App eingefroren oder rechnet seit 8 s nicht, steht dort „reagiert nicht · hier klicken: neu starten“ (Leiste: „App neu starten“); solange sie rechnet, bleibt es bei „startet …“ | schnell ein erstes Fenster zeigen; lange Vorbereitung (z. B. beim ersten Start) rechnend erledigen oder früh ein Fenster mit Fortschritt zeigen |
+| Start | Ladeanzeige („startet …“) bis zum ersten Fenster. Ab Saalburg 202612222018: kommt nach 20 s kein Fenster und ist die App eingefroren oder rechnet seit 8 s nicht, steht dort „reagiert nicht · hier klicken: neu starten“ (Leiste: „App neu starten“); solange sie rechnet, bleibt es bei „startet …“. Ab Saalburg 202612240615: Endet die App, ohne ein Fenster gezeigt zu haben, steht nach 2 s „hat sich beendet, ohne ein Fenster zu zeigen · hier klicken: neu starten“ auf dem Platz, bis der Nutzer etwas tut (davor wurde er nach 60 s leer). Beendet sich die vorige Instanz noch, wartet der neue Start auf ihr Ende | schnell ein erstes Fenster zeigen; lange Vorbereitung (z. B. beim ersten Start) rechnend erledigen oder früh ein Fenster mit Fortschritt zeigen |
 | Unsichtbar seit 10 s | `cgroup.freeze`: keine Rechenzeit, Speicher bleibt | Zeitgeber und Netzverbindungen müssen ein Einfrieren überstehen |
 | Unsichtbar seit 2 min oder Speicher knapp | Speicher wird ausgelagert (`memory.reclaim`, verschlüsselte Auslagerung auf der SSD) | nichts, die Seiten kommen bei Bedarf zurück |
 | Wieder sichtbar | sofort aufgetaut. Ab Saalburg 202612222018: Wählt der Nutzer in der Übersicht den **App-Eintrag** einer App, die schon ein Fenster hat, das nicht zu sehen ist, kommt dieses Fenster zurück – es startet keine zweite Instanz. Jeder neue Prozess der App (Start, Link an den Browser) wird erst nach dem Auftauen gestartet | nach dem Auftauen zügig auf den Ping (`xdg_wm_base.ping`) antworten und neu zeichnen; wer 10 s nicht antwortet, bekommt in der Leiste „App neu starten“ (beendet nach einem Klick des Nutzers alle Prozesse der App hart, dann Neustart; nie angeboten, solange die App „nicht unterbrechen“ meldet) |
-| Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart | `close` beachten, Stand speichern, beenden |
+| Fenster schließen (Windows-Taste+Q, Entf in der Übersicht) | `xdg_toplevel.close` bzw. `SIGHUP` beim Terminal; Windows-Taste+Q bittet nur. Bei Entf: reagiert die App nach 3 s nicht, endet ihre cgroup hart (`cgroup.kill`); mit `schliessen_frist` ⁴ erst nach der Frist `SIGTERM`, 3 s später hart. Ein Dienst (`dienst`) läuft weiter. Ab Saalburg 202612240615: Der eigene MCP-Server zählt dabei nicht als laufende App; nach Entf bekommt auch er `SIGTERM` (nach 3 s hart) und darf sich für Claude danach neu starten. Öffnet der Nutzer die App gleich wieder, während ihr Fenster noch nachfragt, kommt nach 3 s dieses Fenster zurück | `close` beachten, Stand speichern, beenden |
 | Entfernen (Store-Seite³ oder `app entfernen`) | Der Nutzer wählt „Daten behalten“ (Standard) oder „Auch Daten löschen“. Läuft die App, wird sie vorher wie beim Schließen beendet (erst freundlich, nach 3 s hart); nach der Bestätigung am Bildschirm wird `/daten/apps/<kennung>` gelöscht, `$HOME` bleibt bzw. wird mit gelöscht | Daten so in `$HOME` ablegen, dass eine Neuinstallation sie wieder nutzen kann (Version mitspeichern, ältere Stände lesen können) |
 | Update der App (Store, Claude, `app installieren`, `app zurueck`; ab Saalburg 202612202249) | Läuft die App, enden ihre Fenster (erst freundlich; nach `schliessen_frist` ⁴ – ab 202612211731 ohne Angabe 10 s, davor 3 s hart – `SIGTERM`, 3 s später hart), der Dienst ebenso; dann startet der Dienst der neuen Fassung, danach öffnet das Fenster mit der neuen Fassung auf demselben Platz. Ausnahmen unten (Update ohne Rückfrage, „nicht unterbrechen“, Web-Apps) | Stand so in `$HOME` halten, dass die neue Fassung ihn übernimmt (alte Formate lesen können); auf `close`/`SIGTERM` speichern |
 | Ausschalten oder Neustart | `SIGTERM`, bis zu **12 s** Frist, danach hart. Mit `schliessen_frist` ⁴: zuerst `xdg_toplevel.close` an alle Fenster der App (unter Wine `WM_CLOSE`), `SIGTERM` erst nach der Frist; Saalburg wartet entsprechend länger | auf `SIGTERM` (bzw. `close`) speichern und enden |
@@ -747,8 +750,9 @@ schloss.
   Rechte, `aussehen.css`/`.js`, alle übrigen Angaben außer `version`, `name`, `beschreibung`,
   `symbol`, `farbe`, `reihe`, `kategorie`, `saalburg`; `claude_hinweise.txt` zählt nicht). Sonst
   läuft die App einfach weiter.
-- Ein MCP-Server, der ohne Fenster für Claude läuft, bleibt bis zum Ende seiner Verbindung bei der
-  alten Fassung. Test-Apps auf dem Testplatz sind nicht betroffen.
+- Ein MCP-Server der alten Fassung, auch ohne Fenster, endet ab Saalburg 202612240615 mit dem Wechsel
+  (`SIGTERM`, nach 3 s hart); Claude verbindet sich mit der neuen neu. Davor blieb er bis zum Ende
+  seiner Verbindung bei der alten Fassung. Test-Apps auf dem Testplatz sind nicht betroffen.
 
 **Schließ-Frist** (`schliessen_frist = <Sekunden>`, 1–120, ab Saalburg 202611261611): für Apps,
 die beim Beenden aufräumen müssen und `SIGTERM` nicht als Bitte verstehen – z. B. Windows-
@@ -1010,8 +1014,9 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
     einem neuen.
   - Der „Bus“ unter `/run/schluessel/bus` ist kein allgemeiner D-Bus: Er kennt nur den Secret
     Service (für jeden anderen Namen „nicht vorhanden“, also z. B. keine Benachrichtigungen
-    oder Portale) und leitet nichts zwischen Programmen weiter. Native Apps sollen ihn nicht
-    benutzen; eigene Geheimnisse legt eine App in ihrem `$HOME` ab.
+    oder Portale) und leitet nichts zwischen Programmen weiter. Native Apps erreichen ihn nur mit
+    `schluesseldienst = ja` (nächster Unterabschnitt); andere eigene Geheimnisse legt eine App in
+    ihrem `$HOME` ab.
   - Grenze: Wer die ganze Saalburg-Platte hat, hat auch die Geheimnisse (die Platte ist nicht
     verschlüsselt). Geschützt ist das Profil, wenn es allein kopiert wird, und vor anderen Apps.
 - **Flags, die Saalburg setzt**:
@@ -1103,6 +1108,65 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
   - Keine Web-Benachrichtigungen ans System (Chromium kennt den Dienst nicht), kein
     Teilen-Dialog, keine Kamera, kein Mikrofon.
   - Keine Erweiterungen aus dem Web Store.
+
+### Schlüsseldienst für Programme mit eigenem Chromium (`schluesseldienst = ja`, ab Saalburg 202612240615)
+
+Ein natives Programm (`art = programm`), das sein eigenes Chromium mitbringt, bekommt mit
+`schluesseldienst = ja` denselben Schutz wie eine Web-App. Ohne ihn bleibt nur
+`--password-store=basic`: Cookies und Passwörter liegen dann als `v10` mit einem öffentlich bekannten
+Schlüssel im Profil, und wer das Profil kopiert, hat die Anmeldungen.
+
+**Was die App bekommt**
+- `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/schluessel/bus` und den Zugang zu diesem Socket (Gruppe
+  `schluesselbus`). Ohne die Angabe gibt es beides nicht (`EACCES`).
+- Ein eigenes Geheimnis. Der Dienst nimmt die UID, die der Kernel für die Verbindung meldet; was die
+  App selbst über sich angibt, zählt nicht. An das Geheimnis einer anderen App kommt sie nie.
+- **Lebenslauf**: Ein Update und das Entfernen ohne Daten behalten das Geheimnis, Entfernen mit Daten löscht es.
+  Eine Test-App (Abschnitt 15) hat ein eigenes, auch wenn dieselbe Kennung echt installiert ist.
+- **Dialog**: „Eigener Schlüssel (Schlüsseldienst)“. Bringt erst ein Update die Angabe mit, ist das ein
+  neues Recht, das der Nutzer am Bildschirm bestätigt. Einen Schalter in den Einstellungen gibt es
+  nicht: Ohne den Schlüssel wären die Anmeldungen im Profil verloren.
+
+**Was die App mitbringt**: `libdbus-1.so.3`, passend zu ihrer libc (Chromium ist dagegen gelinkt).
+`libsecret`, glib-Dienste oder ein D-Bus-Dienst sind nicht nötig. Voraussetzung ist ein Chromium, das
+den Secret Service selbst anspricht; geprüft sind die Fassungen 156 und 158 mit glibc und 158 mit musl. Fassungen und andere
+Programme, die über `libsecret` gehen, funktionieren nicht: Der Dienst kennt nur den Weg von Chromium,
+Einträge anlegen oder ändern kann niemand.
+
+**Starten** – vor jedem Start zuerst der Umzug, dann Chromium:
+
+```sh
+#!/bin/sh
+# Noch ohne LD_LIBRARY_PATH: chromium-profil ist ein Programm des Systems (musl)
+PROFIL="$HOME/profil"                       # der Ordner aus --user-data-dir
+/usr/lib/osproto/chromium-profil schluessel "$PROFIL"
+[ $? = 3 ] && exit 1                        # nicht starten, siehe unten
+exec /daten/apps/<kennung>/aktuell/chrome --password-store=gnome-libsecret \
+     --user-data-dir="$PROFIL" …
+```
+
+- `chromium-profil schluessel <profil>` schlüsselt vorhandene `v10`-Einträge (Cookies, Passwörter,
+  Anmelde-Token) auf den Schlüssel der App um. Wer bisher mit `basic` lief, bleibt angemeldet. Der
+  Aufruf bleibt dauerhaft im Startweg: Ist der Dienst beim allerersten Start nicht da, schreibt Chromium `v10`,
+  und der nächste Start holt das nach.
+- Nur aufrufen, wenn mit diesem Profil **kein Chromium läuft** (ein zweiter Start, der nur das
+  offene Fenster holt, lässt ihn weg).
+- **Rückgabe 0**: starten. **Rückgabe 1**: Fehler, z. B. Profilordner nicht beschreibbar; ins
+  Protokoll schreiben, starten ist erlaubt.
+- **Rückgabe 3**: Der Dienst antwortet nicht (gewartet wird bis zu 20 s), das Profil hat aber schon
+  einen Schlüssel. **Chromium nicht starten**, auch nicht ersatzweise mit `basic`: Es könnte die
+  Anmeldungen nicht lesen und verwürfe sie. Saalburg meldet in der Leiste „Anmeldungen gesperrt“; hat
+  die App ein eigenes Fenster, zeigt sie dort dasselbe („Bitte Saalburg neu starten“). Nie das Profil
+  löschen.
+- `LD_LIBRARY_PATH` einer mitgebrachten glibc erst **nach** diesem Aufruf setzen (oder ihn mit
+  `env -u LD_LIBRARY_PATH` starten): Liegt dort auch eine `libsqlite3.so.0` für glibc, lädt das
+  Programm des Systems diese und startet nicht (Rückgabe 127).
+- **Kein Weg zurück ohne neue Anmeldung**: Eine ältere Fassung der App mit `basic` kann `v11` nicht
+  lesen. Das gilt auch für `app zurueck`.
+- Prüfen: In `Default/Cookies` (SQLite) beginnt `encrypted_value` mit `v11`.
+
+In der `app.conf` dazu `saalburg = 202612240615`: Ältere Systeme kennen die Angabe nicht und lehnen das
+Paket ab.
 
 ### Mitgelieferter Browser (ab Saalburg 202611231841)
 
@@ -1350,6 +1414,7 @@ nach dem Update.
 | 202612222018 | Ton (Abschnitt 6): Programme mit eigener glibc und alsa-lib spielen über `default` mit Verzögerung und Stoppen wie alle (Standardgerät als libc-unabhängiges Modul, Pfad fest in `/etc/asound.conf`); der Behelf mit `~/.asoundrc` auf `saalburg_laut` ist nicht mehr nötig. Apps brauchen dafür keine Mindestversion; wer den Behelf weglässt, setzt `saalburg = 202612222018` |
 | 202612222018 | Lebenszyklus (Abschnitt 8): Der App-Eintrag in der Übersicht holt ein vorhandenes, nicht sichtbares Fenster der App zurück, statt eine zweite Instanz zu starten; vor jedem neuen Prozess einer eingefrorenen App taut Saalburg sie auf (vorher fror ein zweiter Start einer Web-App, deren Fenster nur in der Übersicht lag, sofort mit ein – „startet …“ ohne Ende). Hängt eine App beim Start oder antwortet ein sichtbares Fenster 10 s nicht auf den Ping: „reagiert nicht“ mit „App neu starten“. Apps brauchen dafür keine Mindestversion |
 | 202612231849 | Web-Apps (Abschnitt 9): neues Werkzeug `datei_anhaengen` der Browser-Steuerung – Claude legt eine Datei aus den Dokumenten der App in ein Dateifeld der Seite (nur mit dem Schalter „Dokumente“). Apps brauchen dafür keine Mindestversion |
+| 202612240615 | Schlüsseldienst für Programme mit eigenem Chromium (Abschnitt 10): app.conf `schluesseldienst = ja` (nur `art = programm`, steht im Installationsdialog) gibt `DBUS_SESSION_BUS_ADDRESS` und ein eigenes Geheimnis für `--password-store=gnome-libsecret`; Umzug alter Profile mit `/usr/lib/osproto/chromium-profil schluessel <profil>`. `/run/schluessel` ist nur noch für Web-Apps und Programme mit dieser Angabe erreichbar. Test-Apps: Entfernen mit Daten löscht auch ihr Geheimnis. Wer die Angabe nutzt, setzt `saalburg = 202612240615` · Lebenszyklus (Abschnitt 8): Beenden und gleich wieder öffnen klappt auch, solange Claude mit der App verbunden ist (der MCP-Server hält sie nicht mehr offen, ein neuer Start wartet auf das Ende der vorigen Instanz); MCP-Server der alten Fassung enden beim Update; ein Start ohne Fenster hinterlässt eine Meldung mit „neu starten“. Endet ein MCP-Server bei „bei Bedarf“ mehrmals kurz nacheinander, verbindet sich Claude mit wachsendem Abstand und nach dem vierten Mal binnen einer Minute nicht mehr von selbst neu. Apps brauchen dafür keine Mindestversion · `unzip` meldet abgeschnittene Archive als Fehler (Rückgabe 2) |
 
 ---
 
