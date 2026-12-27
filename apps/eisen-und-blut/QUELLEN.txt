@@ -1,14 +1,21 @@
-EISEN UND BLUT 3.1 – QUELLEN UND LIZENZEN
+EISEN UND BLUT 3.2 – QUELLEN UND LIZENZEN
 
 Programm
   Godot-Engine 4.5.1, MIT-Lizenz, https://godotengine.org
   (eigener Bau für Saalburg mit kleinen Änderungen an Textdarstellung und Fensterstart)
+  Vulkan-Treiber für die Stufe Ultra auf Radeon-Karten: RADV aus Mesa 26.1.6 (libvulkan_radeon.so),
+  unverändert aus dem Alpine-Paket mesa-vulkan-ati 26.1.6-r0; Lizenzen MIT, SGI-B-2.0 und BSL-1.0;
+  https://www.mesa3d.org, Quelltext https://archive.mesa3d.org/mesa-26.1.6.tar.xz
 
 Höhendaten der Gefechtsfelder
   Terrain Tiles (Mapzen/Tilezen) auf AWS Open Data, https://registry.opendata.aws/terrain-tiles/
   Hergestellt unter Verwendung von Daten und Informationen von Copernicus, gefördert durch die
   Europäische Union (EU-DEM); SRTM und GMTED2010 mit freundlicher Genehmigung des U.S. Geological
   Survey; ETOPO1 (NOAA). Verarbeitet: Ausschnitt, geglättet, überhöht, mit Spielrelief verbunden.
+
+Karten der Vorführung
+  Relief aus denselben Terrain Tiles; Flüsse, Seen und Küsten aus Natural Earth 1:10 Mio., gemeinfrei,
+  https://www.naturalearthdata.com. Grenzen, Orte und Truppenwege eigene Zeichnung
 
 Bilder für Böden und Baustoffe – Poly Haven, CC0 1.0, https://polyhaven.com
   leafy_grass, farm_soil, forest_leaves_02, dirt, cobblestone_05, rocks_ground_02, snow_02,
@@ -19,6 +26,8 @@ Pflanzen – gescannte Modelle von Poly Haven, CC0 1.0, https://polyhaven.com/mo
   fir_tree_01, fir_sapling_medium, jacaranda_tree, searsia_lucida, grass_medium_01, nettle_plant,
   fern_02, dandelion_01, shrub_03, flower_empodium
   (aus je 64 Richtungen aufgenommen, farblich angeglichen)
+  Stufe Ultra: dieselben Bäume als 3D-Modelle, dazu Blätter von island_tree_01 und die Rinde bark_brown_02
+  (verdichtet, neu zusammengesetzt)
 
 Körper der Soldaten
   MakeHuman-Grundnetz, Skelett und Gewichte, CC0 1.0, https://github.com/makehumancommunity/makehuman
