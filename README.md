@@ -56,7 +56,8 @@ Katalog (`/daten/claude/katalog`, `app katalog …`), den der App-Store zusätzl
    Herausgeber an.
 3. Nach `main` bringen; der Ablauf „Katalog bauen“ erledigt den Rest.
 
-Angaben in `app.conf`: `kennung`, `version`, `name`, `beschreibung`, `symbol`, `farbe`,
+Angaben in `app.conf`: `kennung`, `version`, `name` (höchstens 39 Bytes), `beschreibung` (höchstens
+200 Bytes in UTF-8, Umlaute zählen doppelt; ohne `|`), `symbol`, `farbe`,
 `art` (`terminal`, `web`, `programm`; `laufzeit` nur für die Laufzeit `chromium` des Herausgebers, `PLATTFORM.md` Abschnitt 21), `start` bzw. `url`, `reihe`, `netzwerk`, `gpu`, `ton`,
 `ram_max` bzw. ab Saalburg 202611270915 der Bereich `ram_mindestens`, `ram_empfehlung`,
 `ram_hoechstens` (Speichergrenze; den Wert wählt der Nutzer, `PLATTFORM.md` Abschnitt 4),
@@ -114,7 +115,7 @@ Angabe die installierte; siehe `PLATTFORM.md` Abschnitt 21).
 
 Für die Store-Seite (nicht im Paket) optional `store/<kennung>/`:
 `info.conf` (`kategorie` – wenn angegeben, wie in der `app.conf` –, `empfohlen = ja`), `text.txt` (lange Beschreibung, höchstens
-1200 Zeichen) und bis zu 4 Bildschirmfotos `*.png` (je höchstens 2 MB, alphabetisch). Sie
+1200 Zeichen – hier zählt ein Umlaut einfach –, ohne `|`) und bis zu 4 Bildschirmfotos `*.png` (je höchstens 2 MB, alphabetisch). Sie
 kommen mit Prüfsumme in den signierten Katalog; ältere Saalburg-Versionen überspringen diese
 Zeilen.
 ### Große Pakete und Werkzeug-Apps
