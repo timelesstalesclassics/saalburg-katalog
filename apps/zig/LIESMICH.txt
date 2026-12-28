@@ -1,32 +1,33 @@
 Zig für Saalburg
 ================
 
-zig-x86_64-linux-0.16.0.tar.xz  (nur in der Quelle, nicht im Paket)
-    Das unveränderte offizielle Archiv von https://ziglang.org/download/0.16.0/
-    SHA-256 70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00
-    (wie in https://ziglang.org/download/index.json; Signatur mit minisign geprüft,
-    Schlüssel RWSGOq2NVecA2UPNdBUZykf1CCb147pkmdtYxgb3Ti+JO/wCYvhbAb/U).
-    entpacken.conf: Der Katalog prüft beim Bauen die SHA-256 und entpackt den Inhalt
-    nach zig/ im Paket (~20 800 Einträge, ~400 MB, komprimiert ~60 MB, als Release-Anhang).
-    Saalburg installiert es fertig entpackt nach /daten/apps/zig/<version>/zig
-    (root, nur lesbar); die App entpackt nichts mehr in $HOME.
+Zwei Fassungen, beide fertig entpackt im Paket (root, nur lesbar):
+    zig-0.17/   Zig 0.17.1, Standard im Terminal und für Claude
+    zig/        Zig 0.16.0
+Die Archive (nur in der Quelle, nicht im Paket) sind die unveränderten von ziglang.org; Prüfsummen
+und Lizenzen stehen in QUELLEN.txt. entpacken.conf: Der Katalog prüft beim Bauen die SHA-256 und
+entpackt sie ins Paket (zusammen ~41 600 Einträge, ~730 MB, als Release-Anhang).
+
+Fassung wählen
+    Projekt:   Datei .zig-version im Projektordner, eine Zeile: 0.16.0 oder 0.17.1 (auch 0.16, 0.17).
+               Sie gilt auch für alle Unterordner; „#“ beginnt einen Kommentar.
+    Terminal:  zig nimmt die Fassung des Projekts, sonst 0.17.1; zig-0.16 und zig-0.17 genau diese.
+    Claude:    Angabe version der Werkzeuge; sie geht vor der Datei.
+    Erster Aufruf: zig init und zig build übersetzen mit 0.17.1 einmal das Build-System von Zig. Das
+               dauert deutlich länger und zeigt nichts an; danach liegt es im Cache.
+    Eine Fassung, die es hier nicht gibt, ist ein Fehler, kein stiller Wechsel.
 
 Zig in anderen Apps (Werkzeug-App, werkzeug = ja)
-    Eine App schreibt `werkzeuge = zig >=1.1` in ihre app.conf (mit „=1.1“ genau diese
-    Version). Saalburg blendet dann das installierte Paket nur lesbar in ihre Sandbox ein:
-    $SAALBURG_WERKZEUG_ZIG/zig/zig. Zig läuft dort mit den Rechten jener App; seinen
-    Cache legt es in deren $HOME/.cache/zig ab.
+    Eine App schreibt `werkzeuge = zig >=1.1` in ihre app.conf. Saalburg blendet dann das
+    installierte Paket nur lesbar in ihre Sandbox ein:
+      $SAALBURG_WERKZEUG_ZIG/zig/zig        Zig 0.16.0, wie in Version 1.1 (nichts ändert sich)
+      $SAALBURG_WERKZEUG_ZIG/zig-0.17/zig   Zig 0.17.1, dafür `werkzeuge = zig >=2.0` angeben
+    Mit „=1.1“ bzw. „=2.0“ genau diese Version. .zig-version wirkt dort nicht: Die App wählt den
+    Pfad. Zig läuft mit den Rechten jener App; seinen Cache legt es in deren $HOME/.cache/zig ab.
 
-LIZENZ-Zig.txt
-    Lizenz von Zig (MIT). Das Archiv enthält außerdem Teile anderer Projekte mit ihren
-    eigenen Lizenzen, jeweils dort abgelegt: zig/lib/libcxx, zig/lib/libcxxabi, zig/lib/libunwind
-    (Apache-2.0 mit LLVM-Ausnahme), zig/lib/libc/musl (MIT), zig/lib/libc/mingw, zig/lib/libc/glibc,
-    zig/lib/libc/wasi und weitere.
-
-werkzeug/konsole.py      Terminal der App: Shell in den Dokumenten, zig im PATH
-werkzeug/zig_mcp.py      MCP-Server für Claude (zig_version, projekte, zig_bauen, zig_test,
+quelle/                  Quelltext von werkzeug/zig-app (Zig, nur Systemaufrufe), bauen.sh
+werkzeug/zig-app         konsole: Terminal der App, Shell in den Dokumenten
+                         mcp: MCP-Server für Claude (zig_version, projekte, zig_bauen, zig_test,
                          programm_ausfuehren, zig_fmt, zig, cache_leeren)
-werkzeug/werkzeug_mcp.py gemeinsamer Baustein für Werkzeug-Apps (MCP über stdio, Befehle
-                         mit Zeitlimit, Pfade nur in den Dokumenten)
-werkzeug/zig_dist.py     Pfad von zig im Paket, Aufräumen der alten entpackten Fassung (1.0)
+befehle/                 zig, zig-0.16, zig-0.17 für das Terminal
 tests/test_zig.py        python3 -I -B -m unittest discover -v -s /daten/apps/zig/aktuell/tests

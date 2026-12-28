@@ -1,0 +1,27 @@
+# Quellen der App „Zig“
+
+Eigener Code (Zig, Quelltext unter quelle/): werkzeug/zig-app – Terminal, MCP-Server für Claude und
+Wahl der Zig-Fassung. Bauen und mit dem Programm im Paket vergleichen: quelle/bauen.sh pruefen
+(Zig 0.17.1, ergibt dieselben Bytes).
+
+Fremde Software:
+
+- Zig 0.17.1 (Ordner zig-0.17/), unverändert entpackt aus
+  https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+  SHA-256 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+- Zig 0.16.0 (Ordner zig/), unverändert entpackt aus
+  https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz
+  SHA-256 70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00
+
+  Beide wie in https://ziglang.org/download/index.json; Signatur mit minisign geprüft, Schlüssel
+  RWSGOq2NVecA2UPNdBUZykf1CCb147pkmdtYxgb3Ti+JO/wCYvhbAb/U.
+  Lizenz: MIT, Text in LIZENZEN/zig.txt. Quelltext: https://ziglang.org/download/
+
+- werkzeug/zig-app enthält Teile der Zig-Standardbibliothek und compiler_rt (Zig 0.17.1, MIT).
+
+Die Zig-Archive enthalten Teile anderer Projekte als Quelltext, mit ihren eigenen Lizenzen; die
+Texte liegen dort, jeweils in zig-0.17/lib und zig/lib:
+
+- libcxx, libcxxabi, libunwind (nur 0.17.1: libtsan): LICENSE.TXT (Apache-2.0 mit LLVM-Ausnahme)
+- libc/musl/COPYRIGHT (MIT), libc/glibc/LICENSES (LGPL-2.1 und andere), libc/mingw/COPYING,
+  libc/wasi/LICENSE*, libc/freebsd/COPYRIGHT
