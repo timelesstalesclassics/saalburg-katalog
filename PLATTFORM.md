@@ -63,7 +63,9 @@ heute die Browser-Engine `chromium` (Abschnitt 21). Eine Laufzeit startet nie se
 keine Rechte; Web-Apps, der Browser und Claude nutzen sie. Die Kennung `chromium` ist dafür
 reserviert.
 
-`start` und `verbindung` dürfen höchstens 255 Zeichen lang sein. Programmdateien adressiert
+Saalburg zählt Längen in der `app.conf` in Bytes (UTF-8; ein Umlaut sind 2, „ “ und – je 3):
+`beschreibung` höchstens 200, `name` 39, `symbol` 7, `url`, `start`, `verbindung` und `dienst` je
+255. `|` ist nicht erlaubt. `katalog_bauen.py --pruefen` zählt genauso. Programmdateien adressiert
 man absolut: `exec /daten/apps/<kennung>/aktuell/<datei>`.
 
 ### Kategorie (`kategorie`, ab Saalburg 202612031216)

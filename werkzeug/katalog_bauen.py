@@ -84,6 +84,12 @@ BEKANNT = {"kennung", "version", "beschreibung", "name", "symbol", "farbe", "art
            # wie BEKANNT in Saalburgs app.conf-Leser (Werte prüft Saalburg beim Installieren)
            "angleichen", "drucken", "fernzugriff", "fernzugriff_sicher", "netz_ziele", "netzlaufwerk", "kvm", "kamera", "laeufer",
            "schliessen_frist"}
+# Längste Werte in der app.conf in BYTES (UTF-8), wie Saalburg sie beim Installieren zählt: Umlaute,
+# „ “ und – brauchen 2 bis 3 Bytes. Der Store-Text (store/<kennung>/text.txt) zählt dagegen hier
+# wie dort in Zeichen
+BYTES_MAX = {"beschreibung": 200, "name": 39, "symbol": 7, "url": 255, "start": 255, "verbindung": 255,
+             "dienst": 255, "fernzugriff": 255, "fernzugriff_sicher": 255, "netz_ziele": 255,
+             "netz_eingang": 255, "netz_internet": 255, "netzlaufwerk": 95}
 NAME_RE = re.compile(r"^[a-z0-9-]{1,31}$")
 VERSION_RE = re.compile(r"^[0-9][0-9a-z.-]{0,30}$")
 PFAD_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
@@ -282,8 +288,11 @@ def conf_lesen(text, ordnername):
     laufzeit_pruefen(werte, ordnername)
     if not VERSION_RE.match(werte.get("version", "")):
         fehler(f"{ordnername}: version fehlt oder ungültig")
-    if len(werte.get("beschreibung", "")) > 200:
-        fehler(f"{ordnername}: beschreibung höchstens 200 Zeichen (wie Saalburg beim Packen prüft)")
+    for k, hoechstens in BYTES_MAX.items():
+        n = len(werte.get(k, "").encode())
+        if n > hoechstens:
+            fehler(f"{ordnername}: {k} hat {n} Bytes, höchstens {hoechstens} (UTF-8, Umlaute zählen doppelt; "
+                   "Saalburg lehnt die App sonst beim Installieren ab)")
     if len(text.encode()) > 4000:
         fehler(f"{ordnername}: app.conf größer als 4000 Bytes")
     if "saalburg" in werte and not re.match(r"^[0-9]{12}$", werte["saalburg"]):
@@ -337,8 +346,8 @@ def conf_lesen(text, ordnername):
             fehler(f"{ordnername}: dienst geht nicht mit laeufer = ja")
         if len(werte.get("kennung", "")) > 24:
             fehler(f"{ordnername}: dienst: Kennung höchstens 24 Zeichen")
-        if not 0 < len(werte["dienst"]) <= 255:
-            fehler(f"{ordnername}: dienst = <Befehl> (höchstens 255 Zeichen)")
+        if not werte["dienst"]:
+            fehler(f"{ordnername}: dienst = <Befehl> (höchstens 255 Bytes)")
     if "netz_eingang" in werte:
         teile = [t.strip() for t in werte["netz_eingang"].split(",")]
         gesehen = set()
@@ -1084,8 +1093,8 @@ def main():
             shutil.move(pfad, ziel)
             bytes_, sha, adresse = groesse, datei_sha256(ziel), f"pakete/{datei}"
             print(f"  pakete/{datei}  {bytes_} Bytes{' (OSAPP2)' if zwei else ''}")
-        zeilen.append("app = " + "|".join([kennung, werte["version"], werte.get("name", kennung)[:39],
-                                            str(bytes_), sha, adresse, werte.get("beschreibung", "")[:200]]))
+        zeilen.append("app = " + "|".join([kennung, werte["version"], werte.get("name", kennung),
+                                            str(bytes_), sha, adresse, werte.get("beschreibung", "")]))
         conf_roh = open(os.path.join(quelle, "app.conf"), "rb").read()
         zusatz.append(f"conf = {kennung}|" + base64.b64encode(conf_roh).decode())
         zusatz.extend(store_zusatz(kennung, aus))
@@ -1099,8 +1108,8 @@ def main():
                 gebunden.add((k, ver))
     for k, ver in sorted(gebunden):
         bytes_, sha, adresse, _ = anhaenge[(k, ver)]
-        zeilen.append("app = " + "|".join([k, ver, alle[k].get("name", k)[:39], str(bytes_), sha, adresse,
-                                            alle[k].get("beschreibung", "")[:200]]))
+        zeilen.append("app = " + "|".join([k, ver, alle[k].get("name", k), str(bytes_), sha, adresse,
+                                            alle[k].get("beschreibung", "")]))
         print(f"  {k} {ver}: gebundene Version bleibt im Katalog")
     shutil.rmtree(arbeit, ignore_errors=True)
 
