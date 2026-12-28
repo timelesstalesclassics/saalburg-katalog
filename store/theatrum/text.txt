@@ -1,0 +1,11 @@
+Prime Video (amazon.de) in einem eigenen Fenster, ohne Tabs und Adresszeile. Theatrum ist keine App von Amazon oder Google; Sie brauchen ein eigenes Amazon-Konto mit Prime Video.
+
+Eigener Browser: Theatrum bringt ein eigenes Chromium mit, weil Saalburgs Browser keine geschützten Videos abspielt. Updates dafür kommen als App-Updates; fehlt ein Sicherheitsupdate, warnt Theatrum. Die App ist groß (rund 620 MB).
+
+Widevine von Google: Ohne dieses Kopierschutz-Modul spielt Prime Video nicht. Es ist nicht enthalten; Theatrum fragt beim ersten Start und lädt es erst nach Ihrem „Ja“ direkt von Google.
+
+Bildqualität: Amazon liefert unter Linux meist nur SD, höchstens 720p.
+
+Anmelden: nur Sie selbst. Passwörter speichert Theatrum nicht. Es zeigt nur Prime Video und die Amazon-Anmeldung; andere Links bietet Saalburgs Leiste für den Browser an.
+
+Claude kann auf Wunsch suchen, Titel öffnen und die Wiedergabe steuern. Sie bestätigen jede Steuerung am Bildschirm. Anmeldeseiten, Passwörter und PINs sind für Claude gesperrt; Kaufen, Leihen und Abos nur nach Ihrer ausdrücklichen Bestätigung.
