@@ -1,4 +1,4 @@
-BELLUM 3.3 – QUELLEN UND LIZENZEN
+BELLUM 3.4 – QUELLEN UND LIZENZEN
 
 Programm
   Godot-Engine 4.5.1, MIT-Lizenz, https://godotengine.org
@@ -50,5 +50,5 @@ Schriften
   Alegreya, Alegreya Sans, UnifrakturMaguntia – SIL Open Font License 1.1
 
 Eigene Arbeit
-  Spielregeln, Karten, Eichen, Linden, Pappeln, Büsche, Häuser, Pferde, Uniformen, Geschütze, Gefechtslärm
- , Musikaufnahmen nach gemeinfreien Melodien
+  Spielregeln, Karten, Eichen, Linden, Pappeln, Büsche, Häuser, Pferde, Uniformen, Geschütze, Gefechtslärm,
+  Musikaufnahmen nach gemeinfreien Melodien

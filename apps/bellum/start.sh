@@ -15,8 +15,8 @@ if [ "$radeon" = ja ] && [ -f vulkan/libvulkan_radeon.so ]; then
     echo "Letzter Start mit Vulkan ist nicht fertig geworden, diesmal OpenGL"
   else
     : > "$zeichen"
-    export EUB_MERKZEICHEN="$zeichen" VK_DRIVER_FILES="$PWD/vulkan/radeon_icd.json"
-    exec ./eisen-und-blut --main-pack eisen-und-blut.pck --display-driver wayland --rendering-method forward_plus --rendering-driver vulkan -- --fenster "$@"
+    export BELLUM_MERKZEICHEN="$zeichen" VK_DRIVER_FILES="$PWD/vulkan/radeon_icd.json"
+    exec ./bellum --main-pack bellum.pck --display-driver wayland --rendering-method forward_plus --rendering-driver vulkan -- --fenster "$@"
   fi
 fi
-exec ./eisen-und-blut --main-pack eisen-und-blut.pck --display-driver wayland --rendering-method gl_compatibility --rendering-driver opengl3_es -- --fenster "$@"
+exec ./bellum --main-pack bellum.pck --display-driver wayland --rendering-method gl_compatibility --rendering-driver opengl3_es -- --fenster "$@"
