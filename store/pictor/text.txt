@@ -1,7 +1,7 @@
 Pictor erzeugt Bilder aus einer Beschreibung – auf der eigenen Grafikkarte, ohne Konto, ohne Kosten je Bild. Beschreibungen und Bilder bleiben auf dem Rechner.
 
-Motiv, Umgebung, Licht und Stil beschreiben, Format und Größe wählen, „Bild erzeugen“. Während des Rechnens zeigt eine Vorschau, wohin es geht; mehrere Aufträge warten in einer Schlange. Die Galerie merkt sich Beschreibung und Startwert, so lässt sich jedes Bild wiederholen oder abwandeln. „4-fach vergrößern“ macht daraus Bilder in 4K und mehr, etwa für den Druck. Englische Beschreibungen versteht das Modell am genauesten.
+Motiv, Umgebung, Licht und Stil beschreiben, Format und Größe wählen, „Bild erzeugen“. Eine Vorschau zeigt, wohin es geht. Die Galerie merkt sich Beschreibung und Startwert, so lässt sich jedes Bild wiederholen oder abwandeln. „4-fach vergrößern“ macht daraus Bilder in 4K und mehr, etwa für den Druck. „Animieren“ macht aus einem Bild einen kurzen Clip (MP4), der sich verlängern und zur Endlosschleife machen lässt; dafür lädt Pictor auf Wunsch weitere 7,9 GB. Englische Beschreibungen versteht das Modell am genauesten.
 
-Voraussetzung: eine AMD-Grafikkarte mit etwa 8 GB Speicher. Auf Rechnern mit Intel-Grafik lässt sich Pictor installieren, aber kein Bild rechnen. Beim ersten Start lädt Pictor nach Zustimmung die Modelle (6,8 GB) von huggingface.co; danach braucht es kein Internet mehr. Ein Bild dauert je nach Karte und Größe von einer halben bis zu einigen Minuten.
+Voraussetzung: eine AMD-Grafikkarte mit etwa 8 GB Speicher. Mit Intel-Grafik rechnet Pictor nicht. Ab dem ersten Start lädt Pictor von selbst einmalig die Modelle (6,8 GB) von huggingface.co; danach braucht es kein Internet mehr.
 
-Claude kann über die Saalburg-Verbindung Bilder in Auftrag geben, ansehen und vergrößern. Die Modelle stehen unter freien Lizenzen, die auch gewerbliche Nutzung erlauben.
+Claude kann über die Saalburg-Verbindung Bilder in Auftrag geben, ansehen, vergrößern und animieren. Die Modelle stehen unter freien Lizenzen, die auch gewerbliche Nutzung erlauben.

@@ -9,6 +9,12 @@ Lizenztexte: LIZENZEN/ (quelle/: aus den Original-Archiven, spdx/: Volltexte).
 Nicht im Paket – lädt der Nutzer in der App von huggingface.co (Lizenz Apache 2.0, Real-ESRGAN BSD-3-Clause):
 Z-Image Turbo (Tongyi-MAI, komprimiert von leejet), Qwen3 4B Instruct 2507 (Alibaba, komprimiert von unsloth),
 Bilddecoder aus FLUX.1 schnell (Black Forest Labs), Real-ESRGAN x4plus (Xintao Wang).
+Nur für Clips, auf Wunsch: FastWan 2.2 TI2V 5B (FastVideo, auf Grundlage von Wan 2.2, komprimiert von Green-Sky) und
+UMT5-XXL (Google, komprimiert von city96): Apache-2.0. Die MP4 schreibt die Werkzeug-App FFmpeg aus dem
+Katalog; sie ist nicht im Paket.
+
+Im Paket: Videodecoder TAEHV (taew2_2.safetensors, unverändert), MIT, Copyright (c) 2025 Ollin Boer Bohan,
+https://github.com/madebyollin/taehv, Commit 9055eee0391548d1787938d040a161cbe396bf98, Lizenztext LIZENZEN/taehv.txt.
 
 25 Alpine-Pakete, davon 7 mit Copyleft-Lizenz; 14 weitere Bestandteile.
 
