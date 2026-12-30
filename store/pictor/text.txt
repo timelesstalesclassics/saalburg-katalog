@@ -1,6 +1,6 @@
 Pictor erzeugt Bilder aus einer Beschreibung – auf der eigenen Grafikkarte, ohne Konto und Kosten je Bild. Alles bleibt auf dem Rechner.
 
-Motiv, Umgebung, Licht und Stil beschreiben, Format und Größe wählen, „Bild erzeugen“. Eine Vorschau zeigt, wohin es geht. Die Galerie merkt sich Beschreibung und Startwert, so lässt sich jedes Bild wiederholen oder abwandeln. „4-fach vergrößern“ macht daraus Bilder in 4K und mehr, etwa für den Druck. „Animieren“ macht aus einem Bild einen kurzen Clip (MP4), der sich verlängern und zur Endlosschleife machen lässt; dafür lädt Pictor auf Wunsch weitere 7,9 GB. „Haus (IFC)“ macht aus dem Bild eines Hauses ein Gebäudemodell. Englische Beschreibungen versteht das Modell am genauesten.
+Motiv, Umgebung, Licht und Stil beschreiben, Format und Größe wählen, „Bild erzeugen“. Die Galerie merkt sich Beschreibung und Startwert, so lässt sich jedes Bild wiederholen oder abwandeln. „4-fach vergrößern“ macht daraus Bilder in 4K und mehr, etwa für den Druck. „Animieren“ macht aus einem Bild einen kurzen Clip (MP4), der sich verlängern und zur Endlosschleife machen lässt; dafür lädt Pictor auf Wunsch weitere 7,9 GB. „Haus (IFC)“ erkennt ein Haus im Bild und macht daraus ein Gebäudemodell (auf Wunsch weitere 5,8 GB). Englische Beschreibungen versteht das Modell am genauesten.
 
 Voraussetzung: eine AMD-Grafikkarte mit etwa 8 GB Speicher. Mit Intel-Grafik rechnet Pictor nicht. Ab dem ersten Start lädt Pictor von selbst einmalig die Modelle (6,8 GB) von huggingface.co; danach braucht es kein Internet mehr.
 

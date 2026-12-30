@@ -1,0 +1,1 @@
+SHA-1 in C, Steve Reid, 100% Public Domain

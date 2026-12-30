@@ -1,7 +1,7 @@
 # Quellen von Pictor
 
 Eigener Code (Zig): Fenster, Bedienung, Galerie, PNG, Laden der Modelle, MCP-Server und die eigenen Bausteine
-„fundament“. Fremde Software liegt als eigene Programme und Bibliotheken daneben: der Rechenkern sd-cli und in lib/
+„fundament“. Fremde Software liegt als eigene Programme und Bibliotheken daneben: der Rechenkern sd-cli, das Sehprogramm sehen und in lib/
 der AMD-Vulkan-Treiber RADV (Mesa) mit den Bibliotheken, die er braucht, unverändert aus Alpine Linux v3.24 (x86_64, musl).
 libelf wird unter LGPL-3.0-or-later genutzt, libstdc++, libgcc und libgomp unter GPL-3.0 mit GCC-Laufzeit-Ausnahme.
 Lizenztexte: LIZENZEN/ (quelle/: aus den Original-Archiven, spdx/: Volltexte).
@@ -12,11 +12,12 @@ Bilddecoder aus FLUX.1 schnell (Black Forest Labs), Real-ESRGAN x4plus (Xintao W
 Nur für Clips, auf Wunsch: FastWan 2.2 TI2V 5B (FastVideo, auf Grundlage von Wan 2.2, komprimiert von Green-Sky) und
 UMT5-XXL (Google, komprimiert von city96): Apache-2.0. Die MP4 schreibt die Werkzeug-App FFmpeg aus dem
 Katalog; sie ist nicht im Paket.
+Nur für „Haus automatisch erkennen“, auf Wunsch: Qwen3-VL 8B Instruct (Alibaba): Apache-2.0.
 
 Im Paket: Videodecoder TAEHV (taew2_2.safetensors, unverändert), MIT, Copyright (c) 2025 Ollin Boer Bohan,
 https://github.com/madebyollin/taehv, Commit 9055eee0391548d1787938d040a161cbe396bf98, Lizenztext LIZENZEN/taehv.txt.
 
-25 Alpine-Pakete, davon 7 mit Copyleft-Lizenz; 14 weitere Bestandteile.
+25 Alpine-Pakete, davon 7 mit Copyleft-Lizenz; 21 weitere Bestandteile.
 
 ## Bestandteile außerhalb der Alpine-Pakete
 
@@ -36,6 +37,13 @@ https://github.com/madebyollin/taehv, Commit 9055eee0391548d1787938d040a161cbe39
 | miniz | - | MIT AND Unlicense | https://github.com/leejet/stable-diffusion.cpp/tree/400a53052b71177602590abfb33f8a39829d7d0a/thirdparty | eingebaut in sd-cli |
 | stb | - | MIT OR Unlicense | https://github.com/leejet/stable-diffusion.cpp/tree/400a53052b71177602590abfb33f8a39829d7d0a/thirdparty | eingebaut in sd-cli |
 | zip | - | Unlicense | https://github.com/leejet/stable-diffusion.cpp/tree/400a53052b71177602590abfb33f8a39829d7d0a/thirdparty | eingebaut in sd-cli |
+| llama.cpp | 2bbde6cd12 | MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d | Programm sehen (llama-mtmd-cli), mit ggml, nlohmann-json, cpp-httplib und stb |
+| miniaudio | - | Unlicense OR MIT-0 | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/miniaudio | eingebaut in sehen |
+| wuffs | - | Apache-2.0 OR MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/wuffs | eingebaut in sehen |
+| sha256 | - | gemeinfrei | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/sha256 | eingebaut in sehen |
+| xxHash | - | BSD-2-Clause | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/xxhash | eingebaut in sehen |
+| rotate-bits | - | MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/rotate-bits | eingebaut in sehen |
+| sha1 | - | gemeinfrei | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/sha1 | eingebaut in sehen |
 
 ## Alpine-Pakete
 
