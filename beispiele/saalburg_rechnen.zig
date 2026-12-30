@@ -64,6 +64,16 @@ pub const Grenzen = struct {
     hoch: bool = false,
 };
 
+/// Grafikkarte des anderen Rechners (ab Saalburg 202612302031 auf beiden Rechnern)
+pub const Karte = struct {
+    /// „Grafikkarte für Aufträge“ ist dort eingeschaltet
+    erlaubt: bool = false,
+    /// Kernel-Treiber, z. B. „amdgpu“ oder „i915“
+    treiber: []const u8 = "",
+    /// eigener Speicher der Karte (0: teilt sich den Arbeitsspeicher oder unbekannt)
+    speicher_mb: u32 = 0,
+};
+
 pub const Rechner = struct {
     name: []const u8 = "",
     erreichbar: bool = false,
@@ -79,6 +89,8 @@ pub const Rechner = struct {
     kerne_rechner: u32 = 0,
     ram_rechner_mb: u32 = 0,
     grenzen: Grenzen = .{},
+    /// null: dort keine Grafikkarte oder Saalburg zu alt
+    gpu: ?Karte = null,
     /// warum nicht verfügbar (leer, wenn verfügbar)
     grund: []const u8 = "",
 
@@ -121,6 +133,8 @@ pub const Auftrag = struct {
     ram_mb: ?u32 = null,
     kerne: ?u32 = null,
     dauer_s: ?u32 = null,
+    /// true: nur auf einem Rechner, dessen Grafikkarte für Aufträge freigegeben ist
+    gpu: ?bool = null,
 };
 
 /// Nummer eines Auftrags („h12345-abcd“), ohne Puffer aufzuheben
@@ -194,8 +208,9 @@ pub fn starten(a: Auftrag, speicher: []u8, opt: Optionen) Antwort(Gestartet) {
         ram_mb: ?u32,
         kerne: ?u32,
         dauer_s: ?u32,
+        gpu: ?bool,
     };
-    const roh = Roh{ .programm = a.programm, .args = a.args, .dateien = a.dateien, .rechner = a.rechner, .prio = a.prio, .ram_mb = a.ram_mb, .kerne = a.kerne, .dauer_s = a.dauer_s };
+    const roh = Roh{ .programm = a.programm, .args = a.args, .dateien = a.dateien, .rechner = a.rechner, .prio = a.prio, .ram_mb = a.ram_mb, .kerne = a.kerne, .dauer_s = a.dauer_s, .gpu = a.gpu };
     const text = switch (anfrage(&.{"RECHNEN_STARTEN "}, roh, speicher, opt)) {
         .ok => |t| t,
         .nicht_verfuegbar => |g| return .{ .nicht_verfuegbar = g },
