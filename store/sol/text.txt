@@ -1,6 +1,6 @@
-Sol wertet eine Solaranlage mit Batterie auf dem eigenen Rechner aus – ohne Cloud des Herstellers. Die Werte liefert ein open3e-Gateway am CAN-Bus per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
+Sol wertet eine Solaranlage mit Batterie auf dem eigenen Rechner aus – ohne Hersteller-Cloud. Die Werte liefert ein open3e-Gateway am CAN-Bus per MQTT im Heimnetz. Erprobt am Viessmann Vitocharge VX3.
 
-Zuhause: Solarstrom, Batterie, Haus, Strompreise, Prognose, das Jahr.
+Zuhause: Solarstrom, Batterie, Haus, Preise, Prognose, Jahr.
 
 Report: Tag, Woche, Monat, Jahr mit Erzeugung, Verbrauch, Bezug, Kosten.
 
@@ -8,10 +8,10 @@ Abrechnung: Hochrechnung des Monats, Tibbers Monatswerte, Ersparnis durch den Pl
 
 Prognose mit Daten von Open-Meteo.com (CC BY 4.0); dorthin geht nur der gerundete Standort. Preise von Tibber; der Schlüssel bleibt auf dem Rechner.
 
-iPhone und PC (Seite über den Fernzugriff): Anzeige nur lesend; Einstellen, Reserve und Freigaben in der Verwaltung, nur von freigegebenen Geräten. Claude liest mit und reicht Testpläne ein; freigeben kann nur ein Mensch.
+iPhone und PC (Fernzugriff): Anzeige nur lesend; Einstellen, Reserve und Freigaben in der Verwaltung, nur von freigegebenen Geräten. Claude liest mit und reicht Testpläne ein; freigeben kann nur ein Mensch.
 
-Planer: schlägt vor, wann Laden aus dem Netz lohnt; übernehmen kann nur ein Mensch.
+Planer: schlägt vor, wann Laden aus dem Netz lohnt. Übernehmen kann ein Mensch – oder, von ihm eingeschaltet, die Automatik.
 
-Steuern (Erprobung): Nach Bestätigung hebt Sol die Reserve für eine Dauer an (das Gerät lädt aus dem Netz) oder senkt sie bei Abwesenheit; danach stellt Sol zurück. Notstromreserve einstellbar.
+Steuern (Erprobung): Nach Bestätigung hebt Sol die Reserve für eine Dauer an (das Gerät lädt aus dem Netz) oder senkt sie bei Abwesenheit; danach stellt Sol zurück. Notstromreserve wählbar.
 
 Einrichten: im Board als MQTT-Server diesen Rechner eintragen (Adresse: Seite Geräte), Port 1883.
