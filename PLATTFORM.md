@@ -1417,6 +1417,7 @@ nach dem Update.
 | 202612222018 | Lebenszyklus (Abschnitt 8): Der App-Eintrag in der Übersicht holt ein vorhandenes, nicht sichtbares Fenster der App zurück, statt eine zweite Instanz zu starten; vor jedem neuen Prozess einer eingefrorenen App taut Saalburg sie auf (vorher fror ein zweiter Start einer Web-App, deren Fenster nur in der Übersicht lag, sofort mit ein – „startet …“ ohne Ende). Hängt eine App beim Start oder antwortet ein sichtbares Fenster 10 s nicht auf den Ping: „reagiert nicht“ mit „App neu starten“. Apps brauchen dafür keine Mindestversion |
 | 202612231849 | Web-Apps (Abschnitt 9): neues Werkzeug `datei_anhaengen` der Browser-Steuerung – Claude legt eine Datei aus den Dokumenten der App in ein Dateifeld der Seite (nur mit dem Schalter „Dokumente“). Apps brauchen dafür keine Mindestversion |
 | 202612240615 | Schlüsseldienst für Programme mit eigenem Chromium (Abschnitt 10): app.conf `schluesseldienst = ja` (nur `art = programm`, steht im Installationsdialog) gibt `DBUS_SESSION_BUS_ADDRESS` und ein eigenes Geheimnis für `--password-store=gnome-libsecret`; Umzug alter Profile mit `/usr/lib/osproto/chromium-profil schluessel <profil>`. `/run/schluessel` ist nur noch für Web-Apps und Programme mit dieser Angabe erreichbar. Test-Apps: Entfernen mit Daten löscht auch ihr Geheimnis. Wer die Angabe nutzt, setzt `saalburg = 202612240615` · Lebenszyklus (Abschnitt 8): Beenden und gleich wieder öffnen klappt auch, solange Claude mit der App verbunden ist (der MCP-Server hält sie nicht mehr offen, ein neuer Start wartet auf das Ende der vorigen Instanz); MCP-Server der alten Fassung enden beim Update; ein Start ohne Fenster hinterlässt eine Meldung mit „neu starten“. Endet ein MCP-Server bei „bei Bedarf“ mehrmals kurz nacheinander, verbindet sich Claude mit wachsendem Abstand und nach dem vierten Mal binnen einer Minute nicht mehr von selbst neu. Apps brauchen dafür keine Mindestversion · `unzip` meldet abgeschnittene Archive als Fehler (Rückgabe 2) |
+| 202612302031 | Rechenaufträge auf der Grafikkarte (Abschnitt 20): `"gpu": true` in `RECHNEN_STARTEN`, `gpu` in `RECHNEN_RECHNER`; aus, bis der Nutzer „Grafikkarte für Aufträge“ auf dem anderen Rechner einschaltet |
 
 ---
 
@@ -2230,8 +2231,8 @@ eine Zeile hin (bis 8 KB), eine Zeile zurück. Antworten:
 
 | Anfrage | Antwort (`OK …`) |
 |---|---|
-| `RECHNEN_RECHNER` | `{version, schnittstelle, name, rechner: [{name, erreichbar, annehmen, version, fraese, nutzung, laufend, warteschlange, kerne_rechner, ram_rechner_mb, grenzen: {ram_mb, kerne, dauer_min, platz_mb, gleichzeitig, hoch}, grund}]}` – fragt jeden gekoppelten Rechner (bis etwa 30 s, wenn einer aus ist) |
-| `RECHNEN_STARTEN {"programm": …, "args": […], "dateien": […], "rechner": "", "prio": "niedrig", "ram_mb": …, "kerne": …, "dauer_s": …}` | `{nr, eingabe_bytes, dateien}` – Auftrag im Hintergrund übergeben; `rechner` leer: der erste, der annimmt; ohne `ram_mb`/`kerne`/`dauer_s` gelten die Grenzen des Ziels |
+| `RECHNEN_RECHNER` | `{version, schnittstelle, name, rechner: [{name, erreichbar, annehmen, version, fraese, nutzung, laufend, warteschlange, kerne_rechner, ram_rechner_mb, grenzen: {ram_mb, kerne, dauer_min, platz_mb, gleichzeitig, hoch}, gpu: {erlaubt, treiber, speicher_mb}, grund}]}` – fragt jeden gekoppelten Rechner (bis etwa 30 s, wenn einer aus ist) |
+| `RECHNEN_STARTEN {"programm": …, "args": […], "dateien": […], "rechner": "", "prio": "niedrig", "ram_mb": …, "kerne": …, "dauer_s": …, "gpu": false}` | `{nr, eingabe_bytes, dateien}` – Auftrag im Hintergrund übergeben; `rechner` leer: der erste, der annimmt; ohne `ram_mb`/`kerne`/`dauer_s` gelten die Grenzen des Ziels |
 | `RECHNEN_STATUS [nr]` | `{auftraege: [{nr, rechner, stand, zustand, start, ausgabe, ergebnis}]}` – `stand`: `wartet`, `laeuft`, `angehalten`, `fertig`, `abgelehnt`, `verloren` |
 | `RECHNEN_ABHOLEN <nr>` | `{nr, fertig, stand, zustand, ordner, ausgabe_neu, fehler_neu}`, fertig zusätzlich `code`, `signal`, `grund`, `dateien` |
 | `RECHNEN_ABBRECHEN <nr>` | `{nr, text}` – drüben beendet; danach liefert `RECHNEN_ABHOLEN` „abgebrochen“ und das Teilergebnis |
@@ -2273,7 +2274,8 @@ In einer App mit Fenster in einem eigenen Thread aufrufen. Abholen etwa alle paa
 
 - Dieselbe Sandbox wie für Rechenaufträge von Claude: eigene Kennung je Auftrag, nur der
   Arbeitsordner und ein eigenes `/tmp` sind schreibbar, das System nur lesbar, fremde Prozesse
-  unsichtbar; **kein Netz** (weder LAN noch Internet), kein Bildschirm, kein Ton, keine GPU.
+  unsichtbar; **kein Netz** (weder LAN noch Internet), kein Bildschirm, kein Ton; Grafikkarte nur auf
+  Wunsch (unten).
 - Die Grenzen des anderen Rechners gelten (RAM, Kerne, Höchstdauer, Plattenplatz); über der
   Grenze wird abgelehnt, nicht gekürzt. `SAALBURG_KERNE` nennt die erlaubten Kerne (ebenso
   `os.sched_getaffinity`, `PYTHON_CPU_COUNT`, `OMP_NUM_THREADS`).
@@ -2286,6 +2288,25 @@ In einer App mit Fenster in einem eigenen Thread aufrufen. Abholen etwa alle paa
   danach gelöscht.
 - Höchstens 4 offene (nicht abgeholte) Aufträge je App. Nur die App selbst sieht ihre Aufträge;
   Claude und andere Apps nicht.
+
+### Auf der Grafikkarte rechnen (`"gpu": true`)
+
+- Mindestversion 202612302031 auf **beiden** Rechnern. Die App setzt sie als `saalburg` in der
+  app.conf: Ein älteres Saalburg beim Auftraggeber überliest den Wunsch.
+- Der Nutzer schaltet auf dem anderen Rechner „Grafikkarte für Aufträge“ ein (Einstellungen →
+  Rechenaufträge, Vorgabe aus). `RECHNEN_RECHNER` nennt die Karte: `gpu.erlaubt`, `gpu.treiber`
+  (z. B. `amdgpu`, `i915`), `gpu.speicher_mb` (0: kein eigener Speicher oder unbekannt). Fehlt
+  `gpu`, gibt es dort keine Karte oder Saalburg ist zu alt.
+- Im Auftrag sind nur die Render-Knoten `/dev/dri/renderD*` offen, nie die Anzeige; `SAALBURG_GPU=1`
+  ist gesetzt. **Vulkan-Lader und -Treiber schickt die App mit** (Saalburg hat keinen, Abschnitt 5)
+  und zeigt mit `VK_DRIVER_FILES` darauf.
+- Ein Auftrag gleichzeitig je Karte, weitere warten. Bei Karten mit eigenem Speicher bleiben 512 MB
+  für die Oberfläche frei; was darüber hinausgeht, landet im langsameren Arbeitsspeicher oder
+  schlägt fehl.
+- Angehalten (Vorrang einer Maschinensteuerung, „Bei Nutzung: Anhalten“) schickt der Auftrag nichts
+  Neues an die Karte; sein Grafikspeicher bleibt belegt.
+- Geht es nicht: `NICHT_VERFUEGBAR <Grund>`. Eingaben gehen mit jedem Auftrag neu hinüber und zählen
+  zum Plattenplatz – große Modelle brauchen dort entsprechend viel davon.
 
 **Gut einfügen**: Arbeit in Stücke teilen, die je ein Auftrag sind; nicht mehr Kerne verlangen,
 als die Grenze erlaubt; Ergebnisse in Dateien schreiben (keine riesige Ausgabe); immer einen
