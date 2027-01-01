@@ -1,9 +1,9 @@
 OSKAT1
 schluessel: saalburg-katalog
-signatur: 201ecb0c800cb8ac6b5298aec8ffac8fab8faec3824bd7cdbc7dc5d40eea288ffc85caadec6bca7c782e7a4b4c60f68929b64c4a60cdb3741352cee6f3d22e04
+signatur: 9a6dd45407e0fa0408bac8b531d164f5dd7e26869cc570262435a12794815c879ae396ff401a4a98dc86fa472b7c9d4ca0bf975efdaa0cda2bb83ba9c6c1ac09
 
 katalog = Saalburg-Apps
-stand = 001798838798
+stand = 001798843959
 app = amazon|1.1|Amazon|2224|d05480f886d875c7cd8ffb39d19fc7bfc4f4ce2fe34b8e32e56f8f62d01f8f7c|pakete/amazon-1.1.osapp|Amazon.de im eigenen Fenster: suchen, stöbern, bestellen und Bestellungen verfolgen (mit eigenem Amazon-Konto). Ohne Ton, Prime Video spielt nicht. Steuerung durch Claude bei Bedarf.
 app = bellum|3.4|Bellum|111529193|6ac8fcf697d204981e0e1b7e77e4f3459b2a5d2fc70e0b4eafaa5932e987ee68|https://github.com/timelesstalesclassics/saalburg-katalog/releases/download/bellum-3.4/bellum-3.4.osapp|Rundenstrategie in den Einigungskriegen 1864 · 1866 · 1870/71 auf einem 3D-Gefechtsfeld. Maus wählt und zieht, rechte Taste dreht die Ansicht, E beendet die Runde.
 app = brevo|1.1|Brevo|10416|f656c45ef61db532eb1852a2b2602453eb4aa27bf867a4627fc0a4f2a5575be4|pakete/brevo-1.1.osapp|Brevo im eigenen Fenster: Newsletter, E-Mail-Kampagnen, Kontakte und Statistiken (mit Brevo-Konto). Exporte in den Dokumenten der App. Steuerung durch Claude bei Bedarf.
