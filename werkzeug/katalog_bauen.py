@@ -89,7 +89,7 @@ BEKANNT = {"kennung", "version", "beschreibung", "name", "symbol", "farbe", "art
 # wie dort in Zeichen
 BYTES_MAX = {"beschreibung": 200, "name": 39, "symbol": 7, "url": 255, "start": 255, "verbindung": 255,
              "dienst": 255, "fernzugriff": 255, "fernzugriff_sicher": 255, "netz_ziele": 255,
-             "netz_eingang": 255, "netz_internet": 255, "netzlaufwerk": 95}
+             "netz_eingang": 255, "netz_internet": 255, "netzlaufwerk": 95, "modelle": 255}
 NAME_RE = re.compile(r"^[a-z0-9-]{1,31}$")
 VERSION_RE = re.compile(r"^[0-9][0-9a-z.-]{0,30}$")
 PFAD_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
@@ -143,6 +143,11 @@ BEKANNT |= {"dienst", "netz_eingang", "netz_internet"}
 # Mindestversion dafür: beim Veröffentlichen des System-Updates eintragen (NEUE_VERSION); bis dahin
 # prüft der Katalog nur die Werte
 DIENST_AB = 202612191946
+# Modelle einer Werkzeug-App (PLATTFORM.md Abschnitt 19): app.conf modelle = <Adressen> und die Liste
+# modelle.conf im Paket. Beim Veröffentlichen des System-Updates die Nummer eintragen
+BEKANNT |= {"modelle"}
+MODELLE_AB = 202701012234
+MODELL_PFLICHT = ("titel", "datei", "adresse", "groesse", "sha256", "lizenz")
 EINGANG_RE = re.compile(r"^[a-z0-9-]{1,23}:(tcp|udp):[0-9]{4,5}( \([^()|]{1,58}\))?$")
 HOSTNAME_RE = re.compile(r"^(?=.{3,63}(:|$))[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z0-9-]*[a-z][a-z0-9-]*(:[0-9]{1,5})?$")
 
@@ -426,6 +431,63 @@ def laufzeit_pruefen(werte, ordnername):
         if noch_nicht or saalburg_von(werte) < LAUFZEIT_AB:
             fehler(f"{ordnername}: laufzeit = … : das System-Update dafür ist noch nicht veröffentlicht" if noch_nicht
                    else f"{ordnername}: laufzeit = … braucht saalburg = {LAUFZEIT_AB} (oder neuer)")
+
+
+def modelle_pruefen(quelle, kennung, werte):
+    """modelle = … und modelle.conf, mit denselben Regeln wie Saalburg beim Installieren"""
+    pfad = os.path.join(quelle, "modelle.conf")
+    if "modelle" not in werte:
+        if os.path.exists(pfad):
+            fehler(f"{kennung}: modelle.conf ohne modelle = <Adressen> in der app.conf")
+        return
+    wirte = [re.sub(r":443$", "", t.strip().lower()) for t in werte["modelle"].split(",")]
+    if len(wirte) > 8 or any(not HOSTNAME_RE.match(t) for t in wirte):
+        fehler(f"{kennung}: modelle = Namen wie huggingface.co (keine IP-Adressen, höchstens 8)")
+    if werte.get("werkzeug") != "ja":
+        fehler(f"{kennung}: modelle = … nur mit werkzeug = ja")
+    if saalburg_von(werte) < MODELLE_AB:
+        fehler(f"{kennung}: modelle = … braucht saalburg = {MODELLE_AB} (oder neuer)")
+    if not os.path.isfile(pfad) or os.path.getsize(pfad) > 32 * 1024:
+        fehler(f"{kennung}: modelle.conf fehlt oder ist größer als 32 KB")
+        return
+    eintraege, e = {}, None
+    with open(pfad, encoding="utf-8") as f:
+        for nr, z in enumerate(f, 1):
+            z = z.strip()
+            if not z or z.startswith("#"):
+                continue
+            m = re.fullmatch(r"\[([a-z0-9][a-z0-9._-]{0,30})\]", z)
+            if m:
+                if m.group(1) in eintraege:
+                    fehler(f"{kennung}/modelle.conf Zeile {nr}: Name doppelt")
+                e = eintraege[m.group(1)] = {}
+                continue
+            s, gleich, w = (t.strip() for t in z.partition("="))
+            if e is None or not gleich or s not in MODELL_PFLICHT:
+                fehler(f"{kennung}/modelle.conf Zeile {nr}: [name], dann {', '.join(MODELL_PFLICHT)}")
+                return
+            e[s] = w
+    if not 1 <= len(eintraege) <= 32:
+        fehler(f"{kennung}/modelle.conf: 1 bis 32 Modelle")
+    dateien = [x.get("datei") for x in eintraege.values()]
+    for name, x in eintraege.items():
+        wo = f"{kennung}/modelle.conf [{name}]"
+        if any(not x.get(s) for s in MODELL_PFLICHT):
+            fehler(f"{wo}: {', '.join(MODELL_PFLICHT)} sind Pflicht")
+            continue
+        m = re.fullmatch(r"https://([^/?#@\s]+)/[!-~]*", x["adresse"])
+        if not m or len(x["adresse"]) > 400 or re.search(r'["\\{\[]', x["adresse"]):
+            fehler(f"{wo}: adresse = https://…")
+        elif re.sub(r":443$", "", m.group(1).lower()) not in wirte:
+            fehler(f"{wo}: {m.group(1)} steht nicht in modelle = … der app.conf")
+        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,95}", x["datei"]) or x["datei"].endswith(".sha256") or dateien.count(x["datei"]) > 1:
+            fehler(f"{wo}: datei ungültig oder doppelt")
+        if not re.fullmatch(r"[0-9]{1,12}", x["groesse"]) or not 0 < int(x["groesse"]) <= 100_000_000_000:
+            fehler(f"{wo}: groesse in Bytes (höchstens 100 GB)")
+        if not re.fullmatch(r"[0-9a-f]{64}", x["sha256"]):
+            fehler(f"{wo}: sha256 = 64 Hex-Zeichen (klein)")
+        if len(x["titel"].encode()) > 80 or len(x["lizenz"].encode()) > 60:
+            fehler(f"{wo}: titel höchstens 80, lizenz höchstens 60 Bytes")
 
 
 def laufzeit_herausgeber(quelle, kennung, werte):
@@ -990,6 +1052,7 @@ def main():
                 kategorie_pruefen(kennung, alle[kennung])
                 hinweise_pruefen(os.path.join(apps, kennung), kennung, alle[kennung])
                 laufzeit_herausgeber(os.path.join(apps, kennung), kennung, alle[kennung])
+                modelle_pruefen(os.path.join(apps, kennung), kennung, alle[kennung])
                 entpacken_lesen(os.path.join(apps, kennung), kennung)
                 quelltext_lesen(os.path.join(apps, kennung), kennung, alle[kennung])
         werkzeuge_pruefen(alle)
@@ -1048,6 +1111,7 @@ def main():
             kategorie_pruefen(kennung, alle[kennung])
             hinweise_pruefen(os.path.join(apps, kennung), kennung, alle[kennung])
             laufzeit_herausgeber(os.path.join(apps, kennung), kennung, alle[kennung])
+            modelle_pruefen(os.path.join(apps, kennung), kennung, alle[kennung])
     werkzeuge_pruefen(alle)
     for kennung, werte in alle.items():
         quelle = os.path.join(apps, kennung)

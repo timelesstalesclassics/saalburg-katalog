@@ -110,6 +110,8 @@ Abschnitt 16),
 das installierte Paket der Werkzeug-App nur lesbar und ausführbar ein, Pfad in
 `$SAALBURG_WERKZEUG_<KENNUNG>`; `=` bindet genau diese Version, `>=` verlangt mindestens diese;
 beides erst ab Saalburg 202611261611, siehe `PLATTFORM.md` Abschnitt 19),
+`modelle = huggingface.co` (nur mit `werkzeug = ja`: Saalburg lädt auf Wunsch große Dateien aus
+der Liste `modelle.conf` im Paket, einmal je Rechner; Abschnitt 19),
 `laufzeit = chromium >=<version>` (nur Web-Apps: Mindestversion der Laufzeit Chromium; ohne
 Angabe die installierte; siehe `PLATTFORM.md` Abschnitt 21).
 
