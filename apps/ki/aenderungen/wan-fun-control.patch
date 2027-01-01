@@ -1,0 +1,131 @@
+diff --git a/src/model/diffusion/wan.hpp b/src/model/diffusion/wan.hpp
+index e41b5dc..014255c 100644
+--- a/src/model/diffusion/wan.hpp
++++ b/src/model/diffusion/wan.hpp
+@@ -34,6 +34,10 @@ namespace WAN {
+         int num_layers                          = 32;
+         int vace_layers                         = 0;
+         int64_t vace_in_dim                     = 96;
++        // Wan-Fun (VideoX-Fun): Eingangskanäle aus patch_embedding, Referenzbild über ref_conv
++        int64_t patch_embedding_numel           = 0;  // in_dim = numel / (pt*ph*pw*dim), auch wenn GGUF die Form zusammenfasst
++        bool has_ref_conv                       = false;
++        int64_t ref_conv_in_dim                 = 0;
+         std::map<int, int> vace_layers_mapping  = {};
+         int64_t audio_dim                       = 1024;
+         int num_audio_token                     = 4;  // excludes the learned padding token
+@@ -52,10 +56,21 @@ namespace WAN {
+         static WanConfig detect_from_weights(const String2TensorStorage& tensor_storage_map, const std::string& prefix) {
+             WanConfig config;
+             config.num_layers = 0;
+-            for (const auto& [name, _] : tensor_storage_map) {
++            for (const auto& [name, storage] : tensor_storage_map) {
+                 if (!starts_with(name, prefix)) {
+                     continue;
+                 }
++                if (ends_with(name, "patch_embedding.weight") && name.find("vace_patch_embedding") == std::string::npos) {
++                    int64_t numel = 1;
++                    for (int i = 0; i < storage.n_dims; i++) {
++                        numel *= storage.ne[i];
++                    }
++                    config.patch_embedding_numel = numel;
++                }
++                if (ends_with(name, "ref_conv.weight") && storage.n_dims >= 3) {
++                    config.has_ref_conv    = true;
++                    config.ref_conv_in_dim = storage.ne[2];
++                }
+                 size_t pos = name.find("vace_blocks.");
+                 if (pos != std::string::npos) {
+                     auto items = split_string(name.substr(pos), '.');
+@@ -614,6 +629,10 @@ namespace WAN {
+                 blocks["vace_patch_embedding"] = std::shared_ptr<GGMLBlock>(new Conv3d(config.vace_in_dim, config.dim, config.patch_size, config.patch_size));
+             }
+ 
++            if (config.has_ref_conv) {
++                blocks["ref_conv"] = std::shared_ptr<GGMLBlock>(new Conv2d(config.ref_conv_in_dim, config.dim, {std::get<1>(config.patch_size), std::get<2>(config.patch_size)}, {std::get<1>(config.patch_size), std::get<2>(config.patch_size)}));
++            }
++
+             if (config.model_type == "s2v") {
+                 blocks["casual_audio_encoder"] = std::make_shared<WanCausalAudioEncoder>(config.audio_dim, config.dim, config.num_audio_token);
+                 blocks["audio_injector"]       = std::make_shared<WanAudioInjector>(config.dim, config.num_heads, (int)config.audio_inject_layers.size(), config.qk_norm, config.eps);
+@@ -737,6 +756,23 @@ namespace WAN {
+                 }
+             }
+ 
++            // Wan-Fun: Referenzbild über ref_conv als eigenes Bild vor das Video (wie VideoX-Fun full_ref).
++            // reference_latent: [N*C_ref, 1, H, W]; die Token bekommen den Zeitschritt des letzten Bildes.
++            if (config.has_ref_conv && reference_latent != nullptr) {
++                auto ref_conv = std::dynamic_pointer_cast<Conv2d>(blocks["ref_conv"]);
++                auto ref      = ggml_reshape_4d(ctx->ggml_ctx, reference_latent, reference_latent->ne[0], reference_latent->ne[1], reference_latent->ne[3], 1);  // [1, C, H, W]
++                ref           = ref_conv->forward(ctx, ref);                                                                                                      // [1, dim, h_len, w_len]
++                ref           = ggml_reshape_3d(ctx->ggml_ctx, ref, ref->ne[0] * ref->ne[1], ref->ne[2], N);                                                      // [N, dim, h_len*w_len]
++                ref           = ggml_ext_cont(ctx, ggml_ext_torch_permute(ctx, ref, 1, 0, 2, 3));                                                                 // [N, h_len*w_len, dim]
++                x             = ggml_concat(ctx->ggml_ctx, ref, x, 1);
++                t_ref_len     = 1;
++                if (timestep->ne[0] > 1) {
++                    GGML_ASSERT(timestep->ne[0] == T);
++                    auto last = ggml_ext_slice(ctx, timestep, 0, T - 1, T);
++                    timestep  = ggml_concat(ctx->ggml_ctx, last, timestep, 0);
++                }
++            }
++
+             // time_embedding
+             auto e = ggml_ext_timestep_embedding(ctx, timestep, config.freq_dim);
+             e      = time_embedding_0->forward(ctx, e);
+@@ -862,7 +898,10 @@ namespace WAN {
+ 
+             auto out = forward_orig(ctx, x, timestep, context, pe, clip_fea, vace_context, vace_strength, N, audio_embed, reference_latent);  // [N, (t_len [+t_ref]) *h_len*w_len, pt*ph*pw*C]
+ 
+-            if (reference_latent != nullptr) {
++            if (reference_latent != nullptr && config.has_ref_conv) {
++                // Wan-Fun: Referenz-Token stehen vorn.
++                out = ggml_ext_slice(ctx, out, 1, h_len * w_len, (1 + t_len) * h_len * w_len);
++            } else if (reference_latent != nullptr) {
+                 // Exclude reference tokens from the generated video.
+                 out = ggml_ext_slice(ctx, out, 1, 0, t_len * h_len * w_len);
+             }
+@@ -904,6 +943,16 @@ namespace WAN {
+                     config.freq_dim  = 256;
+                     config.in_dim    = 48;
+                     config.num_heads = 24;
++                    if (config.patch_embedding_numel > 0) {
++                        const int64_t patch = std::get<0>(config.patch_size) * std::get<1>(config.patch_size) * std::get<2>(config.patch_size);
++                        if (config.patch_embedding_numel % (patch * config.dim) == 0) {
++                            config.in_dim = config.patch_embedding_numel / (patch * config.dim);
++                        }
++                    }
++                    // Wan-Fun-5B behält die Kennung "Wan2.2-TI2V-5B" (Zeitschritte je Bild in DiT::process_timesteps)
++                    if (config.in_dim > 48 || config.has_ref_conv) {
++                        LOG_INFO("Wan2.2-Fun-5B: in_dim = %" PRId64 ", ref_conv = %s", config.in_dim, config.has_ref_conv ? "ja" : "nein");
++                    }
+                     config.out_dim   = 48;
+                     config.text_len  = 512;
+                 } else {
+@@ -1009,7 +1058,18 @@ namespace WAN {
+                                                1,
+                                                config.theta,
+                                                config.axes_dim);
+-                if (ref_latent != nullptr) {
++                if (ref_latent != nullptr && config.has_ref_conv) {
++                    // Wan-Fun: Token-Folge [Referenz, Video] = Gitter mit einem Bild mehr.
++                    pe_vec = Rope::gen_wan_pe(static_cast<int>(x->ne[2]) + std::get<0>(config.patch_size),
++                                              static_cast<int>(x->ne[1]),
++                                              static_cast<int>(x->ne[0]),
++                                              std::get<0>(config.patch_size),
++                                              std::get<1>(config.patch_size),
++                                              std::get<2>(config.patch_size),
++                                              1,
++                                              config.theta,
++                                              config.axes_dim);
++                } else if (ref_latent != nullptr) {
+                     int t_start = std::max(30, static_cast<int>(x->ne[2]) + 9);
+                     auto ref_pe = Rope::gen_wan_pe(static_cast<int>(ref_latent->ne[2]),
+                                                    static_cast<int>(ref_latent->ne[1]),
+@@ -1075,7 +1135,7 @@ namespace WAN {
+             GGML_ASSERT(diffusion_params.timesteps != nullptr);
+             const auto* extra = diffusion_extra_as<WanDiffusionExtra>(diffusion_params);
+             static const std::vector<sd::Tensor<float>> no_ref_latents;
+-            const auto& ref_latents = config.model_type == "s2v" && diffusion_params.ref_latents != nullptr
++            const auto& ref_latents = (config.model_type == "s2v" || config.has_ref_conv) && diffusion_params.ref_latents != nullptr
+                                           ? *diffusion_params.ref_latents
+                                           : no_ref_latents;
+             const sd::Tensor<float> empty_tensor;
