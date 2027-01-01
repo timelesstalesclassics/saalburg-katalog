@@ -1418,6 +1418,7 @@ nach dem Update.
 | 202612231849 | Web-Apps (Abschnitt 9): neues Werkzeug `datei_anhaengen` der Browser-Steuerung – Claude legt eine Datei aus den Dokumenten der App in ein Dateifeld der Seite (nur mit dem Schalter „Dokumente“). Apps brauchen dafür keine Mindestversion |
 | 202612240615 | Schlüsseldienst für Programme mit eigenem Chromium (Abschnitt 10): app.conf `schluesseldienst = ja` (nur `art = programm`, steht im Installationsdialog) gibt `DBUS_SESSION_BUS_ADDRESS` und ein eigenes Geheimnis für `--password-store=gnome-libsecret`; Umzug alter Profile mit `/usr/lib/osproto/chromium-profil schluessel <profil>`. `/run/schluessel` ist nur noch für Web-Apps und Programme mit dieser Angabe erreichbar. Test-Apps: Entfernen mit Daten löscht auch ihr Geheimnis. Wer die Angabe nutzt, setzt `saalburg = 202612240615` · Lebenszyklus (Abschnitt 8): Beenden und gleich wieder öffnen klappt auch, solange Claude mit der App verbunden ist (der MCP-Server hält sie nicht mehr offen, ein neuer Start wartet auf das Ende der vorigen Instanz); MCP-Server der alten Fassung enden beim Update; ein Start ohne Fenster hinterlässt eine Meldung mit „neu starten“. Endet ein MCP-Server bei „bei Bedarf“ mehrmals kurz nacheinander, verbindet sich Claude mit wachsendem Abstand und nach dem vierten Mal binnen einer Minute nicht mehr von selbst neu. Apps brauchen dafür keine Mindestversion · `unzip` meldet abgeschnittene Archive als Fehler (Rückgabe 2) |
 | 202612302031 | Rechenaufträge auf der Grafikkarte (Abschnitt 20): `"gpu": true` in `RECHNEN_STARTEN`, `gpu` in `RECHNEN_RECHNER`; aus, bis der Nutzer „Grafikkarte für Aufträge“ auf dem anderen Rechner einschaltet |
+| 202701012234 | Modelle einer Werkzeug-App (Abschnitt 19): app.conf `modelle = …` und `modelle.conf`; Saalburg lädt große Dateien auf Wunsch einmal je Rechner, `MODELLE`, `MODELL_LADEN`, `MODELL_ABBRECHEN`, `$SAALBURG_WERKZEUG_<KENNUNG>_DATEN` |
 
 ---
 
@@ -2114,6 +2115,47 @@ dieses Katalogs bleibt bei `. _ - +`.
 - Test-Apps (Testplatz) sehen die Werkzeuge der echten Installation ebenso, nur lesbar, unter
   demselben Pfad.
 
+**Modelle einer Werkzeug-App** (ab Saalburg 202701012234): große Dateien, die nicht ins Paket passen
+(z. B. KI-Modelle). Saalburg lädt sie erst, wenn eine App sie anfordert und der Nutzer zustimmt –
+einmal je Rechner, für alle Apps, die das Werkzeug nutzen, nur lesbar.
+
+- Werkzeug-App, app.conf: `werkzeug = ja` und `modelle = huggingface.co` (erlaubte Adressen,
+  höchstens 8; steht im Installationsdialog, eine neue Adresse ist ein neues Recht). Dazu
+  `modelle.conf` im Paket, also mitsigniert, höchstens 32 Einträge, alle Angaben Pflicht:
+
+  ```
+  [z-image]
+  titel = Z-Image Turbo (Bildmodell)
+  datei = z-image-turbo.gguf
+  adresse = https://huggingface.co/<projekt>/resolve/<fester Stand>/z-image-turbo.gguf
+  groesse = 6543210987
+  sha256 = <64 Hex-Zeichen, klein>
+  lizenz = Apache-2.0
+  ```
+
+- Nutzende App (`werkzeuge = <werkzeug>`): `$SAALBURG_WERKZEUG_<KENNUNG>_DATEN` ist der Ordner mit
+  den Dateien. Die Dateien nur nehmen, wenn `zustand` unten `da` ist. Befehle am Dienst
+  (`$SAALBURG_DIENST`, Abschnitt 3):
+
+  | Befehl | Antwort |
+  |---|---|
+  | `MODELLE <werkzeug>` | `OK {"ordner": …, "modelle": [{name, titel, datei, groesse, lizenz, zustand, bytes, grund}]}` |
+  | `MODELL_LADEN <werkzeug> <name>` | `OK` sofort; Saalburg fragt am Bildschirm |
+  | `MODELL_ABBRECHEN <werkzeug> <name>` | `OK` |
+
+  `zustand`: `fehlt`, `gefragt`, `wartet` (mit `grund`), `laedt`, `prueft` (jeweils `bytes` von
+  `groesse`), `da`, `fehler` (mit `grund`), `abgelehnt`. Etwa einmal je Sekunde abfragen. Nach einem
+  Nein lehnt Saalburg 30 Sekunden lang ab (`NICHT_VERFUEGBAR`). Nur auf eine Handlung des Nutzers
+  hin anfordern, nicht beim Start.
+- Saalburg lädt ein Modell nach dem anderen, setzt nach Unterbrechungen fort, lässt 2 GB frei und
+  wartet, solange eine App „nicht unterbrechen“ meldet. Umleitungen sind erlaubt (nur https). Eine
+  Datei gilt erst, wenn Größe und SHA-256 stimmen.
+- Der Nutzer sieht, lädt und löscht Modelle unter Einstellungen → Apps & Rechte auf der Karte der
+  Werkzeug-App; im Terminal `app modelle`. Dateien, die keine installierte Version der Werkzeug-App
+  mehr nennt, löscht Saalburg, beim Entfernen der Werkzeug-App alle.
+- Test-Apps (Testplatz) können vorhandene Modelle lesen, aber keine laden.
+- Rechenaufträge nutzen die Modelle, die auf dem anderen Rechner liegen (Abschnitt 20).
+
 **Werkzeug-Apps für Claude** (ab Saalburg 202611271230): Große Programme, die Claude im
 Terminal braucht (Node.js mit npm, FFmpeg, Java …), kommen nicht ins Systemabbild, sondern als
 Werkzeug-Apps, die der Nutzer für Claude freigibt.
@@ -2306,7 +2348,16 @@ In einer App mit Fenster in einem eigenen Thread aufrufen. Abholen etwa alle paa
 - Angehalten (Vorrang einer Maschinensteuerung, „Bei Nutzung: Anhalten“) schickt der Auftrag nichts
   Neues an die Karte; sein Grafikspeicher bleibt belegt.
 - Geht es nicht: `NICHT_VERFUEGBAR <Grund>`. Eingaben gehen mit jedem Auftrag neu hinüber und zählen
-  zum Plattenplatz – große Modelle brauchen dort entsprechend viel davon.
+  zum Plattenplatz – große Modelle deshalb nicht mitschicken, sondern als Modelle eines Werkzeugs.
+
+### Werkzeuge und Modelle auf dem anderen Rechner (ab Saalburg 202701012234 auf beiden)
+
+- `RECHNEN_STARTEN` mit `"werkzeuge": ["ki"], "modelle": ["ki/z-image"]`: nur Werkzeuge aus der
+  eigenen app.conf. Genommen wird die Version, die dort installiert ist, mit den Modellen, die dort
+  geladen sind; im Auftrag stehen `SAALBURG_WERKZEUG_<KENNUNG>` und `…_DATEN` wie in der App.
+- `RECHNEN_RECHNER` nennt je Rechner `werkzeuge: [{kennung, version, modelle}]`, `modelle` sind die
+  Namen der geladenen. Fehlt dort etwas oder hat der Nutzer das Werkzeug für Aufträge gesperrt:
+  `NICHT_VERFUEGBAR <Grund>`. Laden kann man Modelle nur am anderen Rechner selbst.
 
 **Gut einfügen**: Arbeit in Stücke teilen, die je ein Auftrag sind; nicht mehr Kerne verlangen,
 als die Grenze erlaubt; Ergebnisse in Dateien schreiben (keine riesige Ausgabe); immer einen

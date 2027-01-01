@@ -74,6 +74,13 @@ pub const Karte = struct {
     speicher_mb: u32 = 0,
 };
 
+pub const Werkzeug = struct {
+    kennung: []const u8 = "",
+    version: []const u8 = "",
+    /// Namen der Modelle, die dort geladen sind
+    modelle: []const []const u8 = &.{},
+};
+
 pub const Rechner = struct {
     name: []const u8 = "",
     erreichbar: bool = false,
@@ -91,6 +98,8 @@ pub const Rechner = struct {
     grenzen: Grenzen = .{},
     /// null: dort keine Grafikkarte oder Saalburg zu alt
     gpu: ?Karte = null,
+    /// Werkzeuge der eigenen app.conf, die dort für Aufträge frei sind
+    werkzeuge: []const Werkzeug = &.{},
     /// warum nicht verfügbar (leer, wenn verfügbar)
     grund: []const u8 = "",
 
@@ -135,6 +144,10 @@ pub const Auftrag = struct {
     dauer_s: ?u32 = null,
     /// true: nur auf einem Rechner, dessen Grafikkarte für Aufträge freigegeben ist
     gpu: ?bool = null,
+    /// Werkzeuge aus der eigenen app.conf und Modelle daraus („ki/z-image“), die dort schon geladen
+    /// sein müssen (ab Saalburg 202701012234 auf beiden Rechnern)
+    werkzeuge: ?[]const []const u8 = null,
+    modelle: ?[]const []const u8 = null,
 };
 
 /// Nummer eines Auftrags („h12345-abcd“), ohne Puffer aufzuheben
@@ -209,8 +222,10 @@ pub fn starten(a: Auftrag, speicher: []u8, opt: Optionen) Antwort(Gestartet) {
         kerne: ?u32,
         dauer_s: ?u32,
         gpu: ?bool,
+        werkzeuge: ?[]const []const u8,
+        modelle: ?[]const []const u8,
     };
-    const roh = Roh{ .programm = a.programm, .args = a.args, .dateien = a.dateien, .rechner = a.rechner, .prio = a.prio, .ram_mb = a.ram_mb, .kerne = a.kerne, .dauer_s = a.dauer_s, .gpu = a.gpu };
+    const roh = Roh{ .programm = a.programm, .args = a.args, .dateien = a.dateien, .rechner = a.rechner, .prio = a.prio, .ram_mb = a.ram_mb, .kerne = a.kerne, .dauer_s = a.dauer_s, .gpu = a.gpu, .werkzeuge = a.werkzeuge, .modelle = a.modelle };
     const text = switch (anfrage(&.{"RECHNEN_STARTEN "}, roh, speicher, opt)) {
         .ok => |t| t,
         .nicht_verfuegbar => |g| return .{ .nicht_verfuegbar = g },
