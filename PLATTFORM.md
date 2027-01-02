@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202701021517.**
+**Stand: Saalburg 202701021619.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1420,6 +1420,7 @@ nach dem Update.
 | 202612302031 | Rechenaufträge auf der Grafikkarte (Abschnitt 20): `"gpu": true` in `RECHNEN_STARTEN`, `gpu` in `RECHNEN_RECHNER`; aus, bis der Nutzer „Grafikkarte für Aufträge“ auf dem anderen Rechner einschaltet |
 | 202701012234 | Modelle einer Werkzeug-App (Abschnitt 19): app.conf `modelle = …` und `modelle.conf`; Saalburg lädt große Dateien auf Wunsch einmal je Rechner, `MODELLE`, `MODELL_LADEN`, `MODELL_ABBRECHEN`, `$SAALBURG_WERKZEUG_<KENNUNG>_DATEN` |
 | 202701021517 | Test-Apps (Testplatz) dürfen Modelle einer Werkzeug-App anfordern (Abschnitt 19); `saalburg_dienst.py`: `rechnen_starten(…, werkzeuge=, modelle=)`, `modelle()`, `modell_laden()`. KI in eigenen Apps: Abschnitt 23. Apps brauchen dafür keine Mindestversion, außer sie nutzen die neuen Python-Funktionen |
+| 202701021619 | Testplatz: Test-Apps mit `auslagern = ja` dürfen Rechenaufträge geben, wenn der Nutzer „Test-Apps dürfen auslagern“ einschaltet (Abschnitt 20). Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -1557,7 +1558,8 @@ Leiste als „TEST <Name>: …“. `DRUCKEN` geht mit `drucken = ja`; der Bestä
 „TEST: <Name> möchte drucken“, bestätigen kann nur der Nutzer am Bildschirm (Antwort `OK`,
 `ABBRUCH` oder `FEHLER …` wie bei echten Apps). `OEFFNEN` und `SPEICHERN` antworten
 `FEHLER auf dem Testplatz nicht verfügbar`. `MODELLE`, `MODELL_LADEN` und `MODELL_ABBRECHEN` gehen ab
-Saalburg 202701021517 wie bei echten Apps (Abschnitt 19), `RECHNEN_*` nicht. Vor 202611241934 bekam jede Anfrage einer Test-App
+Saalburg 202701021517 wie bei echten Apps (Abschnitt 19), `RECHNEN_*` ab 202701021619 mit dem
+Schalter „Test-Apps dürfen auslagern“ (Abschnitt 20). Vor 202611241934 bekam jede Anfrage einer Test-App
 `FEHLER Nur für Apps in der Sandbox`.
 **Pfade wie bei echter Installation** (ab Saalburg 202611240808): Das Testpaket liegt auf dem
 Rechner unter `/daten/testplatz/apps/<kennung>`, erscheint für die Test-App und ihren MCP-Server
@@ -2259,10 +2261,17 @@ sie es anfordert und der Nutzer es erlaubt. Mindestversion: Abschnitt 13, Zeile
   möglich (aus, bis du es in den Einstellungen einschaltest)“.
 - Der Nutzer schaltet es unter Einstellungen → Apps & Rechte („Auslagern“) ein oder bestätigt
   `app einstellung <kennung> auslagern ja` am Bildschirm. Es gilt sofort und lässt sich jederzeit
-  wieder abschalten. Nur installierte Apps; Test-Apps auf dem Testplatz nie.
+  wieder abschalten. Test-Apps auf dem Testplatz: siehe unten.
 - Koppeln, „Aufträge annehmen“ und die Grenzen (RAM, Kerne, Dauer, Plattenplatz, gleichzeitig,
   Priorität „hoch“) stellt der Nutzer auf jedem Rechner selbst ein. Eine App kann daran nichts
   ändern.
+
+- **Auf dem Testplatz** (ab Saalburg 202701021619): Test-Apps mit `auslagern = ja` dürfen auslagern, solange
+  der Nutzer auf der Testplatz-Seite „Test-Apps dürfen auslagern“ eingeschaltet hat (Vorgabe aus, geht
+  mit dem Testplatz wieder aus). Sonst `NICHT_VERFUEGBAR`. Alles andere wie bei einer echten App;
+  Ergebnisse liegen im Datenordner der Test-App. Schaltet der Nutzer es aus, werden laufende
+  Aufträge abgebrochen. Der andere Rechner braucht nur sein übliches „Aufträge annehmen“ und zeigt
+  „TEST <Name>“.
 
 ### Schnittstelle
 
@@ -2684,6 +2693,7 @@ Modelle auf dem anderen Rechner kann die App nicht anfordern, das geht nur dort 
 Auf dem Testplatz (Abschnitt 15) fordert eine Test-App Modelle aus der Liste von `ki` wie eine echte
 App an (ab Saalburg 202701021517); bestätigen muss der Nutzer am Bildschirm. Modelle, die nicht in der
 Liste stehen, lädt sie zum Ausprobieren mit `netz_internet` in ihren eigenen Ordner (`$HOME`);
-bewährt sich eines, kommt es in eine neue Version von `ki`. Rechenaufträge gibt es auf dem Testplatz
-nicht, das Auslagern lässt sich erst mit der installierten App prüfen. Die App muss auch ohne Modelle
+bewährt sich eines, kommt es in eine neue Version von `ki`. Rechenaufträge gehen dort ab Saalburg
+202701021619, wenn der Nutzer „Test-Apps dürfen auslagern“ einschaltet (Abschnitt 20); im Testauftrag dazu
+schreiben, dass der Schalter und der zweite Rechner gebraucht werden. Die App muss auch ohne Modelle
 und ohne zweiten Rechner sauber starten und sagen, was fehlt.
