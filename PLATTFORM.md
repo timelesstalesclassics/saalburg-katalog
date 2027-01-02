@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202701021823.**
+**Stand: Saalburg 202701022028.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1424,6 +1424,7 @@ nach dem Update.
 | 202701021517 | Test-Apps (Testplatz) dürfen Modelle einer Werkzeug-App anfordern (Abschnitt 19); `saalburg_dienst.py`: `rechnen_starten(…, werkzeuge=, modelle=)`, `modelle()`, `modell_laden()`. KI in eigenen Apps: Abschnitt 23. Apps brauchen dafür keine Mindestversion, außer sie nutzen die neuen Python-Funktionen |
 | 202701021619 | Testplatz: Test-Apps mit `auslagern = ja` dürfen Rechenaufträge geben, wenn der Nutzer „Test-Apps dürfen auslagern“ einschaltet (Abschnitt 20). Apps brauchen dafür keine Mindestversion |
 | 202701021823 | Apps können `/run/sperre/stand` in ihrer Sandbox lesen (Abschnitt 8). Wer damit entscheidet, ob er rechnet, setzt diese Version |
+| 202701022028 | Rechenaufträge: nach `RECHNEN_ABBRECHEN` kommt das Teilergebnis zurück (Abschnitt 20; zählt auf dem rechnenden Rechner). Testplatz: `ton` erkennt auch Ton aus Nebenfäden. Apps brauchen dafür keine Mindestversion |
 
 ---
 
@@ -2295,7 +2296,13 @@ eine Zeile hin (bis 8 KB), eine Zeile zurück. Antworten:
 | `RECHNEN_STARTEN {"programm": …, "args": […], "dateien": […], "rechner": "", "prio": "niedrig", "ram_mb": …, "kerne": …, "dauer_s": …, "gpu": false}` | `{nr, eingabe_bytes, dateien}` – Auftrag im Hintergrund übergeben; `rechner` leer: der erste, der annimmt; ohne `ram_mb`/`kerne`/`dauer_s` gelten die Grenzen des Ziels |
 | `RECHNEN_STATUS [nr]` | `{auftraege: [{nr, rechner, stand, zustand, start, ausgabe, ergebnis}]}` – `stand`: `wartet`, `laeuft`, `angehalten`, `fertig`, `abgelehnt`, `verloren` |
 | `RECHNEN_ABHOLEN <nr>` | `{nr, fertig, stand, zustand, ordner, ausgabe_neu, fehler_neu}`, fertig zusätzlich `code`, `signal`, `grund`, `dateien` |
-| `RECHNEN_ABBRECHEN <nr>` | `{nr, text}` – drüben beendet; danach liefert `RECHNEN_ABHOLEN` „abgebrochen“ und das Teilergebnis |
+| `RECHNEN_ABBRECHEN <nr>` | `{nr, text}` – drüben beendet; danach liefert `RECHNEN_ABHOLEN` „abgebrochen“ und (Saalburg 202701022028 auf dem rechnenden Rechner) das Teilergebnis, siehe unten |
+
+**Teilergebnis nach einem Abbruch** (ab 202701022028 auf dem rechnenden Rechner): Das Programm bekommt SIGTERM und
+nach 5 s SIGKILL, danach kommen alle bis dahin geschriebenen Dateien wie bei einem normalen Ende. Eine
+Datei kann mitten im Schreiben abgebrochen sein: unter einem Zwischennamen schreiben und erst fertig
+umbenennen, dann zählt nur der endgültige Name. Kein Teilergebnis gibt es, wenn der Auftrag gerade
+angehalten ist, noch wartet, zweimal abgebrochen oder am Bildschirm des anderen Rechners beendet wird.
 
 **Programm**: eine Datei aus dem eigenen Paket – relativ zum Paket (`bin/rechne`) oder absolut
 (`/daten/apps/<kennung>/aktuell/bin/rechne`). Sie geht mit (im Arbeitsordner als
