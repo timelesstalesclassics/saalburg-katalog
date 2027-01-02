@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202612240615.**
+**Stand: Saalburg 202701021517.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -1419,6 +1419,7 @@ nach dem Update.
 | 202612240615 | Schlüsseldienst für Programme mit eigenem Chromium (Abschnitt 10): app.conf `schluesseldienst = ja` (nur `art = programm`, steht im Installationsdialog) gibt `DBUS_SESSION_BUS_ADDRESS` und ein eigenes Geheimnis für `--password-store=gnome-libsecret`; Umzug alter Profile mit `/usr/lib/osproto/chromium-profil schluessel <profil>`. `/run/schluessel` ist nur noch für Web-Apps und Programme mit dieser Angabe erreichbar. Test-Apps: Entfernen mit Daten löscht auch ihr Geheimnis. Wer die Angabe nutzt, setzt `saalburg = 202612240615` · Lebenszyklus (Abschnitt 8): Beenden und gleich wieder öffnen klappt auch, solange Claude mit der App verbunden ist (der MCP-Server hält sie nicht mehr offen, ein neuer Start wartet auf das Ende der vorigen Instanz); MCP-Server der alten Fassung enden beim Update; ein Start ohne Fenster hinterlässt eine Meldung mit „neu starten“. Endet ein MCP-Server bei „bei Bedarf“ mehrmals kurz nacheinander, verbindet sich Claude mit wachsendem Abstand und nach dem vierten Mal binnen einer Minute nicht mehr von selbst neu. Apps brauchen dafür keine Mindestversion · `unzip` meldet abgeschnittene Archive als Fehler (Rückgabe 2) |
 | 202612302031 | Rechenaufträge auf der Grafikkarte (Abschnitt 20): `"gpu": true` in `RECHNEN_STARTEN`, `gpu` in `RECHNEN_RECHNER`; aus, bis der Nutzer „Grafikkarte für Aufträge“ auf dem anderen Rechner einschaltet |
 | 202701012234 | Modelle einer Werkzeug-App (Abschnitt 19): app.conf `modelle = …` und `modelle.conf`; Saalburg lädt große Dateien auf Wunsch einmal je Rechner, `MODELLE`, `MODELL_LADEN`, `MODELL_ABBRECHEN`, `$SAALBURG_WERKZEUG_<KENNUNG>_DATEN` |
+| 202701021517 | Test-Apps (Testplatz) dürfen Modelle einer Werkzeug-App anfordern (Abschnitt 19); `saalburg_dienst.py`: `rechnen_starten(…, werkzeuge=, modelle=)`, `modelle()`, `modell_laden()`. KI in eigenen Apps: Abschnitt 23. Apps brauchen dafür keine Mindestversion, außer sie nutzen die neuen Python-Funktionen |
 
 ---
 
@@ -1449,6 +1450,8 @@ nach dem Update.
       `fernzugriff_sicher`; LAN-Ziele über `netz_ziele`, nie eine Adresse raten (Abschnitt 16).
 - [ ] Große Werkzeuge per `entpacken.conf` ins Paket, nicht in `$HOME` entpacken; ein Werkzeug
       einer anderen App über `werkzeuge = …` nutzen statt es mitzubringen (Abschnitt 19).
+- [ ] KI über die Werkzeug-App `ki` statt mit eigenem Rechenkern; ohne AMD-Karte über einen
+      gekoppelten Rechner (Abschnitt 23).
 - [ ] Store-Text und Bilder ohne private Daten; mit `saalburg-test` getestet, bei Bedarf auch auf dem
       Testplatz (Abschnitt 15).
 
@@ -1553,7 +1556,8 @@ bekommen die Browser-Steuerung immer (nur der Testplatz verbindet sich).
 Leiste als „TEST <Name>: …“. `DRUCKEN` geht mit `drucken = ja`; der Bestätigungsdialog heißt
 „TEST: <Name> möchte drucken“, bestätigen kann nur der Nutzer am Bildschirm (Antwort `OK`,
 `ABBRUCH` oder `FEHLER …` wie bei echten Apps). `OEFFNEN` und `SPEICHERN` antworten
-`FEHLER auf dem Testplatz nicht verfügbar`. Vorher bekam jede Anfrage einer Test-App
+`FEHLER auf dem Testplatz nicht verfügbar`. `MODELLE`, `MODELL_LADEN` und `MODELL_ABBRECHEN` gehen ab
+Saalburg 202701021517 wie bei echten Apps (Abschnitt 19), `RECHNEN_*` nicht. Vor 202611241934 bekam jede Anfrage einer Test-App
 `FEHLER Nur für Apps in der Sandbox`.
 **Pfade wie bei echter Installation** (ab Saalburg 202611240808): Das Testpaket liegt auf dem
 Rechner unter `/daten/testplatz/apps/<kennung>`, erscheint für die Test-App und ihren MCP-Server
@@ -2153,8 +2157,10 @@ einmal je Rechner, für alle Apps, die das Werkzeug nutzen, nur lesbar.
 - Der Nutzer sieht, lädt und löscht Modelle unter Einstellungen → Apps & Rechte auf der Karte der
   Werkzeug-App; im Terminal `app modelle`. Dateien, die keine installierte Version der Werkzeug-App
   mehr nennt, löscht Saalburg, beim Entfernen der Werkzeug-App alle.
-- Test-Apps (Testplatz) können vorhandene Modelle lesen, aber keine laden.
+- Test-Apps (Testplatz) können vorhandene Modelle lesen und ab Saalburg 202701021517 auch anfordern; der
+  Dialog heißt dann „TEST: Modell laden?“.
 - Rechenaufträge nutzen die Modelle, die auf dem anderen Rechner liegen (Abschnitt 20).
+- KI-Modelle und -Programme für alle Apps bringt `ki` mit: Abschnitt 23.
 
 **Werkzeug-Apps für Claude** (ab Saalburg 202611271230): Große Programme, die Claude im
 Terminal braucht (Node.js mit npm, FFmpeg, Java …), kommen nicht ins Systemabbild, sondern als
@@ -2544,3 +2550,140 @@ Angaben. Bietet Saalburg das globale Objekt nicht an, ist es älter als 20261214
 - **Schläft die App** (nicht zu sehen, Abschnitt 8), schläft ihre Ansicht mit.
 - Drucken einer Mail gibt es über die Ansicht nicht; die App druckt wie bisher selbst über den
   Dienst (`DRUCKEN`, z. B. als PDF).
+---
+
+## 23. KI in eigenen Apps: Werkzeug-App `ki`, hier oder auf einem anderen Rechner
+
+Saalburg 202701012234 oder neuer, auf beiden Rechnern. Die Werkzeug-App `ki` bringt Rechenprogramme,
+Vulkan-Lader und AMD-Treiber mit; die Modelle lädt Saalburg auf Wunsch. Eine App braucht also nichts
+davon im eigenen Paket. Grundlagen: Abschnitt 19 (Werkzeuge, Modelle) und 20 (Rechenaufträge).
+
+| Fall | Wer rechnet | Was die App tut |
+|---|---|---|
+| Rechner mit AMD-Karte (z. B. ein PC) | die App selbst, in ihrer Sandbox | Programm aus `$SAALBURG_WERKZEUG_KI` starten |
+| Rechner ohne (z. B. ein Mini-PC) | ein gekoppelter Rechner mit Karte | `RECHNEN_STARTEN` mit `gpu`, `werkzeuge`, `modelle` |
+| keins von beidem | niemand | verständlich melden, was fehlt |
+
+`ki` enthält nur den Treiber für AMD. Auf einer Intel-Grafik rechnet es nicht.
+
+### app.conf
+
+```
+werkzeuge = ki >=1.1
+gpu       = ja
+auslagern = ja
+saalburg  = 202701012234
+```
+
+`auslagern` ist aus, bis der Nutzer es einschaltet. Internet für Modelle braucht die App nicht, das
+Laden übernimmt Saalburg. Der Store installiert `ki` mit, auch auf dem Rechner ohne Karte; Modelle
+sind dort nicht nötig.
+
+### Programme und Modelle
+
+| Programm in `$SAALBURG_WERKZEUG_KI/kern/` | Aufgabe | Modelle (`ki/<name>`) |
+|---|---|---|
+| `sd-cli` | Bilder | `z-image`, `qwen3-4b`, `flux-vae`; Ausbessern dazu `z-image-control` |
+| `sd-cli` | Vergrößern | `realesrgan-x4` |
+| `sd-cli` | Clips | `fastwan-5b`, `umt5-xxl` (Decoder liegt im Paket: `kern/taew2_2.safetensors`) |
+| `sehen` | Bilder beschreiben | `qwen3-vl-8b`, `qwen3-vl-8b-auge` |
+| `audiocpp_cli` (ab 1.1) | Sprechen, Stimmen entwerfen, Nachhören | `qwen3-tts`, `qwen3-tts-entwurf`, `qwen3-asr` |
+| `llama-completion` (ab 1.1) | Text | `qwen35-9b` oder `qwen35-4b` |
+
+Dateinamen, Größen und Lizenzen stehen in `apps/ki/modelle.conf`. Die Programme finden Lader und
+Treiber selbst: `LD_LIBRARY_PATH` und `VK_DRIVER_FILES` nicht setzen. Fehlt ein Modell oder ein
+Programm, kommt es mit einer neuen Version von `ki` dazu; nicht im eigenen Paket mitbringen.
+
+### Ein Skript für beide Wege
+
+Ein Rechenauftrag startet immer ein Programm aus dem **eigenen** Paket. Am einfachsten ist ein
+kleines Skript, das `ki` aufruft. Es läuft in der App und im Auftrag gleich, weil
+`SAALBURG_WERKZEUG_KI` und `SAALBURG_WERKZEUG_KI_DATEN` in beiden gesetzt sind:
+
+```sh
+#!/bin/sh
+# bin/bild.sh <Beschreibung> <Ausgabe.png>
+K=$SAALBURG_WERKZEUG_KI/kern; M=$SAALBURG_WERKZEUG_KI_DATEN
+# Im Auftrag ist $HOME der Arbeitsordner: Zwischenspeicher nach /tmp, sonst kommt er als Ergebnis zurück
+[ -n "$SAALBURG_RECHENAUFTRAG" ] && export XDG_CACHE_HOME=/tmp/cache
+exec "$K/sd-cli" --diffusion-model "$M/z-image-turbo-q4k.gguf" --llm "$M/qwen3-4b-q4km.gguf" \
+  --vae "$M/vae.safetensors" --offload-to-cpu --diffusion-fa --cfg-scale 1 --steps 8 \
+  -W 1024 -H 1024 -p "$1" -o "$2"
+```
+
+### Hier rechnen
+
+1. `MODELLE ki` fragen. Sind alle nötigen Modelle `da`, das Skript als Unterprozess starten.
+2. Fehlt eines: dem Nutzer Name und Größe zeigen und auf seinen Klick `MODELL_LADEN ki <name>`
+   schicken, für jedes Modell einzeln. Saalburg fragt am Bildschirm; bis der Dialog offen ist, steht
+   `zustand` noch kurz auf `fehlt` – Knopf so lange sperren.
+3. Rechnen in einem eigenen Thread, Fortschritt aus der Ausgabe lesen, Abbrechen anbieten. Immer nur
+   eine KI-Rechnung zugleich.
+
+### Auf einem anderen Rechner rechnen
+
+1. `RECHNEN_RECHNER` fragen und einen Rechner suchen, für den alles gilt:
+   `erreichbar` und `annehmen`, `gpu.erlaubt` mit `gpu.treiber` = `amdgpu`, `ki` in `werkzeuge` mit
+   den nötigen `modelle`, `grenzen.ram_mb` groß genug (für Bilder 8192; die Vorgabe ist 2048).
+2. Auftrag starten, `rechner` auf den gefundenen setzen:
+
+   ```json
+   {"programm": "bin/bild.sh", "args": ["Ein Leuchtturm im Morgenlicht", "bild.png"],
+    "rechner": "pc", "gpu": true, "werkzeuge": ["ki"],
+    "modelle": ["ki/z-image", "ki/qwen3-4b", "ki/flux-vae"], "ram_mb": 8192, "dauer_s": 1200}
+   ```
+
+   Vorlagen (ein Foto, ein Text) kommen nach `$HOME` und in `dateien`, nie die Modelle.
+3. Alle paar Sekunden `RECHNEN_ABHOLEN <nr>`: neue Ausgabe steht in
+   `$HOME/auslagern/<nr>/ausgabe.txt` bzw. `fehler.txt`, am Ende das Bild in
+   `$HOME/auslagern/<nr>/ergebnis/bild.png`. Nur bei `code` 0 übernehmen, danach aufräumen.
+4. `wartet` und `angehalten` sind keine Fehler: „wartet auf pc“, „pc ist gerade beschäftigt“ anzeigen.
+
+Python (`saalburg_dienst`, `werkzeuge`, `modelle()` und `modell_laden()` ab Saalburg 202701021517):
+
+```python
+import saalburg_dienst as sd
+MODELLE = ["z-image", "qwen3-4b", "flux-vae"]
+
+def passt(r):
+    ki = next((w for w in r.get("werkzeuge", []) if w["kennung"] == "ki"), {})
+    gpu = r.get("gpu") or {}
+    return (r.get("erreichbar") and r.get("annehmen") and gpu.get("erlaubt") and gpu.get("treiber") == "amdgpu"
+            and set(MODELLE) <= set(ki.get("modelle", [])) and r["grenzen"]["ram_mb"] >= 8192)
+
+try:
+    ziel = next((r["name"] for r in sd.rechner()["rechner"] if passt(r)), None)
+except sd.NichtVerfuegbar as grund:
+    ziel = None   # Recht aus oder kein Rechner gekoppelt: grund anzeigen
+if ziel:
+    nr = sd.rechnen_starten("bin/bild.sh", ["Ein Leuchtturm im Morgenlicht", "bild.png"], rechner=ziel,
+                            gpu=True, werkzeuge=["ki"], modelle=["ki/" + m for m in MODELLE],
+                            ram_mb=8192, dauer_s=1200)
+```
+
+Zig: `beispiele/saalburg_rechnen.zig`, Felder `gpu`, `werkzeuge` und `modelle` in `Auftrag`.
+
+### Was der Nutzer einmal einstellt
+
+Die App sieht am Ergebnis von `RECHNEN_RECHNER`, was fehlt, und sollte genau das sagen:
+
+| Wo | Einstellung | Anzeichen, wenn sie fehlt |
+|---|---|---|
+| beide Rechner | Einstellungen → Rechenaufträge: koppeln | `NICHT_VERFUEGBAR`, kein Rechner gekoppelt |
+| Rechner mit Karte | `ki` aus dem Store | `ki` fehlt in `werkzeuge` (auch, wenn es dort für Aufträge gesperrt ist) |
+| Rechner mit Karte | Apps & Rechte → KI-Rechenkern → „Modelle“ laden | Name fehlt in `modelle` |
+| Rechner mit Karte | „Aufträge annehmen“ | `annehmen` ist falsch |
+| Rechner mit Karte | „Grafikkarte für Aufträge“ | `gpu.erlaubt` ist falsch |
+| Rechner mit Karte | „RAM je Auftrag“ auf mindestens 8 GB | `grenzen.ram_mb` zu klein |
+| Rechner mit der App | Apps & Rechte → App → „Auslagern“ | `NICHT_VERFUEGBAR`, Recht aus |
+
+Modelle auf dem anderen Rechner kann die App nicht anfordern, das geht nur dort am Bildschirm.
+
+### Testen
+
+Auf dem Testplatz (Abschnitt 15) fordert eine Test-App Modelle aus der Liste von `ki` wie eine echte
+App an (ab Saalburg 202701021517); bestätigen muss der Nutzer am Bildschirm. Modelle, die nicht in der
+Liste stehen, lädt sie zum Ausprobieren mit `netz_internet` in ihren eigenen Ordner (`$HOME`);
+bewährt sich eines, kommt es in eine neue Version von `ki`. Rechenaufträge gibt es auf dem Testplatz
+nicht, das Auslagern lässt sich erst mit der installierten App prüfen. Die App muss auch ohne Modelle
+und ohne zweiten Rechner sauber starten und sagen, was fehlt.
