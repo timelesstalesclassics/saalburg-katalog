@@ -1,89 +1,9 @@
 # Quellen von Praeco
 
-Eigener Code (Zig): Fenster, Bedienung, Einlesen, Sprechererkennung nach Regeln, Ton, FLAC, M4B, MCP-Server und die eigenen
-Bausteine „fundament“. MP3 und AAC schreibt die Werkzeug-App FFmpeg aus dem Katalog; sie ist nicht im Paket.
-Fremde Software liegt als eigene Programme und Bibliotheken daneben: die Rechenprogramme audiocpp_cli und llama-completion und in lib/
-der AMD-Vulkan-Treiber RADV (Mesa) mit den Bibliotheken, die er braucht, unverändert aus Alpine Linux v3.24 (x86_64, musl).
-libelf wird unter LGPL-3.0-or-later genutzt, libstdc++, libgcc und libgomp unter GPL-3.0 mit GCC-Laufzeit-Ausnahme.
-Lizenztexte: LIZENZEN/ (quelle/: aus den Original-Archiven, spdx/: Volltexte).
+Das Paket enthält nur eigenen Code (Zig): Fenster, Bedienung, Einlesen, Sprechererkennung nach Regeln, Ton, FLAC, M4B, MCP-Server,
+die eigenen Bausteine „fundament“ und rechne.sh für Rechenaufträge.
 
-Nicht im Paket – lädt der Nutzer in der App von huggingface.co, alle Apache 2.0 (Alibaba, Qwen):
-Qwen3-TTS 1.7B Base und VoiceDesign, Qwen3-ASR 0.6B, Qwen3.5 9B oder 4B.
-
-25 Alpine-Pakete, davon 7 mit Copyleft-Lizenz; 14 weitere Bestandteile.
-
-## Bestandteile außerhalb der Alpine-Pakete
-
-| Bestandteil | Version | Lizenz | Quelltext / Herkunft | Hinweis |
-|---|---|---|---|---|
-| audio.cpp | 0.9.9 | Apache-2.0 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76 | Programm audiocpp_cli |
-| llama.cpp | b13848 | MIT | https://github.com/ggml-org/llama.cpp/tree/5f650e985878935b8824b9ffdea41864c6e61231 | Programm llama-completion, mit ggml |
-| ggml | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/ggml | eingebaut in audiocpp_cli |
-| llama_tokenizer | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/llama_tokenizer | eingebaut in audiocpp_cli, aus llama.cpp |
-| cJSON | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/cJSON | eingebaut in audiocpp_cli |
-| libyaml | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/libyaml | eingebaut in audiocpp_cli |
-| utf8proc | - | MIT AND Unicode-DFS-2015 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/utf8proc | eingebaut in audiocpp_cli |
-| sentencepiece | - | Apache-2.0 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece | eingebaut in audiocpp_cli |
-| protobuf-lite | - | BSD-3-Clause | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/protobuf-lite | eingebaut in audiocpp_cli |
-| absl | - | Apache-2.0 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/absl | eingebaut in audiocpp_cli |
-| darts_clone | - | BSD-2-Clause | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/darts_clone | eingebaut in audiocpp_cli |
-| esaxx | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/esaxx | eingebaut in audiocpp_cli |
-| cpp-httplib | - | MIT | https://github.com/ggml-org/llama.cpp/tree/5f650e985878935b8824b9ffdea41864c6e61231/vendor/cpp-httplib | eingebaut in llama-completion |
-| nlohmann-json | - | MIT | https://github.com/ggml-org/llama.cpp/tree/5f650e985878935b8824b9ffdea41864c6e61231/vendor/nlohmann | eingebaut in llama-completion |
-
-## Alpine-Pakete
-
-Quelltext je Paket: Bauanleitung (APKBUILD) und Änderungen im Ordner von aports zum angegebenen Commit, dort auch die Original-Archive (source=, mit SHA-512 in quellen.json). Kopien aller Original-Archive hält Alpine unter https://distfiles.alpinelinux.org/distfiles/v3.24/<Dateiname>. Copyleft-Lizenzen sind mit * markiert.
-
-| Paket | Version | Lizenz | aports (Commit) | Quell-Archive |
-|---|---|---|---|---|
-| eudev-libs | 3.2.14-r6 | GPL-2.0-or-later * | [main/eudev@4133df77f8](https://gitlab.alpinelinux.org/alpine/aports/-/tree/4133df77f8cc98f92679b79de07736589fa48bff/main/eudev) | https://github.com/eudev-project/eudev/releases/download/v3.2.14/eudev-3.2.14.tar.gz |
-| libbsd | 0.12.2-r0 | BSD-3-Clause | [main/libbsd@02365e78d6](https://gitlab.alpinelinux.org/alpine/aports/-/tree/02365e78d654a7beb23fd35d7d69f4a649009ede/main/libbsd) | https://libbsd.freedesktop.org/releases/libbsd-0.12.2.tar.xz |
-| libdisplay-info | 0.3.0-r0 | MIT | [main/libdisplay-info@5c472425b8](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5c472425b8443bb2d7ee40589f4b3365496eb747/main/libdisplay-info) | https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/0.3.0/libdisplay-info-0.3.0.tar.gz |
-| libdrm | 2.4.134-r0 | MIT | [main/libdrm@2015800769](https://gitlab.alpinelinux.org/alpine/aports/-/tree/2015800769b781bef45917b668d10bffe2ac538f/main/libdrm) | https://gitlab.freedesktop.org/mesa/libdrm/-/archive/libdrm-2.4.134/libdrm-libdrm-2.4.134.tar.gz |
-| libelf | 0.195-r0 | GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later ) * | [main/elfutils@8f13294206](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils) | https://sourceware.org/elfutils/ftp/0.195/elfutils-0.195.tar.bz2 |
-| libexpat | 2.11.0-r0 | MIT | [main/expat@e3335f476c](https://gitlab.alpinelinux.org/alpine/aports/-/tree/e3335f476c69ffe92817447e265ce2f18323e4ae/main/expat) | https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz |
-| libffi | 3.8.3-r0 | MIT | [main/libffi@45a0d26f95](https://gitlab.alpinelinux.org/alpine/aports/-/tree/45a0d26f95d0df04a333893536665219275ad52f/main/libffi) | https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz |
-| libgcc | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
-| libgomp | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
-| libmd | 1.2.0-r0 | BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain | [main/libmd@87b78bc689](https://gitlab.alpinelinux.org/alpine/aports/-/tree/87b78bc6890645c317d3167bdbb0187502d0cda9/main/libmd) | https://archive.hadrons.org/software/libmd/libmd-1.2.0.tar.xz |
-| libstdc++ | 15.2.0-r5 | GPL-2.0-or-later AND LGPL-2.1-or-later * | [main/gcc@423a8ad043](https://gitlab.alpinelinux.org/alpine/aports/-/tree/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc) | https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz |
-| libx11 | 1.8.14-r0 | X11 | [main/libx11@e129d97490](https://gitlab.alpinelinux.org/alpine/aports/-/tree/e129d974905f6cf078e41390b58241a73519f572/main/libx11) | https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.xz |
-| libxau | 1.0.12-r0 | MIT | [main/libxau@6bd45b53fb](https://gitlab.alpinelinux.org/alpine/aports/-/tree/6bd45b53fb316dc01bda59f5feaf1e127eb64f22/main/libxau) | https://www.x.org/releases/individual/lib/libXau-1.0.12.tar.xz |
-| libxcb | 1.17.0-r2 | MIT | [main/libxcb@5e1b822309](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1/main/libxcb) | https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz |
-| libxdmcp | 1.1.5-r1 | MIT | [main/libxdmcp@614e916670](https://gitlab.alpinelinux.org/alpine/aports/-/tree/614e9166706cec427fc3d907b8d981390a42e088/main/libxdmcp) | https://www.x.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz |
-| libxml2 | 2.13.9-r5 | MIT | [main/libxml2@ec25eb188b](https://gitlab.alpinelinux.org/alpine/aports/-/tree/ec25eb188b4f924b346a39bbb40c15c5d384459f/main/libxml2) | https://download.gnome.org/sources/libxml2/2.13/libxml2-2.13.9.tar.xz |
-| libxshmfence | 1.3.3-r0 | MIT | [main/libxshmfence@8bac74716d](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8bac74716d06c84627ab02d101fd9d2bafd0a34c/main/libxshmfence) | https://www.x.org/releases/individual/lib/libxshmfence-1.3.3.tar.xz |
-| llvm22-libs | 22.1.3-r1 | Apache-2.0 | [main/llvm22@7d10bc6cb2](https://gitlab.alpinelinux.org/alpine/aports/-/tree/7d10bc6cb2ec4d1202cc140ecc753d3200d84fc2/main/llvm22) | https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.3/llvm-project-22.1.3.src.tar.xz |
-| mesa-vulkan-ati | 26.1.6-r0 | MIT AND SGI-B-2.0 AND BSL-1.0 | [main/mesa@b94e736582](https://gitlab.alpinelinux.org/alpine/aports/-/tree/b94e73658216f4e91c701bfdeb420e6874910a74/main/mesa) | https://mesa.freedesktop.org/archive/mesa-26.1.6.tar.xz<br>https://static.crates.io/crates/paste/paste-1.0.14.crate<br>https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.86.crate<br>https://static.crates.io/crates/quote/quote-1.0.33.crate<br>https://static.crates.io/crates/syn/syn-2.0.68.crate<br>https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.12.crate<br>https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.1.crate |
-| spirv-tools | 1.4.341.0-r0 | Apache-2.0 | [main/spirv-tools@5115d4d26d](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5115d4d26db3422769415dddaf4c909f8aca0017/main/spirv-tools) | https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz |
-| vulkan-loader | 1.4.347-r0 | Apache-2.0 | [main/vulkan-loader@07bac49555](https://gitlab.alpinelinux.org/alpine/aports/-/tree/07bac49555d7efd5cf8133ae2c4f5cd4c3bb39b4/main/vulkan-loader) | https://github.com/khronosgroup/vulkan-loader/archive/refs/tags/v1.4.347.tar.gz |
-| wayland-libs-client | 1.25.0-r0 | MIT | [main/wayland@5960a96974](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5960a969742897aba03257e84f0aa40f3c1e84d6/main/wayland) | https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.25.0/downloads/wayland-1.25.0.tar.xz |
-| xz-libs | 5.8.5-r0 | GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later * | [main/xz@5504df8c8b](https://gitlab.alpinelinux.org/alpine/aports/-/tree/5504df8c8b316d71b6c1aa4eae2d6f9665326536/main/xz) | https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.5/xz-5.8.5.tar.gz |
-| zlib | 1.4-r0 | Zlib | [main/zlib@bdf501c870](https://gitlab.alpinelinux.org/alpine/aports/-/tree/bdf501c870a92a05c097857401f69c48c4810384/main/zlib) | https://zlib.net/fossils/zlib-1.4.tar.gz |
-| zstd-libs | 1.6.0-r1 | BSD-3-Clause OR GPL-2.0-or-later * | [main/zstd@8875de0237](https://gitlab.alpinelinux.org/alpine/aports/-/tree/8875de0237da8c118a74218f07ab60adf722e419/main/zstd) | https://github.com/facebook/zstd/archive/v1.6.0.tar.gz |
-
-## Schriftliches Angebot zum Quelltext
-
-Einige der hier aufgeführten Programme stehen unter Lizenzen, die verlangen, dass der
-vollständige, zugehörige Quelltext erhältlich ist (z. B. GNU GPL, GNU LGPL, MPL). Der Quelltext
-ist über die oben genannten Bezugsquellen öffentlich abrufbar (Alpine Linux aports mit
-Bauanleitung und Änderungen zum angegebenen Commit sowie die Original-Archive der Projekte).
-
-Darüber hinaus bieten wir an, jedem Dritten für mindestens drei Jahre nach der letzten
-Verteilung dieser Version den vollständigen, zugehörigen Quelltext (in maschinenlesbarer Form,
-einschließlich der Bauanleitungen und Änderungen) zu den in dieser Liste genannten Programmen
-zum Selbstkostenpreis der Bereitstellung auf einem üblichen Datenträger oder kostenlos zum
-Herunterladen bereitzustellen. Anfragen bitte als Issue im öffentlichen Katalog-Repository:
-https://github.com/timelesstalesclassics/saalburg-katalog/issues (Titel „Quelltext: <Paket> <Version>“, Angabe dieser Liste).
-
-## Written offer for source code
-
-Some programs listed here are licensed under terms that require the complete corresponding
-source code to be available (e.g. GNU GPL, GNU LGPL, MPL). It is publicly available from the
-sources named above (Alpine Linux aports at the stated commit and the original project
-archives). In addition, for at least three years after the last distribution of this version,
-we offer to provide any third party with the complete corresponding source code for the
-programs listed here, for the cost of physically performing the distribution or free of charge
-as a download. Please request it by opening an issue at https://github.com/timelesstalesclassics/saalburg-katalog/issues.
-
+Fremde Software nutzt Praeco aus Werkzeug-Apps des Katalogs, dort stehen Quellen und Lizenzen:
+- KI-Rechenkern (ki): audio.cpp und llama.cpp mit AMD-Vulkan-Treiber, dazu die Modelle Qwen3-TTS, Qwen3-ASR und Qwen3.5
+  (Apache 2.0). Saalburg lädt sie erst nach Zustimmung.
+- FFmpeg (ffmpeg): MP3 und AAC.

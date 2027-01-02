@@ -2,6 +2,6 @@ Praeco macht aus einem Text ein Hörbuch – mit künstlichen Stimmen, auf der e
 
 Word-Datei, EPUB oder Text einlesen: Praeco findet Kapitel und Figuren und ordnet ihnen die wörtliche Rede zu. Jede Figur bekommt eine eigene Stimme, entworfen nach Beschreibung oder aus einem anderen Buch übernommen. Schwierige Wörter stehen in einer Ausspracheliste. Einzelne Stellen lassen sich anhören und neu sprechen; auf Wunsch hört eine Spracherkennung mit und markiert Abweichungen. Fertig gibt es das Buch als M4B mit Kapiteln und Titelbild oder als MP3, FLAC und WAV, mit Hinweis auf KI-Stimmen in den Titeldaten.
 
-Zum Sprechen braucht es eine AMD-Grafikkarte mit etwa 8 GB Speicher. Ein kleiner Rechner ohne sie kann die Arbeit über einen gemeinsamen Ordner an einen Windows-PC mit Praeco geben. Die Modelle (zusammen etwa 10 bis 12 GB, Apache 2.0) lädt Praeco erst nach Zustimmung von huggingface.co.
+Zum Sprechen braucht es eine AMD-Grafikkarte mit etwa 8 GB Speicher. Ein kleiner Rechner ohne sie gibt die Arbeit an einen zweiten Saalburg-Rechner oder einen Windows-PC mit Praeco im Heimnetz. Gerechnet wird mit der App „KI-Rechenkern“; ihre Modelle (zusammen etwa 10 bis 12 GB, Apache 2.0) lädt Saalburg erst nach Zustimmung, einmal für alle Apps.
 
 Eine wirkliche Stimme nur mit eigener Aufnahme oder schriftlicher Erlaubnis nachbilden; Praeco fragt danach. Claude kann über die Saalburg-Verbindung mithelfen.
