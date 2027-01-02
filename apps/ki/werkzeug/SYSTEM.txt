@@ -1,0 +1,6 @@
+Pakete des Systems, die dieses Werkzeug nutzt (eigenständig: nur musl und die Shell). Ändert sich eine
+Hauptversion in einem späteren Saalburg, meldet die App-Verwaltung das – dann das Werkzeug neu bauen.
+
+busybox 1.37.0-r31
+busybox-binsh 1.37.0-r31
+musl 1.2.6-r3

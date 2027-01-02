@@ -1,0 +1,9 @@
+Der KI-Rechenkern lässt andere Apps auf der eigenen Grafikkarte rechnen: Bilder erzeugen und ausbessern, kurze Clips, Vergrößern und Bilder verstehen, Texte sprechen, Sprache erkennen und Texte auswerten. Alles bleibt auf dem Rechner, ohne Cloud und ohne Abo.
+
+Er ist kein Programm zum Bedienen. Apps wie Pictor und Praeco bringen ihn bei der Installation von selbst mit, und mehrere Apps teilen ihn sich.
+
+Die KI-Modelle sind groß und deshalb nicht im Paket. Braucht eine App eines, fragt Saalburg am Bildschirm, zeigt die Größe und lädt es von huggingface.co. Jedes Modell liegt nur einmal auf dem Rechner. Unter Einstellungen, Apps & Rechte lassen sie sich ansehen und löschen.
+
+Enthalten sind stable-diffusion.cpp, llama.cpp, audio.cpp und der freie AMD-Vulkan-Treiber aus Mesa. Alle Modelle stehen unter Lizenzen, die auch gewerbliche Nutzung erlauben (Apache 2.0, BSD).
+
+Voraussetzung: eine AMD-Grafikkarte mit Vulkan, für die großen Modelle mit etwa 8 GB Speicher.
