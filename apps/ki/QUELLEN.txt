@@ -2,7 +2,7 @@
 
 Eigener Code: nur die Startskripte und die Liste der Modelle. Alles andere ist fremde Software: das Programm sd-cli
 (stable-diffusion.cpp, mit einer kleinen Änderung für Wan-Fun, Quelltext in aenderungen/wan-fun-control.patch), das Programm
-sehen (llama.cpp) und in kern/lib/ der AMD-Vulkan-Treiber RADV (Mesa) mit den Bibliotheken, die er braucht, unverändert aus
+sehen und llama-completion (beide llama.cpp, unverändert), das Programm audiocpp_cli (audio.cpp, unverändert) und in kern/lib/ der AMD-Vulkan-Treiber RADV (Mesa) mit den Bibliotheken, die er braucht, unverändert aus
 Alpine Linux v3.24 (x86_64, musl).
 libelf wird unter LGPL-3.0-or-later genutzt, libstdc++, libgcc und libgomp unter GPL-3.0 mit GCC-Laufzeit-Ausnahme.
 Lizenztexte: LIZENZEN/ (quelle/: aus den Original-Archiven, spdx/: Volltexte).
@@ -11,12 +11,13 @@ Nicht im Paket – lädt Saalburg nach Zustimmung von huggingface.co (Adressen, 
 Z-Image Turbo (Tongyi-MAI, komprimiert von leejet), Qwen3 4B Instruct 2507 (Alibaba, komprimiert von unsloth),
 Bilddecoder aus FLUX.1 schnell (Black Forest Labs), Z-Image-Turbo-Fun-Controlnet-Union 2.1 lite (Alibaba PAI),
 FastWan 2.2 TI2V 5B (FastVideo, auf Grundlage von Wan 2.2, komprimiert von Green-Sky), UMT5-XXL (Google, komprimiert von
-city96), Qwen3-VL 8B Instruct (Alibaba): Apache-2.0. Real-ESRGAN x4plus (Xintao Wang): BSD-3-Clause.
+city96), Qwen3-VL 8B Instruct (Alibaba), Qwen3-TTS 1.7B Base und VoiceDesign und Qwen3-ASR 0.6B (Alibaba, umgewandelt von
+audio-cpp), Qwen3.5 9B (Alibaba, komprimiert von unsloth) und 4B (Alibaba, komprimiert von ggml-org): Apache-2.0. Real-ESRGAN x4plus (Xintao Wang): BSD-3-Clause.
 
 Im Paket: Videodecoder TAEHV (kern/taew2_2.safetensors, unverändert), MIT, Copyright (c) 2025 Ollin Boer Bohan,
 https://github.com/madebyollin/taehv, Commit 9055eee0391548d1787938d040a161cbe396bf98, Lizenztext LIZENZEN/taehv.txt.
 
-25 Alpine-Pakete, davon 7 mit Copyleft-Lizenz; 21 weitere Bestandteile.
+25 Alpine-Pakete, davon 7 mit Copyleft-Lizenz; 32 weitere Bestandteile.
 
 ## Bestandteile außerhalb der Alpine-Pakete
 
@@ -36,13 +37,24 @@ https://github.com/madebyollin/taehv, Commit 9055eee0391548d1787938d040a161cbe39
 | miniz | - | MIT AND Unlicense | https://github.com/leejet/stable-diffusion.cpp/tree/400a53052b71177602590abfb33f8a39829d7d0a/thirdparty | eingebaut in sd-cli |
 | stb | - | MIT OR Unlicense | https://github.com/leejet/stable-diffusion.cpp/tree/400a53052b71177602590abfb33f8a39829d7d0a/thirdparty | eingebaut in sd-cli |
 | zip | - | Unlicense | https://github.com/leejet/stable-diffusion.cpp/tree/400a53052b71177602590abfb33f8a39829d7d0a/thirdparty | eingebaut in sd-cli |
-| llama.cpp | 2bbde6cd12 | MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d | Programm sehen (llama-mtmd-cli), mit ggml, nlohmann-json, cpp-httplib und stb |
+| llama.cpp | 2bbde6cd12 | MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d | Programme sehen (llama-mtmd-cli) und llama-completion, mit ggml, nlohmann-json, cpp-httplib und stb |
 | miniaudio | - | Unlicense OR MIT-0 | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/miniaudio | eingebaut in sehen |
 | wuffs | - | Apache-2.0 OR MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/wuffs | eingebaut in sehen |
 | sha256 | - | gemeinfrei | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/sha256 | eingebaut in sehen |
 | xxHash | - | BSD-2-Clause | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/xxhash | eingebaut in sehen |
 | rotate-bits | - | MIT | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/rotate-bits | eingebaut in sehen |
 | sha1 | - | gemeinfrei | https://github.com/ggml-org/llama.cpp/tree/2bbde6cd123cb9e344cb7fe4f58746c7f28a204d/vendor/hash/sha1 | eingebaut in sehen |
+| audio.cpp | 0.9.9 | Apache-2.0 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76 | Programm audiocpp_cli |
+| ggml | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/ggml | eingebaut in audiocpp_cli |
+| llama_tokenizer | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/llama_tokenizer | eingebaut in audiocpp_cli, aus llama.cpp |
+| cJSON | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/cJSON | eingebaut in audiocpp_cli |
+| libyaml | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/libyaml | eingebaut in audiocpp_cli |
+| utf8proc | - | MIT AND Unicode-DFS-2015 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/utf8proc | eingebaut in audiocpp_cli |
+| sentencepiece | - | Apache-2.0 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece | eingebaut in audiocpp_cli |
+| protobuf-lite | - | BSD-3-Clause | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/protobuf-lite | eingebaut in audiocpp_cli |
+| absl | - | Apache-2.0 | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/absl | eingebaut in audiocpp_cli |
+| darts_clone | - | BSD-2-Clause | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/darts_clone | eingebaut in audiocpp_cli |
+| esaxx | - | MIT | https://github.com/0xShug0/audio.cpp/tree/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/external/sentencepiece/third_party/esaxx | eingebaut in audiocpp_cli |
 
 ## Alpine-Pakete
 

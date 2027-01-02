@@ -1,15 +1,17 @@
 KI-Rechenkern – Werkzeug-App
 
-Kein Programm zum Bedienen: Apps wie Pictor und IFC Viewer rechnen damit auf der Grafikkarte.
+Kein Programm zum Bedienen: Apps wie Pictor, IFC Viewer und Praeco rechnen damit auf der Grafikkarte.
 Welche Modelle geladen sind, steht unter Einstellungen → Apps & Rechte → KI-Rechenkern. Dort lassen
 sie sich auch löschen. Geladen wird nur, wenn eine App es braucht und du zustimmst.
 
 Für Apps (app.conf: werkzeuge = ki >=1.0, gpu = ja):
   $SAALBURG_WERKZEUG_KI/kern/sd-cli   Bilder, Clips, Vergrößern (stable-diffusion.cpp, Vulkan)
   $SAALBURG_WERKZEUG_KI/kern/sehen    Bilder verstehen (llama.cpp, Vulkan)
+  $SAALBURG_WERKZEUG_KI/kern/audiocpp_cli       Sprechen und Spracherkennung (audio.cpp, Vulkan; ab 1.1)
+  $SAALBURG_WERKZEUG_KI/kern/llama-completion   Text (llama.cpp, Vulkan; ab 1.1)
   $SAALBURG_WERKZEUG_KI/kern/taew2_2.safetensors   Videodecoder TAEHV
 Vulkan-Lader und AMD-Treiber finden die Programme selbst; die App setzt nichts. Modelle: modelle.conf,
 Zustand und Laden über den Dienst der Oberfläche (PLATTFORM.md Abschnitt 19).
 
-Grafikkarten: AMD mit Vulkan (RADV), für die Bildmodelle etwa 8 GB Grafikspeicher.
+Grafikkarten: AMD mit Vulkan (RADV), für die großen Modelle etwa 8 GB Grafikspeicher.
 Änderungen an fremdem Quelltext: aenderungen/. Herkunft und Lizenzen: QUELLEN.txt, LIZENZEN/.
