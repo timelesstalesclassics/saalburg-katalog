@@ -1,6 +1,6 @@
 Pictor erzeugt Bilder aus einer Beschreibung – auf der eigenen Grafikkarte, ohne Konto und Kosten je Bild. Alles bleibt auf dem Rechner.
 
-Die Galerie merkt sich Beschreibung und Startwert, so lässt sich jedes Bild wiederholen oder abwandeln. „4-fach vergrößern“ macht daraus Bilder in 4K und mehr, etwa für den Druck. „Animieren“ macht aus einem Bild einen kurzen Clip (MP4), der sich verlängern und zur Endlosschleife machen lässt (7,9 GB). „Ausbessern“ entfernt oder ersetzt eine markierte Stelle, auch in eigenen Bildern (zum Ersetzen 2 GB). „Haus (IFC)“ macht aus einem Haus im Bild ein Gebäudemodell (5,8 GB). Englische Beschreibungen versteht das Modell am genauesten.
+Die Galerie merkt sich Beschreibung und Startwert, so lässt sich jedes Bild wiederholen oder abwandeln. „4-fach vergrößern“ macht daraus Bilder in 4K und mehr, etwa für den Druck. „Animieren“ macht aus einem Bild einen kurzen Clip (MP4), der sich verlängern und zur Endlosschleife machen lässt (7,9 GB). „Ausbessern“ entfernt oder ersetzt eine markierte Stelle oder gleicht ihre Farbe an, auch in eigenen Bildern (zum Ersetzen 2 GB). „Haus (IFC)“ macht aus einem Haus im Bild ein Gebäudemodell (5,8 GB). Englische Beschreibungen versteht das Modell am genauesten.
 
 Voraussetzung: eine AMD-Grafikkarte mit etwa 8 GB Speicher – hier oder in einem gekoppelten Saalburg-Rechner, der dann für Pictor rechnet. Die Modelle (6,8 GB) lädt Saalburg einmalig nach Rückfrage; andere Apps nutzen sie mit.
 
