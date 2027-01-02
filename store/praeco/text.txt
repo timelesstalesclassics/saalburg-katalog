@@ -1,6 +1,6 @@
 Praeco macht aus einem Text ein Hörbuch – mit künstlichen Stimmen, auf der eigenen Grafikkarte, ohne Cloud und ohne Kosten je Zeichen.
 
-Word-Datei, EPUB oder Text einlesen: Praeco findet die Kapitel und ordnet wörtliche Rede den Figuren zu. Jede Figur bekommt eine eigene Stimme, entworfen nach Beschreibung. Schwierige Wörter stehen in einer Ausspracheliste. Einzelne Stellen lassen sich anhören und neu sprechen; auf Wunsch hört eine Spracherkennung mit und markiert Abweichungen. Fertig gibt es das Buch als M4B mit Kapiteln und Titelbild oder als MP3, FLAC und WAV, mit Hinweis auf KI-Stimmen in den Titeldaten.
+Word-Datei, EPUB oder Text einlesen: Praeco findet Kapitel und Figuren und ordnet ihnen die wörtliche Rede zu. Jede Figur bekommt eine eigene Stimme, entworfen nach Beschreibung oder aus einem anderen Buch übernommen. Schwierige Wörter stehen in einer Ausspracheliste. Einzelne Stellen lassen sich anhören und neu sprechen; auf Wunsch hört eine Spracherkennung mit und markiert Abweichungen. Fertig gibt es das Buch als M4B mit Kapiteln und Titelbild oder als MP3, FLAC und WAV, mit Hinweis auf KI-Stimmen in den Titeldaten.
 
 Zum Sprechen braucht es eine AMD-Grafikkarte mit etwa 8 GB Speicher. Ein kleiner Rechner ohne sie kann die Arbeit über einen gemeinsamen Ordner an einen Windows-PC mit Praeco geben. Die Modelle (zusammen etwa 10 bis 12 GB, Apache 2.0) lädt Praeco erst nach Zustimmung von huggingface.co.
 
