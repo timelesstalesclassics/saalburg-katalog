@@ -1,9 +1,9 @@
 IFC Viewer zeigt Gebäudemodelle im offenen BIM-Format IFC (IFC2x3, IFC4), gezeichnet mit der Grafikkarte.
 
-Umkreisen, verschieben, zur Maus zoomen; Standardansichten von allen Seiten. Mit „Begehen“ geht man in Augenhöhe durch das Gebäude (W A S D, Maus zum Umsehen). Waagrechte und senkrechte Schnitte mit gefüllten Schnittflächen, einzelne Geschosse, Parallelprojektion und Durchsicht machen Grundrisse und Schnitte sichtbar. „Messen“ misst zwischen Ecken, Kanten und Flächen.
+Umkreisen, verschieben, zur Maus zoomen. Mit „Begehen“ geht man in Augenhöhe durch das Gebäude (W A S D, Maus zum Umsehen). Waagrechte und senkrechte Schnitte mit gefüllten Schnittflächen, einzelne Geschosse, Parallelprojektion und Durchsicht machen Grundrisse und Schnitte sichtbar. „Messen“ misst zwischen Ecken, Kanten und Flächen.
 
 Im Rundgang hält „Foto“ die Ansicht fest; darin kreist man Stellen ein, die Aufmerksamkeit brauchen, und schreibt eine Notiz mit Priorität dazu. Fotos und Markierungen landen als BCF (für andere BIM-Programme) und als Bilder neben der IFC-Datei.
 
 Geschosse und Bauteilarten lassen sich ein- und ausblenden; ein Klick auf ein Bauteil zeigt Name, Geschoss, Material und Eigenschaften. „Vergleichen“ zeigt, was sich zwischen zwei Ständen geändert hat.
 
-Dateien öffnet man mit Strg+O oder aus „Dokumente“; ein Beispielhaus ist dabei. Claude kann über die Saalburg-Verbindung die Ansicht steuern, Schnitte und Abstände auslesen, Stände vergleichen sowie Fotos aufnehmen und markieren.
+„Fotoansicht“ rechnet aus der Ansicht ein KI-Foto (nicht maßhaltig, mit dem Werkzeug „KI“). Dateien öffnet man mit Strg+O oder aus „Dokumente“; ein Beispielhaus ist dabei. Claude kann über die Saalburg-Verbindung die Ansicht steuern, messen, vergleichen und Fotos markieren.
