@@ -2,7 +2,7 @@
 
 Was eine App auf Saalburg vorfindet, was sie darf und wie sie sich gut einfügt.
 Diese Beschreibung stammt aus dem Code von Saalburg, sie zeigt nicht den Code selbst.
-**Stand: Saalburg 202701021619.**
+**Stand: Saalburg 202701021823.**
 
 Regeln für dieses Repo (Ablauf, Store, `aussehen.css`) stehen in `CLAUDE.md` und `README.md`.
 Ändert sich in Saalburg etwas, das Apps betrifft, wird diese Datei mitgezogen.
@@ -854,6 +854,8 @@ Referenzfahrt oder Handeingaben brauchen es nicht).
 - **Lesbar für alle**: `/run/sperre/stand` (eine Zeile je App:
   `<kennung>\t<bis ms>\t<seit ms>\t<datei|unklar|befehl>\t<Name>\t<Grund>`, leer = frei; ohne
   Zeitgrenze steht bei `bis` 9999999999999), nur zur Anzeige.
+  In der Sandbox einer App erst ab Saalburg 202701021823; davor „Permission denied“. Nicht lesbar heißt
+  unklar, also warten.
 - Mindestversion: `saalburg = 202611301537` – ältere Systeme kennen die Schlüssel nicht und
   lehnen die app.conf ab.
 
@@ -1421,6 +1423,7 @@ nach dem Update.
 | 202701012234 | Modelle einer Werkzeug-App (Abschnitt 19): app.conf `modelle = …` und `modelle.conf`; Saalburg lädt große Dateien auf Wunsch einmal je Rechner, `MODELLE`, `MODELL_LADEN`, `MODELL_ABBRECHEN`, `$SAALBURG_WERKZEUG_<KENNUNG>_DATEN` |
 | 202701021517 | Test-Apps (Testplatz) dürfen Modelle einer Werkzeug-App anfordern (Abschnitt 19); `saalburg_dienst.py`: `rechnen_starten(…, werkzeuge=, modelle=)`, `modelle()`, `modell_laden()`. KI in eigenen Apps: Abschnitt 23. Apps brauchen dafür keine Mindestversion, außer sie nutzen die neuen Python-Funktionen |
 | 202701021619 | Testplatz: Test-Apps mit `auslagern = ja` dürfen Rechenaufträge geben, wenn der Nutzer „Test-Apps dürfen auslagern“ einschaltet (Abschnitt 20). Apps brauchen dafür keine Mindestversion |
+| 202701021823 | Apps können `/run/sperre/stand` in ihrer Sandbox lesen (Abschnitt 8). Wer damit entscheidet, ob er rechnet, setzt diese Version |
 
 ---
 
